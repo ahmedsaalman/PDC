@@ -1,0 +1,1341 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GFS Exam Questions</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 16mm 15mm;
+    @bottom-center { content: "GFS · Past Papers + Practice · page " counter(page); font: 8pt "Helvetica Neue", Arial, sans-serif; color: #888; }
+  }
+  :root {
+    --ink: #1d232b; --muted: #5b6672; --line: #d9dee4; --soft: #f4f6f9;
+    --accent: #1f4e8c; --r0: #1f63b5; --r0bg: #e8f0fb; --r1: #c25e0a; --r1bg: #fdf0e4;
+    --ok: #1d7a4a; --okbg: #e9f6ef; --warn: #a3361f; --warnbg: #fcefeb;
+  }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  html { background: #fff; }
+  body { margin: 0; color: var(--ink); background: #fff;
+    font: 10.2pt/1.5 Charter, "Iowan Old Style", Georgia, serif; }
+  h1, h2, h3, h4, .sans { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  h1 { font-size: 23pt; line-height: 1.15; margin: 0 0 6px; letter-spacing: -0.3px; }
+  h2 { font-size: 15pt; margin: 0 0 4px; color: var(--accent); letter-spacing: -0.2px; }
+  h3 { font-size: 11.5pt; margin: 18px 0 6px; }
+  h4 { font-size: 9.5pt; margin: 12px 0 4px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); }
+  p { margin: 0 0 8px; }
+  ul, ol { margin: 0 0 8px; padding-left: 20px; }
+  li { margin-bottom: 3px; }
+  code, .mono { font-family: Menlo, "SF Mono", Consolas, monospace; font-size: 8.8pt; }
+  code { background: var(--soft); padding: 0 3px; border-radius: 3px; }
+  pre { font-family: Menlo, "SF Mono", Consolas, monospace; font-size: 8.6pt; line-height: 1.45;
+    background: var(--soft); border: 1px solid var(--line); border-radius: 6px; padding: 9px 11px; margin: 6px 0 10px;
+    white-space: pre-wrap; break-inside: avoid; }
+  .sub { color: var(--muted); font-size: 10.5pt; margin-bottom: 14px; }
+  .paper { break-before: page; }
+  .paper-head { border-bottom: 2px solid var(--accent); padding-bottom: 6px; margin-bottom: 12px; }
+  .paper-head .meta { font: 9pt "Helvetica Neue", Arial, sans-serif; color: var(--muted); }
+  .q { border: 1px solid var(--line); border-left: 4px solid var(--accent); background: var(--soft);
+    border-radius: 0 6px 6px 0; padding: 9px 12px; margin: 14px 0 10px; break-inside: avoid; }
+  .q .tag { font: 700 8.5pt "Helvetica Neue", Arial, sans-serif; color: var(--accent); letter-spacing: .5px; text-transform: uppercase; }
+  .q p:last-child { margin-bottom: 0; }
+  .exam { border: 1.5px solid var(--ok); background: var(--okbg); border-radius: 6px; padding: 8px 12px; margin: 8px 0 10px; break-inside: avoid; }
+  .exam .tag { font: 700 8.5pt "Helvetica Neue", Arial, sans-serif; color: var(--ok); letter-spacing: .5px; text-transform: uppercase; display: block; margin-bottom: 3px; }
+  .exam p:last-child, .exam ul:last-child, .exam ol:last-child { margin-bottom: 0; }
+  .pit { border-left: 4px solid var(--warn); background: var(--warnbg); padding: 7px 12px; margin: 8px 0 10px; border-radius: 0 6px 6px 0; break-inside: avoid; }
+  .pit .tag { font: 700 8.5pt "Helvetica Neue", Arial, sans-serif; color: var(--warn); letter-spacing: .5px; text-transform: uppercase; display: block; margin-bottom: 2px; }
+  .pit p:last-child, .pit ul:last-child { margin-bottom: 0; }
+  .note { font-size: 9.2pt; color: var(--muted); }
+  table { border-collapse: collapse; width: 100%; margin: 6px 0 12px; font-size: 9.2pt; break-inside: avoid; }
+  th, td { border: 1px solid var(--line); padding: 4px 7px; text-align: left; vertical-align: top; }
+  th { background: var(--soft); font-family: "Helvetica Neue", Arial, sans-serif; font-size: 8.6pt; text-transform: uppercase; letter-spacing: .4px; color: var(--muted); }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .r0 { color: var(--r0); font-weight: 600; } .r1 { color: var(--r1); font-weight: 600; }
+  .r0bg { background: var(--r0bg); } .r1bg { background: var(--r1bg); }
+  figure { margin: 10px 0 14px; break-inside: avoid; }
+  figure svg { width: 100%; height: auto; display: block; }
+  figcaption { font: 8.8pt "Helvetica Neue", Arial, sans-serif; color: var(--muted); margin-top: 5px; }
+  figcaption b { color: var(--ink); }
+  .cover-box { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; margin: 14px 0; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .keep { break-inside: avoid; }
+  .pill { display: inline-block; font: 700 7.8pt "Helvetica Neue", Arial, sans-serif; padding: 1px 6px; border-radius: 9px; background: var(--accent); color: #fff; vertical-align: 1px; }
+  svg text { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  svg .m { font-family: Menlo, "SF Mono", Consolas, monospace; }
+
+  .q.practice { border-left-color: #6b46c1; background: #f6f3fc; }
+  .q.practice .tag { color: #6b46c1; }
+  .src { display:inline-block; font: 700 7.6pt "Helvetica Neue", Arial, sans-serif; padding: 1px 7px; border-radius: 9px; margin-left: 6px; vertical-align: 1px; letter-spacing:.3px; }
+  .src.real { background: var(--accent); color: #fff; }
+  .src.prac { background: #6b46c1; color: #fff; }
+  .qh { font: 700 12.5pt "Helvetica Neue", Arial, sans-serif; color: var(--ink); margin: 22px 0 2px; break-after: avoid; }
+  .qh .n { color: var(--accent); margin-right: 6px; }
+  .builds { font: 9pt "Helvetica Neue", Arial, sans-serif; color: var(--muted); margin: 0 0 6px; }
+  .part-intro { font-size: 10pt; color: var(--muted); margin-bottom: 4px; }
+  .src.hand { background: #0f7c86; color: #fff; }
+  .src.lec { background: #a17700; color: #fff; }
+  .yes { color: var(--ok); font-weight: 700; } .no { color: var(--warn); font-weight: 700; }
+  .qh .src + .src { margin-left: 4px; }
+  .cover .cover-box { margin: 9px 0; padding: 9px 12px; }
+  .cover table { font-size: 8.7pt; margin: 4px 0 6px; }
+  .cover th, .cover td { padding: 2.5px 6px; }
+  .cover .sub { margin-bottom: 8px; }
+  table.cov { break-inside: auto; } table.cov tr { break-inside: avoid; }
+  .covmap table { font-size: 8.5pt; margin-bottom: 6px; } .covmap th, .covmap td { padding: 2.2px 6px; line-height: 1.35; }
+
+  /* Screen only: keep a readable centred column instead of stretching to the window */
+  @media screen {
+    html { background: #eef0f3; }
+    body { max-width: 860px; margin: 24px auto; padding: 32px 40px 56px;
+      font-size: 11pt; border-radius: 10px; box-shadow: 0 1px 6px rgba(0,0,0,.08); }
+    figure svg { max-width: 780px; margin: 0 auto; }
+  }
+  @media screen and (max-width: 700px) {
+    body { margin: 0; padding: 18px 14px 40px; border-radius: 0; box-shadow: none; }
+    .two { grid-template-columns: 1fr !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============================ COVER ============================ -->
+<section class="cover">
+  <div class="sans" style="font-size:9pt;color:var(--muted);letter-spacing:.8px;text-transform:uppercase;margin-bottom:6px">Parallel &amp; Distributed Computing · CS3006 · Final exam prep</div>
+  <h1>The Google File System: every concept, question by question</h1>
+  <p class="sub">Every GFS question from <i>PDC finals merged.pdf</i>, with practice questions for each part of the GFS paper the finals have not yet asked about. Each question builds on the ones before it, and every answer is checked against the paper: Ghemawat, Gobioff &amp; Leung, <i>The Google File System</i>, SOSP 2003.</p>
+
+  <div class="cover-box keep">
+    <h4 style="margin-top:0">Three kinds of question</h4>
+    <div class="two" style="grid-template-columns:1fr 1fr 1fr">
+      <div><span class="src real" style="margin-left:0">REAL</span> from a past final, with paper, question, marks and merged-PDF page.</div>
+      <div><span class="src hand" style="margin-left:0">HANDOUT</span> the GFS examples (16–21) in <i>CS3006_Consistency_Models_v6</i>.</div>
+      <div><span class="src prac" style="margin-left:0">PRACTICE</span> written in the finals' style for a part of the paper not yet examined.</div>
+    </div>
+  </div>
+
+  <div class="cover-box keep">
+    <h4 style="margin-top:0">Real questions included</h4>
+    <table>
+      <tr><th>Paper</th><th>Question</th><th class="num">Marks</th><th>Appears as</th></tr>
+      <tr><td>Lahore Final, Spring 2026 (p. 23)</td><td>Q4a components · Q4b chunk and replica count · Q4c record-append file size · Q4d small-file workload · Q4e master crash</td><td class="num">20</td><td>Q3, Q9, Q17, Q11, Q26</td></tr>
+      <tr><td>Lahore Final, Spring 2025 (pp. 2–3; graded script pp. 15–16)</td><td>Q2a six true/false · Q2b draw the architecture · Q2c failed replica write · Q2d byte → chunk · Q2e who serialises appends · Q2f replication probability</td><td class="num">30</td><td>Q2, Q5, Q8, Q13, Q19, Q28, Q29 (T/F) · Q4 · Q15 · Q10 · Q16 · Q27</td></tr>
+      <tr><td>Lahore Final, Spring 2023 (p. 45)</td><td>Q1 T/F i: HDFS NameNode vs DataNode</td><td class="num">1</td><td>Q7</td></tr>
+    </table>
+    <p class="note" style="margin:0">No GFS questions appear in Spring 2022, Spring 2024 or Islamabad Spring 2025. MapReduce 2025 Q3f ("why is map output not stored in GFS?") is solved in the MapReduce document and summarised here in Q30. Where the graded script in the merged PDF lost marks, a trap box says why.</p>
+  </div>
+
+  <div class="cover-box keep">
+    <h4 style="margin-top:0">The path through the material</h4>
+    <table>
+      <tr><th>Part</th><th>Questions</th><th>You will be able to…</th></tr>
+      <tr><td><b>A · Why GFS looks the way it does</b></td><td>Q1–Q2</td><td>tie every design choice to a workload assumption; describe the interface</td></tr>
+      <tr><td><b>B · Architecture and the single master</b></td><td>Q3–Q7</td><td>name and draw the components, trace a read, list the metadata, map GFS to HDFS</td></tr>
+      <tr><td><b>C · Chunks</b></td><td>Q8–Q11</td><td>justify 64 MB, count chunks and replicas, locate a byte, spot a bad workload</td></tr>
+      <tr><td><b>D · Mutations</b></td><td>Q12–Q18</td><td>explain leases, the seven-step write, pipelining, failed writes, record append, snapshot</td></tr>
+      <tr><td><b>E · The consistency model</b></td><td>Q19–Q21</td><td>classify a region as defined, consistent or inconsistent, and a history as SC or linearizable</td></tr>
+      <tr><td><b>F · Master operations</b></td><td>Q22–Q25</td><td>apply namespace locks, order re-replication, explain lazy GC and version numbers</td></tr>
+      <tr><td><b>G · Fault tolerance and integrity</b></td><td>Q26–Q28</td><td>survive a master crash, compute loss probability, explain checksumming</td></tr>
+      <tr><td><b>H · Synthesis</b></td><td>Q29–Q30</td><td>answer the true/false bank and connect GFS to MapReduce</td></tr>
+    </table>
+    <p class="note" style="margin:0">Diagram key: <span style="color:#1f63b5;font-weight:700">blue</span> = control messages (metadata), <span style="color:#1d7a4a;font-weight:700">green</span> = file data, <span style="color:#6b46c1;font-weight:700">purple</span> = the master, <span style="color:#c25e0a;font-weight:700">orange</span> = the primary or a lease, <span style="color:#a3361f;font-weight:700">red</span> = a failure or conflict. "§" numbers refer to sections of the GFS paper.</p>
+  </div>
+</section>
+
+<!-- ============================ PART A ============================ -->
+<section class="paper">
+  <div class="paper-head">
+    <h2>Part A · Why GFS looks the way it does</h2>
+    <div class="meta">Every unusual choice in GFS follows from a few assumptions about Google's hardware and workload. Learn these first and the rest of the design stops looking arbitrary.</div>
+  </div>
+
+  <!-- Q1 -->
+  <div class="qh"><span class="n">Q1</span>Design assumptions and the decisions they force<span class="src prac">PRACTICE · 5 marks</span></div>
+  <p class="builds">Starts from scratch. Concepts (§1, §2.1): commodity hardware, failure as the norm, huge files, append-mostly workload, bandwidth over latency.</p>
+  <div class="q practice">
+    <div class="tag">Q1 (a) · 2 marks</div>
+    <p>State four assumptions about hardware and workload that the GFS designers made, and that a conventional file system does not make.</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <ol>
+      <li><b>Component failures are the norm, not the exception.</b> The cluster is built from hundreds or thousands of cheap commodity machines, so at any moment some disks, machines or network links are broken.</li>
+      <li><b>Files are huge.</b> Multi-GB files are common; there are a few million files, mostly 100 MB or larger. Small files must work but are not optimised for.</li>
+      <li><b>Files are mostly appended to, then read sequentially.</b> Large streaming reads and large sequential appends dominate; random overwrites are rare. Many clients often append to the same file at once (producer–consumer queues, many-way merges).</li>
+      <li><b>High sustained bandwidth matters more than low latency.</b> Most applications process data in bulk; few have tight response-time needs for a single read or write.</li>
+    </ol>
+  </div>
+  <div class="q practice">
+    <div class="tag">Q1 (b) · 3 marks</div>
+    <p>For each assumption, name a GFS design decision that it explains.</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <table>
+      <tr><th>Assumption</th><th>Design decision it forces</th><th>Covered in</th></tr>
+      <tr><td>Failures are normal</td><td>3-way replication of every chunk, constant monitoring by heartbeats, fast restart of every server, checksums on every chunkserver, an operation log replicated off the master</td><td>Q9, Q26–Q28</td></tr>
+      <tr><td>Few, huge files</td><td>64 MB chunks, so the metadata is small enough for one master to keep it all in memory</td><td>Q6, Q8</td></tr>
+      <tr><td>Append-mostly, concurrent appenders</td><td>atomic <b>record append</b> as a first-class operation, and a relaxed consistency model instead of POSIX semantics</td><td>Q16, Q19</td></tr>
+      <tr><td>Bandwidth over latency</td><td>no client data cache, data pushed along a pipeline of chunkservers, batched background work in the master</td><td>Q2, Q14</td></tr>
+    </table>
+  </div>
+  <div class="pit">
+    <span class="tag">Trap</span>
+    <p>When a question asks you to justify a GFS feature, the strongest answer names the assumption behind it. "64 MB because it reduces metadata" earns part marks; "64 MB because files are multi-GB and the single master must hold all metadata in RAM" earns all of them.</p>
+  </div>
+
+  <!-- Q2 -->
+  <div class="qh"><span class="n">Q2</span>The interface: familiar, but not POSIX<span class="src real">REAL · Spring 2025 Q2a(1)</span><span class="src prac">PRACTICE · 4 marks</span></div>
+  <p class="builds">Builds on Q1. Concepts (§2.2, §2.3): user-level client library, the usual operations plus snapshot and record append, no data caching.</p>
+  <div class="q">
+    <div class="tag">Spring 2025 Final · Q2a statement 1 · 1 mark · merged PDF p. 2</div>
+    <p>True or false: <i>GFS uses a standard POSIX-compliant file system interface.</i></p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p><b>False.</b> GFS offers a <i>familiar</i> interface (files in hierarchical directories, named by pathnames, with create, delete, open, close, read and write) but it does <b>not implement a standard API such as POSIX</b>. It is a client library linked into each application, not a kernel file system, and its consistency guarantees are weaker than POSIX's.</p>
+  </div>
+  <div class="pit">
+    <span class="tag">Trap from the graded script</span>
+    <p>The graded student answered True and lost the mark. "Looks like a normal file system" is not the same as "POSIX-compliant".</p>
+  </div>
+  <div class="q practice">
+    <div class="tag">Q2 (b) · 3 marks</div>
+    <p>Name the two operations GFS adds beyond the usual file operations and say what each does. Why do neither clients nor chunkservers cache file data?</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <ul>
+      <li><b>Snapshot</b> copies a file or a whole directory tree almost instantly, at low cost, using copy-on-write (Q18).</li>
+      <li><b>Record append</b> lets many clients append to the same file at once. Each record is appended atomically, at least once, at an offset GFS chooses and returns, with no extra locking by the clients (Q16).</li>
+    </ul>
+    <p><b>No data caching.</b> Clients stream through huge files or have working sets too large to cache, so a cache would rarely hit; dropping it also removes the cache-coherence problem. Chunkservers need no cache of their own because chunks are ordinary Linux files, and Linux's buffer cache already keeps hot data in memory. Clients <b>do</b> cache <i>metadata</i> (chunk handles and locations), which is what keeps the master idle (Q5).</p>
+  </div>
+</section>
+
+<!-- ============================ PART B ============================ -->
+<section class="paper">
+  <div class="paper-head">
+    <h2>Part B · Architecture and the single master</h2>
+    <div class="meta">Three components, one master that holds only metadata, and a read path that keeps the master off the data path</div>
+  </div>
+
+  <!-- Q3 -->
+  <div class="qh"><span class="n">Q3</span>The three components<span class="src real">REAL · Spring 2026 Q4a · 5 marks</span></div>
+  <p class="builds">Builds on Q1–Q2. Concepts (§2.3): master, chunkservers, client library, chunk handle, heartbeat, control vs data flow.</p>
+  <div class="q">
+    <div class="tag">Spring 2026 Final · Q4 (a) · 5 marks · merged PDF p. 23</div>
+    <p>Name the three main components of GFS and describe the role of each in 1–2 sentences.</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <ul>
+      <li><b>Master</b> (one per cluster): keeps all <b>metadata</b> in memory: the namespace, the file → chunk mapping and the location of every chunk replica. It also makes cluster-wide decisions: chunk placement and re-replication, granting leases to primaries, garbage collection and rebalancing. It never carries file data.</li>
+      <li><b>Chunkservers</b> (many): store data as fixed-size <b>64 MB chunks</b>, each a plain Linux file identified by a 64-bit chunk handle and replicated on 3 chunkservers by default. They serve reads and writes directly to clients and report to the master through heartbeats.</li>
+      <li><b>Clients</b> (a library linked into the application): ask the master only for metadata (which chunk, which servers), cache the reply, then read and write data directly with the chunkservers. They do not cache file data.</li>
+    </ul>
+  </div>
+  <figure>
+    <svg viewBox="0 0 900 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="GFS architecture">
+      <defs>
+        <marker id="k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f4e8c"/></marker>
+        <marker id="d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d7a4a"/></marker>
+        <marker id="gr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5b6672"/></marker>
+      </defs>
+      <!-- client -->
+      <rect x="10" y="30" width="200" height="110" rx="8" fill="#f4f6f9" stroke="#1d232b"/>
+      <text x="110" y="52" text-anchor="middle" font-size="12.5" font-weight="700">Application</text>
+      <rect x="25" y="64" width="170" height="62" rx="6" fill="#fff" stroke="#1f4e8c"/>
+      <text x="110" y="84" text-anchor="middle" font-size="12" font-weight="700" fill="#1f4e8c">GFS client library</text>
+      <text x="110" y="101" text-anchor="middle" font-size="10">caches metadata only</text>
+      <text x="110" y="115" text-anchor="middle" font-size="10">(no file-data cache)</text>
+      <!-- master -->
+      <rect x="440" y="14" width="250" height="138" rx="8" fill="#e8f0fb" stroke="#1f4e8c"/>
+      <text x="565" y="36" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1f4e8c">GFS Master (single)</text>
+      <g font-size="10.5"><text x="455" y="56">In memory:</text>
+        <text x="465" y="72">• namespace (file &amp; directory tree)</text>
+        <text x="465" y="88">• file → chunk handles</text>
+        <text x="465" y="104">• chunk handle → replica locations</text>
+        <text x="455" y="124" fill="#5b6672">leases · placement · re-replication</text>
+        <text x="455" y="140" fill="#5b6672">garbage collection · rebalancing</text></g>
+      <!-- op log -->
+      <rect x="720" y="14" width="170" height="64" rx="8" fill="#fff" stroke="#9aa5b1"/>
+      <text x="805" y="34" text-anchor="middle" font-size="11" font-weight="700">Operation log + checkpoints</text>
+      <text x="805" y="50" text-anchor="middle" font-size="10">on master's disk AND</text>
+      <text x="805" y="64" text-anchor="middle" font-size="10">replicated on remote machines</text>
+      <rect x="720" y="88" width="170" height="64" rx="8" fill="#fff" stroke="#9aa5b1" stroke-dasharray="5 3"/>
+      <text x="805" y="110" text-anchor="middle" font-size="11" font-weight="700">Shadow masters</text>
+      <text x="805" y="126" text-anchor="middle" font-size="10">read-only access while the</text>
+      <text x="805" y="140" text-anchor="middle" font-size="10">master is down (slightly stale)</text>
+      <line x1="690" y1="46" x2="716" y2="46" stroke="#5b6672" stroke-width="1.4" marker-end="url(#gr)"/>
+      <!-- control flow client<->master -->
+      <line x1="210" y1="70" x2="436" y2="70" stroke="#1f4e8c" stroke-width="1.8" marker-end="url(#k)"/>
+      <text x="323" y="62" text-anchor="middle" font-size="10.5" fill="#1f4e8c">① (file name, chunk index)</text>
+      <line x1="436" y1="104" x2="210" y2="104" stroke="#1f4e8c" stroke-width="1.8" marker-end="url(#k)"/>
+      <text x="323" y="122" text-anchor="middle" font-size="10.5" fill="#1f4e8c">② (chunk handle, replica locations)</text>
+      <!-- chunkservers -->
+      <g font-size="11">
+        <g transform="translate(250,230)"><rect width="170" height="110" rx="8" fill="#fff" stroke="#1d232b"/><text x="85" y="20" text-anchor="middle" font-weight="700">Chunkserver 1</text><text x="85" y="35" text-anchor="middle" font-size="9.5" fill="#5b6672">Linux file system</text>
+          <rect x="14" y="46" width="66" height="24" rx="3" fill="#fdf0e4" stroke="#c25e0a"/><text x="47" y="62" text-anchor="middle" font-size="9.5">chunk 2ef0</text>
+          <rect x="90" y="46" width="66" height="24" rx="3" fill="#e8f0fb" stroke="#1f63b5"/><text x="123" y="62" text-anchor="middle" font-size="9.5">chunk 7a1c</text>
+          <text x="85" y="96" text-anchor="middle" font-size="9.5" fill="#5b6672">64 MB chunks · 64 KB checksum blocks</text></g>
+        <g transform="translate(470,230)"><rect width="170" height="110" rx="8" fill="#fff" stroke="#1d232b"/><text x="85" y="20" text-anchor="middle" font-weight="700">Chunkserver 2</text><text x="85" y="35" text-anchor="middle" font-size="9.5" fill="#5b6672">Linux file system</text>
+          <rect x="14" y="46" width="66" height="24" rx="3" fill="#fdf0e4" stroke="#c25e0a"/><text x="47" y="62" text-anchor="middle" font-size="9.5">chunk 2ef0</text>
+          <rect x="90" y="46" width="66" height="24" rx="3" fill="#e9f6ef" stroke="#1d7a4a"/><text x="123" y="62" text-anchor="middle" font-size="9.5">chunk 91bd</text></g>
+        <g transform="translate(690,230)"><rect width="170" height="110" rx="8" fill="#fff" stroke="#1d232b"/><text x="85" y="20" text-anchor="middle" font-weight="700">Chunkserver N</text><text x="85" y="35" text-anchor="middle" font-size="9.5" fill="#5b6672">Linux file system</text>
+          <rect x="14" y="46" width="66" height="24" rx="3" fill="#fdf0e4" stroke="#c25e0a"/><text x="47" y="62" text-anchor="middle" font-size="9.5">chunk 2ef0</text>
+          <rect x="90" y="46" width="66" height="24" rx="3" fill="#e8f0fb" stroke="#1f63b5"/><text x="123" y="62" text-anchor="middle" font-size="9.5">chunk 7a1c</text></g>
+      </g>
+      <!-- master <-> chunkservers heartbeat -->
+      <g stroke="#5b6672" stroke-width="1.3" stroke-dasharray="5 3" marker-start="url(#gr)" marker-end="url(#gr)">
+        <line x1="520" y1="152" x2="350" y2="226"/><line x1="565" y1="152" x2="555" y2="226"/><line x1="610" y1="152" x2="770" y2="226"/>
+      </g>
+      <text x="700" y="196" font-size="10" fill="#5b6672">HeartBeat: instructions ↓</text>
+      <text x="700" y="210" font-size="10" fill="#5b6672">chunk list / state ↑</text>
+      <!-- data flow client<->chunkserver -->
+      <path d="M110,140 L110,285 L246,285" fill="none" stroke="#1d7a4a" stroke-width="2.2" marker-start="url(#d)" marker-end="url(#d)"/>
+      <text x="22" y="200" font-size="10.5" fill="#1d7a4a" font-weight="700">③ data</text>
+      <text x="22" y="214" font-size="10" fill="#1d7a4a">read / write directly</text>
+      <text x="22" y="228" font-size="10" fill="#1d7a4a">with chunkservers</text>
+      <text x="22" y="242" font-size="10" fill="#1d7a4a">(never via master)</text>
+      <!-- legend -->
+      <g font-size="10"><line x1="250" y1="180" x2="280" y2="180" stroke="#1f4e8c" stroke-width="2"/><text x="286" y="184">control (metadata)</text>
+        <line x1="250" y1="198" x2="280" y2="198" stroke="#1d7a4a" stroke-width="2.2"/><text x="286" y="202">data</text></g>
+    </svg>
+    <figcaption><b>Figure 1. GFS architecture</b>, following the paper's figure. The master handles only small metadata requests; bulk data moves directly between clients and chunkservers. Each chunk (shown by colour) is on 3 chunkservers.</figcaption>
+  </figure>
+
+  <!-- Q4 -->
+  <div class="qh"><span class="n">Q4</span>Drawing the architecture for full marks<span class="src real">REAL · Spring 2025 Q2b · 8 marks</span></div>
+  <p class="builds">Builds on Q3. Concepts: what a marker looks for in an architecture drawing.</p>
+  <div class="q">
+    <div class="tag">Spring 2025 Final · Q2b · 8 marks · merged PDF p. 3</div>
+    <p>Draw GFS architecture clearly depicting all the major components.</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p>Draw Figure 1. To earn all 8 marks the drawing must show and label:</p>
+    <ol>
+      <li><b>Application + GFS client library.</b></li>
+      <li>A <b>single master</b> listing its metadata: namespace, file → chunk mapping, chunk locations.</li>
+      <li>Several <b>chunkservers</b>, each storing chunks on a Linux file system, with the same chunk shown on 3 servers (replication).</li>
+      <li><b>Control flow</b> client ↔ master, with its messages: (file name, chunk index) → and ← (chunk handle, chunk locations).</li>
+      <li><b>Data flow</b> client ↔ chunkserver directly, drawn so it visibly <b>bypasses the master</b>.</li>
+      <li><b>Master ↔ chunkserver heartbeats</b>: instructions one way, chunkserver state the other.</li>
+      <li>For full credit: the <b>operation log + checkpoints</b> replicated off the master, and <b>shadow masters</b>.</li>
+    </ol>
+  </div>
+  <div class="pit">
+    <span class="tag">What the graded script lost</span>
+    <p>The script drew the client, master, a shadow master with logs, a primary chunkserver and two others with storage, and got 7/8. It did not label the messages on the control arrows or show the heartbeat. Those are the easiest marks to add.</p>
+  </div>
+
+  <!-- Q5 -->
+  <div class="qh"><span class="n">Q5</span>Why one master is not a bottleneck: the read path<span class="src real">REAL · Spring 2025 Q2a(3)</span><span class="src prac">PRACTICE · 5 marks</span></div>
+  <p class="builds">Builds on Q3. Concepts (§2.4): separation of control and data, metadata caching, prefetching chunk information.</p>
+  <div class="q">
+    <div class="tag">Spring 2025 Final · Q2a statement 3 · 1 mark · merged PDF p. 2</div>
+    <p>True or false: <i>GFS master stores all chunk data and handles all read/write operations.</i></p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p><b>False.</b> The master holds only metadata. Data flows directly between clients and chunkservers, which is exactly what keeps a single master from becoming a bottleneck.</p>
+  </div>
+  <div class="q practice">
+    <div class="tag">Q5 (b) · 4 marks</div>
+    <p>A client wants to read bytes from a GFS file. Walk through the messages, and give three design features that keep the master's share of the work small.</p>
+  </div>
+  <figure>
+    <svg viewBox="0 0 900 332" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Read path"><defs><marker id="rp1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f63b5"/></marker><marker id="rp2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d7a4a"/></marker></defs><rect x="45" y="12" width="210" height="34" rx="6" fill="#e8f0fb" stroke="#1f63b5" stroke-width="1.3"/><text x="150.0" y="33.0" font-size="11.5" fill="#1d232b" text-anchor="middle" font-weight="700">Client</text><line x1="150" y1="46" x2="150" y2="300" stroke="#9aa4ae" stroke-width="1.2" stroke-dasharray="4 4"/><rect x="345" y="12" width="210" height="34" rx="6" fill="#f6f3fc" stroke="#6b46c1" stroke-width="1.3"/><text x="450.0" y="33.0" font-size="11.5" fill="#1d232b" text-anchor="middle" font-weight="700">Master</text><line x1="450" y1="46" x2="450" y2="300" stroke="#9aa4ae" stroke-width="1.2" stroke-dasharray="4 4"/><rect x="655" y="12" width="210" height="34" rx="6" fill="#e9f6ef" stroke="#1d7a4a" stroke-width="1.3"/><text x="760.0" y="33.0" font-size="11.5" fill="#1d232b" text-anchor="middle" font-weight="700">Chunkserver (nearest replica)</text><line x1="760" y1="46" x2="760" y2="300" stroke="#9aa4ae" stroke-width="1.2" stroke-dasharray="4 4"/><rect x="158" y="62" width="330" height="26" rx="4" fill="#fff" stroke="#1f63b5" stroke-width="1.3"/><circle cx="132" cy="75" r="9" fill="#1f63b5"/><text x="132" y="79" font-size="10.5" fill="#fff" text-anchor="middle" font-weight="700">1</text><text x="166" y="79" font-size="10.5" fill="#1d232b" text-anchor="start" font-weight="400">chunk index = ⌊offset ÷ 64 MB⌋  (computed locally)</text><line x1="150" y1="120" x2="448" y2="120" stroke="#1f63b5" stroke-width="1.5" opacity="1" marker-end="url(#rp1)"/><circle cx="132" cy="120" r="9" fill="#1f63b5"/><text x="132" y="124" font-size="10.5" fill="#fff" text-anchor="middle" font-weight="700">2</text><text x="300" y="113" font-size="10.5" fill="#1f63b5" text-anchor="middle" font-weight="700">(file name, chunk index)</text><line x1="450" y1="160" x2="152" y2="160" stroke="#1f63b5" stroke-width="1.5" opacity="1" marker-end="url(#rp1)"/><circle cx="468" cy="160" r="9" fill="#6b46c1"/><text x="468" y="164" font-size="10.5" fill="#fff" text-anchor="middle" font-weight="700">3</text><text x="300" y="153" font-size="10.5" fill="#1f63b5" text-anchor="middle" font-weight="700">(chunk handle, replica locations)</text><text x="300" y="174" font-size="9.5" fill="#5b6672" text-anchor="middle" font-weight="400">+ often the next few chunks too</text><rect x="158" y="186" width="280" height="24" rx="4" fill="#fff" stroke="#1f63b5" stroke-width="1.3"/><text x="166" y="202" font-size="10" fill="#1d232b" text-anchor="start" font-weight="400">cache (file, index) → handle, locations</text><line x1="150" y1="240" x2="758" y2="240" stroke="#1d7a4a" stroke-width="2" opacity="1" marker-end="url(#rp2)"/><circle cx="132" cy="240" r="9" fill="#1d7a4a"/><text x="132" y="244" font-size="10.5" fill="#fff" text-anchor="middle" font-weight="700">4</text><text x="600" y="233" font-size="10.5" fill="#1d7a4a" text-anchor="middle" font-weight="700">(chunk handle, byte range)</text><line x1="760" y1="278" x2="152" y2="278" stroke="#1d7a4a" stroke-width="2.6" opacity="1" marker-end="url(#rp2)"/><circle cx="778" cy="278" r="9" fill="#1d7a4a"/><text x="778" y="282" font-size="10.5" fill="#fff" text-anchor="middle" font-weight="700">5</text><text x="600" y="271" font-size="10.5" fill="#1d7a4a" text-anchor="middle" font-weight="700">data (checksums verified first)</text><text x="450" y="322" font-size="10" fill="#5b6672" text-anchor="middle" font-weight="400">Later reads of the same chunk skip 2–3 until the cache entry times out or the file is reopened. The master never sees file data.</text></svg>
+    <figcaption><b>Figure 2. The read path.</b> Only steps 2–3 involve the master, and they carry a few bytes of metadata.</figcaption>
+  </figure>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p><b>Steps.</b> (1) The client converts the file offset into a <b>chunk index</b> itself, since chunks have a fixed size. (2) It sends (file name, chunk index) to the master. (3) The master replies with the chunk handle and the locations of all replicas; the client caches this keyed by (file name, chunk index). (4) The client sends (chunk handle, byte range) to one replica, usually the closest. (5) The chunkserver returns the data.</p>
+    <p><b>What keeps the master idle:</b></p>
+    <ul>
+      <li><b>Control and data are separated:</b> the master never sends or receives file data.</li>
+      <li><b>Clients cache metadata,</b> so further reads of the same chunk skip the master until the cache entry expires or the file is reopened.</li>
+      <li><b>Batching and prefetching:</b> a client usually asks for several chunks in one request, and the master adds the chunks that follow, so a sequential reader rarely asks again.</li>
+      <li><b>Large chunks</b> mean few lookups per GB (Q8), and <b>leases</b> hand mutation ordering to primaries (Q12).</li>
+    </ul>
+  </div>
+
+  <!-- Q6 -->
+  <div class="qh"><span class="n">Q6</span>The master's metadata<span class="src prac">PRACTICE · 6 marks</span></div>
+  <p class="builds">Builds on Q3, Q5. Concepts (§2.6): three types of metadata, in-memory data structures, chunk locations not persisted, operation log and checkpoints.</p>
+  <div class="q practice">
+    <div class="tag">Q6 (a) · 3 marks</div>
+    <p>List the three types of metadata the master keeps. Which are made persistent, and how? Why is the third deliberately not persisted?</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <table>
+      <tr><th>Metadata</th><th>Persistent?</th><th>How the master gets it back after a restart</th></tr>
+      <tr><td>File and chunk <b>namespaces</b></td><td class="yes">yes</td><td>replay the operation log on top of the last checkpoint</td></tr>
+      <tr><td><b>File → chunk</b> mapping</td><td class="yes">yes</td><td>same</td></tr>
+      <tr><td><b>Chunk replica locations</b></td><td class="no">no</td><td>ask every chunkserver which chunks it holds, at startup and whenever a chunkserver joins; heartbeats keep it current</td></tr>
+    </table>
+    <p><b>Why locations are not persisted:</b> the chunkserver has the final word on which chunks it holds, since disks fail, servers restart, join, leave and are renamed. Keeping a persistent copy at the master in sync with all that would be harder and less reliable than simply asking.</p>
+  </div>
+  <div class="q practice">
+    <div class="tag">Q6 (b) · 3 marks</div>
+    <p>The master keeps under 64 bytes of metadata per 64 MB chunk. Roughly how much memory does the chunk metadata for 1 PB of file data need? What does this show about keeping everything in RAM? What is the operation log for, besides persistence?</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p>1 PB ÷ 64 MB = 2<sup>50</sup> ÷ 2<sup>26</sup> = 2<sup>24</sup> ≈ 16.8 million chunks; × 64 B = <b>under 1 GB</b>. File names are prefix-compressed to under 64 bytes per file as well. Holding all metadata in memory is cheap and makes master operations fast, including the periodic full scans used for garbage collection, re-replication and rebalancing. The cost is a <b>hard cap</b>: the cluster can hold only as many chunks and files as one machine's RAM allows (Q11, Q26).</p>
+    <p>The <b>operation log</b> is also the <b>logical timeline</b> that fixes the order of concurrent metadata changes. Files, chunks and their versions are identified by the logical time they were created. The master replies to a client only after the log record is flushed to its own disk and to remote replicas. To keep restarts short, the master periodically writes a <b>checkpoint</b> (a compact B-tree that can be memory-mapped), so recovery replays only the log written after it.</p>
+  </div>
+
+  <!-- Q7 -->
+  <div class="qh"><span class="n">Q7</span>GFS and HDFS<span class="src real">REAL · Spring 2023 Q1 T/F i · 1 mark</span></div>
+  <p class="builds">Builds on Q3, Q6. Concepts: HDFS, Hadoop's open-source re-implementation of GFS.</p>
+  <div class="q">
+    <div class="tag">Spring 2023 Final · Q1 T/F (i) · 1 mark · merged PDF p. 45</div>
+    <p>True or false: <i>In HDFS, DataNode is used to maintain and manage the file system metadata.</i></p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p><b>False.</b> The <b>NameNode</b> manages the metadata; it is the GFS master. <b>DataNodes</b> store the blocks, like GFS chunkservers, and send heartbeats and block reports to the NameNode.</p>
+    <table>
+      <tr><th>GFS (paper)</th><th>HDFS</th></tr>
+      <tr><td>Master</td><td>NameNode</td></tr>
+      <tr><td>Chunkserver</td><td>DataNode</td></tr>
+      <tr><td>Chunk (64 MB)</td><td>Block (64 MB in Hadoop 1, 128 MB by default from Hadoop 2)</td></tr>
+      <tr><td>Operation log + checkpoint</td><td>EditLog + FsImage</td></tr>
+      <tr><td>Shadow master</td><td>Secondary / Standby NameNode</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ============================ PART C ============================ -->
+<section class="paper">
+  <div class="paper-head">
+    <h2>Part C · Chunks</h2>
+    <div class="meta">Why chunks are 64 MB, how to count them, how a client finds the chunk holding a byte, and the workload that 64 MB chunks handle badly</div>
+  </div>
+
+  <!-- Q8 -->
+  <div class="qh"><span class="n">Q8</span>Why 64 MB chunks?<span class="src real">REAL · Spring 2025 Q2a(2)</span><span class="src prac">PRACTICE · 4 marks</span></div>
+  <p class="builds">Builds on Q5–Q6. Concepts (§2.5): three advantages of large chunks, lazy space allocation, hot spots.</p>
+  <div class="q">
+    <div class="tag">Spring 2025 Final · Q2a statement 2 · 1 mark · merged PDF p. 2</div>
+    <p>True or false: <i>Chunk size in GFS is large (defaults at 64 MB) to reduce metadata overhead.</i></p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p><b>True.</b> Fewer, larger chunks mean less metadata, so it all fits in the master's memory, and clients need fewer master lookups.</p>
+  </div>
+  <div class="q practice">
+    <div class="tag">Q8 (b) · 3 marks</div>
+    <p>Give the three advantages of a large chunk size listed in the paper, and its main disadvantage. Does a 1 MB file waste 63 MB of disk?</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <ol>
+      <li><b>Fewer client–master interactions:</b> one lookup covers 64 MB of reads and writes, and a client can cache the locations for a multi-TB working set.</li>
+      <li><b>Less network overhead:</b> a client doing many operations on one large chunk keeps one persistent TCP connection to the chunkserver.</li>
+      <li><b>Less metadata on the master,</b> so it fits in memory (Q6).</li>
+    </ol>
+    <p><b>Disadvantage: hot spots.</b> A small file is one chunk on 3 chunkservers. If many clients read it at once, those 3 servers are overloaded. The paper hit this with an executable stored as a single-chunk file and started on hundreds of machines at once. The fix was a higher replication factor for such files and staggered start times.</p>
+    <p><b>No wasted disk:</b> GFS uses <b>lazy space allocation</b>. A chunk is a Linux file that grows only as data is written, so a 1 MB file uses about 1 MB per replica.</p>
+  </div>
+  <figure>
+    <svg viewBox="0 0 900 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hot spot"><defs><marker id="hs1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#a3361f"/></marker></defs><text x="450" y="16" font-size="10.5" fill="#5b6672" text-anchor="middle" font-weight="700">200 clients open the same 100 KB profile picture</text><rect x="40" y="26" width="60" height="26" rx="6" fill="#e8f0fb" stroke="#1f63b5" stroke-width="1.3"/><text x="70.0" y="42.3" font-size="9.5" fill="#1f63b5" text-anchor="middle" font-weight="700">client</text><rect x="124" y="26" width="60" height="26" rx="6" fill="#e8f0fb" stroke="#1f63b5" stroke-width="1.3"/><text x="154.0" y="42.3" font-size="9.5" fill="#1f63b5" text-anchor="middle" font-weight="700">client</text><rect x="208" y="26" width="60" height="26" rx="6" fill="#e8f0fb" stroke="#1f63b5" stroke-width="1.3"/><text x="238.0" y="42.3" font-size="9.5" fill="#1f63b5" text-anchor="middle" font-weight="700">client</text><rect x="292" y="26" width="60" height="26" rx="6" fill="#e8f0fb" stroke="#1f63b5" stroke-width="1.3"/><text x="322.0" y="42.3" font-size="9.5" fill="#1f63b5" text-anchor="middle" font-weight="700">client</text><rect x="376" y="26" width="60" height="26" rx="6" fill="#e8f0fb" stroke="#1f63b5" stroke-width="1.3"/><text x="406.0" y="42.3" font-size="9.5" fill="#1f63b5" text-anchor="middle" font-weight="700">client</text><rect x="460" y="26" width="60" height="26" rx="6" fill="#e8f0fb" stroke="#1f63b5" stroke-width="1.3"/><text x="490.0" y="42.3" font-size="9.5" fill="#1f63b5" text-anchor="middle" font-weight="700">client</text><rect x="544" y="26" width="60" height="26" rx="6" fill="#e8f0fb" stroke="#1f63b5" stroke-width="1.3"/><text x="574.0" y="42.3" font-size="9.5" fill="#1f63b5" text-anchor="middle" font-weight="700">client</text><rect x="628" y="26" width="60" height="26" rx="6" fill="#e8f0fb" stroke="#1f63b5" stroke-width="1.3"/><text x="658.0" y="42.3" font-size="9.5" fill="#1f63b5" text-anchor="middle" font-weight="700">client</text><rect x="712" y="26" width="60" height="26" rx="6" fill="#e8f0fb" stroke="#1f63b5" stroke-width="1.3"/><text x="742.0" y="42.3" font-size="9.5" fill="#1f63b5" text-anchor="middle" font-weight="700">client</text><rect x="796" y="26" width="60" height="26" rx="6" fill="#e8f0fb" stroke="#1f63b5" stroke-width="1.3"/><text x="826.0" y="42.3" font-size="9.5" fill="#1f63b5" text-anchor="middle" font-weight="700">client</text><rect x="14" y="150" width="92" height="50" rx="6" fill="#fcefeb" stroke="#a3361f" stroke-width="1.3"/><text x="60.0" y="171.9" font-size="10.5" fill="#a3361f" text-anchor="middle" font-weight="700">CS1</text><text x="60.0" y="185.5" font-size="9.5" fill="#a3361f" text-anchor="middle" font-weight="400">pic.jpg chunk</text><rect x="126" y="150" width="92" height="50" rx="6" fill="#fcefeb" stroke="#a3361f" stroke-width="1.3"/><text x="172.0" y="171.9" font-size="10.5" fill="#a3361f" text-anchor="middle" font-weight="700">CS2</text><text x="172.0" y="185.5" font-size="9.5" fill="#a3361f" text-anchor="middle" font-weight="400">pic.jpg chunk</text><rect x="238" y="150" width="92" height="50" rx="6" fill="#fcefeb" stroke="#a3361f" stroke-width="1.3"/><text x="284.0" y="171.9" font-size="10.5" fill="#a3361f" text-anchor="middle" font-weight="700">CS3</text><text x="284.0" y="185.5" font-size="9.5" fill="#a3361f" text-anchor="middle" font-weight="400">pic.jpg chunk</text><rect x="350" y="150" width="92" height="50" rx="6" fill="#f4f6f9" stroke="#9aa4ae" stroke-width="1.3"/><text x="396.0" y="171.9" font-size="10.5" fill="#5b6672" text-anchor="middle" font-weight="700">CS4</text><text x="396.0" y="185.5" font-size="9.5" fill="#5b6672" text-anchor="middle" font-weight="400">idle</text><rect x="462" y="150" width="92" height="50" rx="6" fill="#f4f6f9" stroke="#9aa4ae" stroke-width="1.3"/><text x="508.0" y="171.9" font-size="10.5" fill="#5b6672" text-anchor="middle" font-weight="700">CS5</text><text x="508.0" y="185.5" font-size="9.5" fill="#5b6672" text-anchor="middle" font-weight="400">idle</text><rect x="574" y="150" width="92" height="50" rx="6" fill="#f4f6f9" stroke="#9aa4ae" stroke-width="1.3"/><text x="620.0" y="171.9" font-size="10.5" fill="#5b6672" text-anchor="middle" font-weight="700">CS6</text><text x="620.0" y="185.5" font-size="9.5" fill="#5b6672" text-anchor="middle" font-weight="400">idle</text><rect x="686" y="150" width="92" height="50" rx="6" fill="#f4f6f9" stroke="#9aa4ae" stroke-width="1.3"/><text x="732.0" y="171.9" font-size="10.5" fill="#5b6672" text-anchor="middle" font-weight="700">CS7</text><text x="732.0" y="185.5" font-size="9.5" fill="#5b6672" text-anchor="middle" font-weight="400">idle</text><rect x="798" y="150" width="92" height="50" rx="6" fill="#f4f6f9" stroke="#9aa4ae" stroke-width="1.3"/><text x="844.0" y="171.9" font-size="10.5" fill="#5b6672" text-anchor="middle" font-weight="700">CS8</text><text x="844.0" y="185.5" font-size="9.5" fill="#5b6672" text-anchor="middle" font-weight="400">idle</text><line x1="70" y1="52" x2="45.0" y2="148" stroke="#a3361f" stroke-width="1.1" opacity="0.6" marker-end="url(#hs1)"/><line x1="154" y1="52" x2="55.0" y2="148" stroke="#a3361f" stroke-width="1.1" opacity="0.6" marker-end="url(#hs1)"/><line x1="238" y1="52" x2="65.0" y2="148" stroke="#a3361f" stroke-width="1.1" opacity="0.6" marker-end="url(#hs1)"/><line x1="322" y1="52" x2="75.0" y2="148" stroke="#a3361f" stroke-width="1.1" opacity="0.6" marker-end="url(#hs1)"/><line x1="406" y1="52" x2="157.0" y2="148" stroke="#a3361f" stroke-width="1.1" opacity="0.6" marker-end="url(#hs1)"/><line x1="490" y1="52" x2="167.0" y2="148" stroke="#a3361f" stroke-width="1.1" opacity="0.6" marker-end="url(#hs1)"/><line x1="574" y1="52" x2="177.0" y2="148" stroke="#a3361f" stroke-width="1.1" opacity="0.6" marker-end="url(#hs1)"/><line x1="658" y1="52" x2="269.0" y2="148" stroke="#a3361f" stroke-width="1.1" opacity="0.6" marker-end="url(#hs1)"/><line x1="742" y1="52" x2="279.0" y2="148" stroke="#a3361f" stroke-width="1.1" opacity="0.6" marker-end="url(#hs1)"/><line x1="826" y1="52" x2="289.0" y2="148" stroke="#a3361f" stroke-width="1.1" opacity="0.6" marker-end="url(#hs1)"/><line x1="14" y1="212" x2="330" y2="212" stroke="#a3361f" stroke-width="1.5"/><text x="172.0" y="228" font-size="10.5" fill="#a3361f" text-anchor="middle" font-weight="700">one chunk = only 3 replicas → 3 overloaded servers</text><line x1="350" y1="212" x2="890" y2="212" stroke="#9aa4ae" stroke-width="1.5"/><text x="620.0" y="228" font-size="10.5" fill="#5b6672" text-anchor="middle" font-weight="400">the rest of the cluster cannot help</text></svg>
+    <figcaption><b>Figure 3. Why small popular files hurt.</b> Chunking spreads load only for files with many chunks.</figcaption>
+  </figure>
+
+  <!-- Q9 -->
+  <div class="qh"><span class="n">Q9</span>Counting chunks and replicas, and who places them<span class="src real">REAL · Spring 2026 Q4b · 2 marks</span><span class="src prac">+ PRACTICE</span></div>
+  <p class="builds">Builds on Q8. Concepts (§4.2 preview): chunk count, replica count, the master decides placement, rack spreading.</p>
+  <div class="q">
+    <div class="tag">Spring 2026 Final · Q4 (b) · 2 marks · merged PDF p. 23</div>
+    <p>A research team stores a 192 MB file in GFS with 64 MB chunks and 3-way replication. (i) How many chunks does this file require? (ii) How many total chunk replicas are stored? (iii) Which GFS component decides which chunkservers hold each replica?</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p>(i) 192 ÷ 64 = <b>3 chunks</b>. (ii) 3 chunks × 3 replicas = <b>9 chunk replicas</b>. (iii) The <b>master</b>. It places replicas on different chunkservers and across racks, preferring servers with below-average disk use and few recent chunk creations (Q23).</p>
+  </div>
+  <figure>
+    <svg viewBox="0 0 900 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="192 MB file as 3 chunks with 3 replicas">
+      <g font-size="11">
+        <text x="0" y="16" font-weight="700">file (192 MB)</text>
+        <rect x="0" y="24" width="80" height="26" fill="#fdf0e4" stroke="#c25e0a"/><text x="40" y="41" text-anchor="middle">C0</text>
+        <rect x="80" y="24" width="80" height="26" fill="#e8f0fb" stroke="#1f63b5"/><text x="120" y="41" text-anchor="middle">C1</text>
+        <rect x="160" y="24" width="80" height="26" fill="#e9f6ef" stroke="#1d7a4a"/><text x="200" y="41" text-anchor="middle">C2</text>
+        <text x="120" y="68" text-anchor="middle" font-size="10" fill="#5b6672">3 × 64 MB chunks</text>
+      </g>
+      <g font-size="10.5">
+        <g transform="translate(300,6)"><rect width="110" height="104" rx="6" fill="#fff" stroke="#1d232b"/><text x="55" y="16" text-anchor="middle" font-weight="700">CS-A (rack 1)</text>
+          <rect x="15" y="26" width="80" height="20" fill="#fdf0e4" stroke="#c25e0a"/><text x="55" y="40" text-anchor="middle">C0</text>
+          <rect x="15" y="52" width="80" height="20" fill="#e8f0fb" stroke="#1f63b5"/><text x="55" y="66" text-anchor="middle">C1</text></g>
+        <g transform="translate(420,6)"><rect width="110" height="104" rx="6" fill="#fff" stroke="#1d232b"/><text x="55" y="16" text-anchor="middle" font-weight="700">CS-B (rack 1)</text>
+          <rect x="15" y="26" width="80" height="20" fill="#e9f6ef" stroke="#1d7a4a"/><text x="55" y="40" text-anchor="middle">C2</text></g>
+        <g transform="translate(540,6)"><rect width="110" height="104" rx="6" fill="#fff" stroke="#1d232b"/><text x="55" y="16" text-anchor="middle" font-weight="700">CS-C (rack 2)</text>
+          <rect x="15" y="26" width="80" height="20" fill="#fdf0e4" stroke="#c25e0a"/><text x="55" y="40" text-anchor="middle">C0</text>
+          <rect x="15" y="52" width="80" height="20" fill="#e9f6ef" stroke="#1d7a4a"/><text x="55" y="66" text-anchor="middle">C2</text>
+          <rect x="15" y="78" width="80" height="20" fill="#e8f0fb" stroke="#1f63b5"/><text x="55" y="92" text-anchor="middle">C1</text></g>
+        <g transform="translate(660,6)"><rect width="110" height="104" rx="6" fill="#fff" stroke="#1d232b"/><text x="55" y="16" text-anchor="middle" font-weight="700">CS-D (rack 2)</text>
+          <rect x="15" y="26" width="80" height="20" fill="#fdf0e4" stroke="#c25e0a"/><text x="55" y="40" text-anchor="middle">C0</text>
+          <rect x="15" y="52" width="80" height="20" fill="#e8f0fb" stroke="#1f63b5"/><text x="55" y="66" text-anchor="middle">C1</text></g>
+        <g transform="translate(780,6)"><rect width="110" height="104" rx="6" fill="#fff" stroke="#1d232b"/><text x="55" y="16" text-anchor="middle" font-weight="700">CS-E (rack 3)</text>
+          <rect x="15" y="26" width="80" height="20" fill="#e9f6ef" stroke="#1d7a4a"/><text x="55" y="40" text-anchor="middle">C2</text></g>
+      </g>
+    </svg>
+    <figcaption><b>Figure 4. One placement the master might choose:</b> 9 replicas, each chunk on 3 chunkservers spanning at least 2 racks, so losing a whole rack does not lose a chunk.</figcaption>
+  </figure>
+  <div class="q practice">
+    <div class="tag">Q9 (b) · 2 marks</div>
+    <p>Repeat (i) and (ii) for a 200 MB file. How much disk space do its replicas use in total?</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p>⌈200 ÷ 64⌉ = <b>4 chunks</b> (three full, the last holding 8 MB), so <b>12 replicas</b>. Disk used = 200 MB × 3 = <b>600 MB</b>, not 12 × 64 = 768 MB, because of lazy space allocation (Q8).</p>
+  </div>
+  <div class="pit">
+    <span class="tag">Trap</span>
+    <p>Round the chunk count <b>up</b>, but do not charge a full 64 MB of disk for the last chunk.</p>
+  </div>
+
+  <!-- Q10 -->
+  <div class="qh"><span class="n">Q10</span>Which chunk holds a byte?<span class="src real">REAL · Spring 2025 Q2d · 5 marks</span></div>
+  <p class="builds">Builds on Q5 (step 1 of the read path) and Q8.</p>
+  <div class="q">
+    <div class="tag">Spring 2025 Final · Q2d · 5 marks · merged PDF p. 3</div>
+    <p>If a user wants to read data from a GFS file starting at byte no. 63,000,000 to 65,000,000, which chunk should a GFS client look for? Assume we start counting bytes from 1.</p>
+  </div>
+  <p><b>How the client works it out.</b> Chunks have a fixed size, so the client computes the chunk index without asking anyone:</p>
+  <pre>chunk index = floor( (byte − 1) / chunk_size )     # −1 because bytes are counted from 1</pre>
+  <p>It then sends (file name, chunk index) to the master and reads from a replica (Q5). The answer depends on what "64 MB" means:</p>
+  <table>
+    <tr><th>Reading of 64 MB</th><th>Chunk 0 covers</th><th>Byte 63,000,000</th><th>Byte 65,000,000</th><th>Answer</th></tr>
+    <tr><td><b>Binary</b> (what GFS uses): 64 × 2<sup>20</sup> = 67,108,864 B</td><td>1 … 67,108,864</td><td>index 0</td><td>index 0</td><td>only chunk index 0</td></tr>
+    <tr><td><b>Decimal</b>: 64 × 10<sup>6</sup> = 64,000,000 B</td><td>1 … 64,000,000</td><td>index 0</td><td>index 1</td><td>chunks 0 and 1</td></tr>
+  </table>
+  <figure>
+    <svg viewBox="0 0 900 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Byte range against chunk boundaries">
+      <g font-size="10.5">
+        <text x="0" y="16" font-weight="700">Binary: chunk = 67,108,864 B</text>
+        <rect x="0" y="24" width="540" height="24" fill="#e8f0fb" stroke="#1f63b5"/><text x="270" y="40" text-anchor="middle">chunk index 0 (bytes 1 – 67,108,864)</text>
+        <rect x="540" y="24" width="356" height="24" fill="#f4f6f9" stroke="#9aa5b1"/><text x="718" y="40" text-anchor="middle">chunk index 1</text>
+        <rect x="507" y="52" width="16" height="10" fill="#1d7a4a"/><text x="470" y="74" fill="#1d7a4a">63M–65M: all inside chunk 0</text>
+
+        <text x="0" y="98" font-weight="700">Decimal: chunk = 64,000,000 B</text>
+        <rect x="0" y="106" width="515" height="24" fill="#e8f0fb" stroke="#1f63b5"/><text x="258" y="122" text-anchor="middle">chunk index 0 (bytes 1 – 64,000,000)</text>
+        <rect x="515" y="106" width="381" height="24" fill="#fdf0e4" stroke="#c25e0a"/><text x="705" y="122" text-anchor="middle">chunk index 1 (64,000,001 – 128,000,000)</text>
+        <rect x="507" y="134" width="16" height="10" fill="#a3361f"/><text x="530" y="144" fill="#a3361f">63M–65M straddles the boundary</text>
+      </g>
+    </svg>
+    <figcaption><b>Figure 5. The same byte range against both chunk sizes,</b> drawn to the same scale.</figcaption>
+  </figure>
+  <div class="exam">
+    <span class="tag">Exam answer (write it this way)</span>
+    <p>"Chunk index = ⌊(byte − 1) ÷ chunk size⌋. Taking 64 MB = 64,000,000 bytes, byte 63,000,000 is in chunk index 0 and byte 65,000,000 is in chunk index 1, so the client asks the master for chunk indices 0 and 1 and reads 63,000,000–64,000,000 from the first and 64,000,001–65,000,000 from the second. (With 64 MB = 67,108,864 bytes, the whole range lies in chunk index 0.)"</p>
+  </div>
+  <div class="pit">
+    <span class="tag">Trap</span>
+    <p>The examiner seems to have intended the decimal reading: the range was picked to straddle 64,000,000, and the graded script got 5/5 for "chunk 1 and chunk 2" using 1 MB ≈ 10<sup>6</sup> bytes. State your assumption and mention the other case in one line.</p>
+  </div>
+
+  <!-- Q11 -->
+  <div class="qh"><span class="n">Q11</span>A workload GFS handles badly<span class="src real">REAL · Spring 2026 Q4d · 5 marks</span></div>
+  <p class="builds">Builds on Q1 (assumptions), Q6 (metadata in RAM), Q8 (hot spots, lazy allocation).</p>
+  <div class="q">
+    <div class="tag">Spring 2026 Final · Q4 (d) · 5 marks · merged PDF p. 23</div>
+    <p>A web application stores millions of user profile pictures, each between 50 KB and 200 KB, written once and read frequently. Identify two specific GFS design decisions that make it a poor fit for this workload. Explain each in 2–3 sentences.</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer (any two, well explained)</span>
+    <ul>
+      <li><b>Large 64 MB chunks → hot spots.</b> A 100 KB picture is one chunk, so the whole file lives on only 3 chunkservers. A popular picture read by many clients at once overloads those 3 machines while the rest of the cluster sits idle (Figure 3). Chunking spreads load only for large files.</li>
+      <li><b>Single master with all metadata in memory → a scaling limit.</b> Every file costs namespace memory and at least one chunk entry, and every first read of a file needs a master lookup. Millions of tiny files multiply the metadata and the master traffic while each lookup returns very little data, and caching barely helps because each picture is read independently.</li>
+      <li><b>Built for throughput, not latency.</b> GFS is optimised for large streaming reads and appends; low latency for a single read is an explicit non-goal (Q1). Serving a web page needs fast small random reads, the opposite pattern.</li>
+    </ul>
+  </div>
+  <div class="pit">
+    <span class="tag">Traps</span>
+    <ul>
+      <li>"64 MB chunks waste disk on 100 KB files" is <b>wrong</b>: lazy space allocation (Q8). The real costs are hot spots and metadata.</li>
+      <li>"Written once" is not the problem; GFS likes write-once data. The problems are the small size and the latency-sensitive reads.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================ PART D ============================ -->
+<section class="paper">
+  <div class="paper-head">
+    <h2>Part D · Mutations: leases, writes, record append, snapshot</h2>
+    <div class="meta">How GFS gets every replica to apply changes in the same order without the master in the data path, and what happens when something fails half-way</div>
+  </div>
+
+  <!-- Q12 -->
+  <div class="qh"><span class="n">Q12</span>Leases and mutation order<span class="src prac">PRACTICE · 5 marks</span></div>
+  <p class="builds">Builds on Q3, Q5. Concepts (§3.1): mutation, lease, primary and secondaries, serial numbers, 60 s timeout, extension by heartbeat, revocation.</p>
+  <div class="q practice">
+    <div class="tag">Q12 (a) · 3 marks</div>
+    <p>What is a chunk lease? How does it give all replicas of a chunk the same mutation order, and what is the global order of mutations on a chunk?</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p>A <b>mutation</b> is any write or record append to a chunk; it must be applied at every replica. The master grants a <b>lease</b> for the chunk to one replica, the <b>primary</b>; the others are <b>secondaries</b>. The primary assigns consecutive <b>serial numbers</b> to all mutations it receives, possibly from many clients at once, and every replica applies them in serial-number order. The global order is fixed first by the <b>order in which the master grants leases</b>, then, within a lease, by the <b>primary's serial numbers</b>. The master only grants leases; it does not order individual mutations, which keeps it off the write path.</p>
+  </div>
+  <div class="q practice">
+    <div class="tag">Q12 (b) · 2 marks</div>
+    <p>A lease lasts 60 s. How is it kept alive, and when can it end early? The master loses contact with the primary: why must it wait before granting the lease to another replica?</p>
+  </div>
+  <figure>
+    <svg viewBox="0 0 900 252" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Lease"><defs><marker id="ls1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f63b5"/></marker><marker id="ls2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d7a4a"/></marker></defs><text x="10" y="54" font-size="11.5" fill="#1d232b" text-anchor="start" font-weight="700">Master</text><line x1="100" y1="50" x2="890" y2="50" stroke="#9aa4ae" stroke-width="1.2"/><text x="10" y="119" font-size="11.5" fill="#1d232b" text-anchor="start" font-weight="700">Replica A</text><line x1="100" y1="115" x2="890" y2="115" stroke="#9aa4ae" stroke-width="1.2"/><text x="10" y="184" font-size="11.5" fill="#1d232b" text-anchor="start" font-weight="700">Replica B</text><line x1="100" y1="180" x2="890" y2="180" stroke="#9aa4ae" stroke-width="1.2"/><rect x="110" y="105" width="300" height="20" rx="3" fill="#fdf0e4" stroke="#c25e0a" stroke-width="1.3"/><text x="260.0" y="119" font-size="10" fill="#c25e0a" text-anchor="middle" font-weight="700">lease (60 s)</text><rect x="410" y="105" width="250" height="20" rx="3" fill="#fbe2c8" stroke="#c25e0a" stroke-width="1.3" stroke-dasharray="5 3"/><text x="460.0" y="119" font-size="10" fill="#c25e0a" text-anchor="middle" font-weight="700">extended</text><line x1="110" y1="52" x2="111" y2="103" stroke="#1f63b5" stroke-width="1.5" opacity="1" marker-end="url(#ls1)"/><text x="116" y="80" font-size="9.5" fill="#1f63b5" text-anchor="start" font-weight="400">grant lease, version 7</text><line x1="360" y1="103" x2="360" y2="52" stroke="#1d7a4a" stroke-width="1.5" opacity="1" marker-end="url(#ls2)"/><text x="366" y="72" font-size="9.5" fill="#1d7a4a" text-anchor="start" font-weight="400">heartbeat asks to extend; reply grants it</text><text x="510" y="149" font-size="10" fill="#a3361f" text-anchor="middle" font-weight="700">✕ A cut off by a partition at t = 80</text><line x1="510" y1="99" x2="510" y2="137" stroke="#a3361f" stroke-width="2"/><rect x="510" y="41" width="150" height="18" rx="3" fill="#fff" stroke="#a3361f" stroke-width="1.3" stroke-dasharray="5 3"/><text x="585.0" y="36" font-size="9.5" fill="#a3361f" text-anchor="middle" font-weight="700">master waits for expiry</text><line x1="660" y1="52" x2="661" y2="168" stroke="#1f63b5" stroke-width="1.5" opacity="1" marker-end="url(#ls1)"/><text x="666" y="150" font-size="9.5" fill="#1f63b5" text-anchor="start" font-weight="400">grant to B, version 8</text><rect x="660" y="170" width="230" height="20" rx="3" fill="#fdf0e4" stroke="#c25e0a" stroke-width="1.3"/><text x="775.0" y="184" font-size="10" fill="#c25e0a" text-anchor="middle" font-weight="700">B is primary</text><line x1="110" y1="210" x2="110" y2="215" stroke="#5b6672" stroke-width="1.2"/><text x="110" y="228" font-size="9.5" fill="#5b6672" text-anchor="middle" font-weight="400">0</text><line x1="260" y1="210" x2="260" y2="215" stroke="#5b6672" stroke-width="1.2"/><text x="260" y="228" font-size="9.5" fill="#5b6672" text-anchor="middle" font-weight="400">30</text><line x1="410" y1="210" x2="410" y2="215" stroke="#5b6672" stroke-width="1.2"/><text x="410" y="228" font-size="9.5" fill="#5b6672" text-anchor="middle" font-weight="400">60</text><line x1="560" y1="210" x2="560" y2="215" stroke="#5b6672" stroke-width="1.2"/><text x="560" y="228" font-size="9.5" fill="#5b6672" text-anchor="middle" font-weight="400">90</text><line x1="710" y1="210" x2="710" y2="215" stroke="#5b6672" stroke-width="1.2"/><text x="710" y="228" font-size="9.5" fill="#5b6672" text-anchor="middle" font-weight="400">120</text><line x1="860" y1="210" x2="860" y2="215" stroke="#5b6672" stroke-width="1.2"/><text x="860" y="228" font-size="9.5" fill="#5b6672" text-anchor="middle" font-weight="400">150</text><text x="890" y="244" font-size="9.5" fill="#5b6672" text-anchor="end" font-weight="400">time (s)</text><text x="110" y="244" font-size="10" fill="#1d232b" text-anchor="start" font-weight="700">A's lease ends at 110, B's begins at 110: never two primaries at once</text></svg>
+    <figcaption><b>Figure 6. A lease outliving a partition.</b> The master cannot tell a crashed primary from a cut-off one, so it waits until the old lease has certainly expired.</figcaption>
+  </figure>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p>While mutations continue, the primary asks for <b>extensions</b>, and the master grants them, piggybacked on the regular <b>heartbeat</b> messages, so a busy primary can keep its lease indefinitely. The master can <b>revoke</b> a lease early, for example to stop mutations on a file being renamed or snapshotted (Q18).</p>
+    <p>If the master hands out a new lease while the old primary still believes it holds one, there are <b>two primaries choosing two different orders</b>, and the replicas diverge. Waiting until the old lease has expired guarantees at most one primary at a time, even if the old one is alive behind a partition. Each new lease also bumps the chunk's <b>version number</b> (Q25).</p>
+  </div>
+
+  <!-- Q13 -->
+  <div class="qh"><span class="n">Q13</span>The seven steps of a write, and why writes are slower than reads<span class="src real">REAL · Spring 2025 Q2a(6)</span><span class="src prac">PRACTICE · 7 marks</span></div>
+  <p class="builds">Builds on Q12. Concepts (§3.1, §6.1): the seven-step write, data pushed before the write request, errors reported to the client, micro-benchmark limits.</p>
+  <div class="q practice">
+    <div class="tag">Q13 (a) · 5 marks</div>
+    <p>List the seven steps of a GFS write. Why is the data pushed to every replica before the primary is asked to write it?</p>
+  </div>
+  <figure>
+    <svg viewBox="0 0 900 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="GFS write control and data flow">
+      <defs>
+        <marker id="w1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f4e8c"/></marker>
+        <marker id="w2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d7a4a"/></marker>
+        <marker id="w3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#a3361f"/></marker>
+      </defs>
+      <g font-size="11.5">
+        <rect x="10" y="120" width="150" height="60" rx="8" fill="#f4f6f9" stroke="#1d232b"/><text x="85" y="146" text-anchor="middle" font-weight="700">Client</text><text x="85" y="164" text-anchor="middle" font-size="10">retries on error</text>
+        <rect x="10" y="10" width="150" height="50" rx="8" fill="#e8f0fb" stroke="#1f4e8c"/><text x="85" y="32" text-anchor="middle" font-weight="700" fill="#1f4e8c">Master</text><text x="85" y="48" text-anchor="middle" font-size="10">grants lease</text>
+        <rect x="370" y="120" width="190" height="60" rx="8" fill="#fff8e6" stroke="#b08000" stroke-width="2"/><text x="465" y="143" text-anchor="middle" font-weight="700">Primary replica</text><text x="465" y="160" text-anchor="middle" font-size="10">holds lease · picks serial order</text><text x="465" y="173" text-anchor="middle" font-size="10">and offset</text>
+        <rect x="700" y="40" width="190" height="56" rx="8" fill="#fff" stroke="#1d232b"/><text x="795" y="64" text-anchor="middle" font-weight="700">Secondary A</text><text x="795" y="82" text-anchor="middle" font-size="10">applied ✓</text>
+        <rect x="700" y="204" width="190" height="56" rx="8" fill="#fcefeb" stroke="#a3361f"/><text x="795" y="228" text-anchor="middle" font-weight="700" fill="#a3361f">Secondary B</text><text x="795" y="246" text-anchor="middle" font-size="10" fill="#a3361f">failed ✗</text>
+      </g>
+      <!-- 1,2 -->
+      <line x1="70" y1="118" x2="70" y2="64" stroke="#1f4e8c" stroke-width="1.6" marker-end="url(#w1)"/><text x="40" y="95" font-size="11" fill="#1f4e8c" font-weight="700">1</text>
+      <line x1="100" y1="64" x2="100" y2="118" stroke="#1f4e8c" stroke-width="1.6" marker-end="url(#w1)"/><text x="108" y="95" font-size="11" fill="#1f4e8c" font-weight="700">2</text>
+      <!-- 3 data push pipeline -->
+      <path d="M160,128 C250,60 600,40 696,58" fill="none" stroke="#1d7a4a" stroke-width="1.8" stroke-dasharray="6 3" marker-end="url(#w2)"/>
+      <path d="M760,96 C700,110 600,120 564,132" fill="none" stroke="#1d7a4a" stroke-width="1.8" stroke-dasharray="6 3" marker-end="url(#w2)"/>
+      <path d="M520,182 C560,230 640,235 696,232" fill="none" stroke="#1d7a4a" stroke-width="1.8" stroke-dasharray="6 3" marker-end="url(#w2)"/>
+      <text x="400" y="52" font-size="11" fill="#1d7a4a" font-weight="700">3 data pushed along a chain (nearest first), only buffered</text>
+      <!-- 4 -->
+      <line x1="160" y1="150" x2="366" y2="150" stroke="#1f4e8c" stroke-width="1.8" marker-end="url(#w1)"/><text x="263" y="143" font-size="11" fill="#1f4e8c" font-weight="700" text-anchor="middle">4 write request</text>
+      <!-- 5 -->
+      <line x1="560" y1="140" x2="696" y2="84" stroke="#1f4e8c" stroke-width="1.6" marker-end="url(#w1)"/>
+      <line x1="560" y1="170" x2="696" y2="214" stroke="#1f4e8c" stroke-width="1.6" marker-end="url(#w1)"/>
+      <text x="612" y="104" font-size="11" fill="#1f4e8c" font-weight="700">5 apply in serial order</text>
+      <!-- 6 -->
+      <text x="590" y="200" font-size="11" fill="#a3361f" font-weight="700">6 B: error</text>
+      <!-- 7 -->
+      <line x1="366" y1="170" x2="164" y2="170" stroke="#a3361f" stroke-width="1.8" marker-end="url(#w3)"/><text x="263" y="190" font-size="11" fill="#a3361f" font-weight="700" text-anchor="middle">7 "failed" → client retries 3–7</text>
+      <text x="10" y="226" font-size="10.5" fill="#5b6672">1  client → master: who holds the lease?</text>
+      <text x="10" y="242" font-size="10.5" fill="#5b6672">2  master → client: primary + secondaries</text>
+      <text x="10" y="258" font-size="10.5" fill="#5b6672">Region is now inconsistent (A has it, B doesn't)</text>
+      <text x="10" y="274" font-size="10.5" fill="#5b6672">until the client's retry succeeds.</text>
+    </svg>
+    <figcaption><b>Figure 7. The seven steps of a write.</b> Data (green, dashed) is pushed to all replicas first and only buffered; the primary then fixes the order and forwards the write. The failure drawn at Secondary 2 is the scenario of Q15.</figcaption>
+  </figure>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <ol>
+      <li>The client asks the master which chunkserver holds the lease for the chunk, and where the other replicas are. If nobody holds a lease, the master grants one.</li>
+      <li>The master replies with the primary and the secondaries. The client caches this and contacts the master again only if the primary becomes unreachable or says it no longer holds the lease.</li>
+      <li>The client <b>pushes the data to all replicas</b>, in any order (in practice along a pipeline, Q14). Each chunkserver keeps it in an LRU buffer; nothing is written yet.</li>
+      <li>Once every replica has acknowledged the data, the client sends the <b>write request to the primary</b>.</li>
+      <li>The primary assigns the mutation a serial number, applies it locally, and forwards the request to all secondaries.</li>
+      <li>Each secondary applies it in the same serial-number order and replies to the primary.</li>
+      <li>The primary replies to the client. Any error at any replica is reported to the client.</li>
+    </ol>
+    <p><b>Why data first:</b> separating the <b>data flow</b> from the <b>control flow</b> lets the bulky data travel along the best network path whichever server is the primary, while the small control message decides the order. The expensive transfer is finished before ordering starts, so the primary is not a bottleneck.</p>
+  </div>
+  <div class="q">
+    <div class="tag">Spring 2025 Final · Q2a statement 6 · 1 mark · merged PDF p. 2</div>
+    <p>True or false: <i>In a GFS cluster, on average, writing is slower than reading a file.</i></p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p><b>True.</b> A write must send every byte to <b>3 replicas</b> and wait for all of them to confirm (steps 3–7); a read is served by <b>one</b> replica, usually the nearest.</p>
+  </div>
+  <div class="q practice">
+    <div class="tag">Q13 (c) · 2 marks</div>
+    <p>The paper's benchmark cluster had 16 chunkservers, each with a 100 Mbps (12.5 MB/s) link, and the two switches were joined by a 1 Gbps link. Derive the aggregate limits for reads and writes by 16 clients.</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p><b>Reads:</b> all traffic crosses the 1 Gbps inter-switch link, so the limit is <b>125 MB/s</b>; GFS reached 94 MB/s (about 75%). <b>Writes:</b> each byte lands on 3 of the 16 chunkservers, so the limit is 16 × 12.5 ÷ 3 ≈ <b>67 MB/s</b>; GFS reached 35 MB/s (about half). Record appends to one file were slower still (about 5 MB/s): they are limited by the bandwidth of the chunkservers holding the file's last chunk, whatever the number of clients.</p>
+  </div>
+
+  <!-- Q14 -->
+  <div class="qh"><span class="n">Q14</span>Pipelined data flow<span class="src prac">PRACTICE · 4 marks</span></div>
+  <p class="builds">Builds on Q13 (step 3). Concepts (§3.2): chain of chunkservers, forward to the closest, pipelining over TCP, B/T + RL.</p>
+  <div class="q practice">
+    <div class="tag">Q14 · 4 marks</div>
+    <p>How does GFS push 1 MB to three replicas? Estimate the time with T = 100 Mbps and L under 1 ms, and compare it with the client sending a full copy to each replica itself.</p>
+  </div>
+  <figure>
+    <svg viewBox="0 0 900 272" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pipeline"><defs><marker id="pp1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d7a4a"/></marker></defs><rect x="30" y="16" width="150" height="46" rx="6" fill="#e8f0fb" stroke="#1f63b5" stroke-width="1.3"/><text x="105.0" y="35.5" font-size="11.5" fill="#1d232b" text-anchor="middle" font-weight="700">Client</text><text x="105.0" y="50.5" font-size="10.5" fill="#1d232b" text-anchor="middle" font-weight="400">has 1 MB to write</text><rect x="260" y="16" width="150" height="46" rx="6" fill="#e9f6ef" stroke="#1d7a4a" stroke-width="1.3"/><text x="335.0" y="35.5" font-size="11.5" fill="#1d232b" text-anchor="middle" font-weight="700">S1</text><text x="335.0" y="50.5" font-size="10.5" fill="#1d232b" text-anchor="middle" font-weight="400">rack 1 · closest</text><rect x="490" y="16" width="150" height="46" rx="6" fill="#e9f6ef" stroke="#1d7a4a" stroke-width="1.3"/><text x="565.0" y="35.5" font-size="11.5" fill="#1d232b" text-anchor="middle" font-weight="700">S2</text><text x="565.0" y="50.5" font-size="10.5" fill="#1d232b" text-anchor="middle" font-weight="400">rack 1</text><rect x="720" y="16" width="150" height="46" rx="6" fill="#e9f6ef" stroke="#1d7a4a" stroke-width="1.3"/><text x="795.0" y="35.5" font-size="11.5" fill="#1d232b" text-anchor="middle" font-weight="700">S3</text><text x="795.0" y="50.5" font-size="10.5" fill="#1d232b" text-anchor="middle" font-weight="400">rack 2 · farthest</text><line x1="180" y1="39" x2="258" y2="39" stroke="#1d7a4a" stroke-width="2.2" opacity="1" marker-end="url(#pp1)"/><text x="220.0" y="31" font-size="9.5" fill="#1d7a4a" text-anchor="middle" font-weight="400">forwards at once</text><line x1="410" y1="39" x2="488" y2="39" stroke="#1d7a4a" stroke-width="2.2" opacity="1" marker-end="url(#pp1)"/><text x="450.0" y="31" font-size="9.5" fill="#1d7a4a" text-anchor="middle" font-weight="400">forwards at once</text><line x1="640" y1="39" x2="718" y2="39" stroke="#1d7a4a" stroke-width="2.2" opacity="1" marker-end="url(#pp1)"/><text x="680.0" y="31" font-size="9.5" fill="#1d7a4a" text-anchor="middle" font-weight="400">forwards at once</text><text x="450" y="86" font-size="10" fill="#5b6672" text-anchor="middle" font-weight="400">Each server forwards to the closest server that does not have the data yet (distance estimated from IP addresses).</text><text x="158" y="127" font-size="10.5" fill="#1d232b" text-anchor="end" font-weight="700">S1 receives</text><rect x="204" y="112" width="520" height="22" rx="3" fill="#e9f6ef" stroke="#1d7a4a" stroke-width="1.3"/><text x="464.0" y="127" font-size="9.5" fill="#1d7a4a" text-anchor="middle" font-weight="400">bytes arriving (B/T)</text><text x="158" y="161" font-size="10.5" fill="#1d232b" text-anchor="end" font-weight="700">S2 receives</text><rect x="238" y="146" width="520" height="22" rx="3" fill="#e9f6ef" stroke="#1d7a4a" stroke-width="1.3"/><text x="498.0" y="161" font-size="9.5" fill="#1d7a4a" text-anchor="middle" font-weight="400">bytes arriving (B/T)</text><text x="158" y="195" font-size="10.5" fill="#1d232b" text-anchor="end" font-weight="700">S3 receives</text><rect x="272" y="180" width="520" height="22" rx="3" fill="#e9f6ef" stroke="#1d7a4a" stroke-width="1.3"/><text x="532.0" y="195" font-size="9.5" fill="#1d7a4a" text-anchor="middle" font-weight="400">bytes arriving (B/T)</text><line x1="170" y1="104" x2="170" y2="222" stroke="#5b6672" stroke-width="1.2"/><line x1="792" y1="104" x2="792" y2="222" stroke="#a3361f" stroke-width="1.5" stroke-dasharray="4 4"/><line x1="170" y1="222" x2="792" y2="222" stroke="#5b6672" stroke-width="1.2"/><text x="170" y="238" font-size="9.5" fill="#5b6672" text-anchor="middle" font-weight="400">0</text><text x="187.0" y="238" font-size="9.5" fill="#5b6672" text-anchor="middle" font-weight="700">L</text><text x="792" y="238" font-size="10" fill="#a3361f" text-anchor="middle" font-weight="700">B/T + 3L</text><text x="450" y="262" font-size="10" fill="#1d232b" text-anchor="middle" font-weight="400">Ideal time to reach R replicas = B/T + R·L. With T = 100 Mbps and L under 1 ms, 1 MB takes about 80 ms, barely more than one copy.</text></svg>
+    <figcaption><b>Figure 8. Pipelined push along a chain.</b> Each hop adds only one latency L, not another full transfer.</figcaption>
+  </figure>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p>The data is pushed <b>linearly along a chain</b> of chunkservers, not in a tree, so each machine's full outbound bandwidth goes to one receiver. Each machine forwards to the <b>closest</b> machine that has not received the data yet, judging distance from IP addresses. The transfer is <b>pipelined</b>: a chunkserver starts forwarding as soon as bytes arrive, without waiting for the whole 1 MB.</p>
+    <p>Ideal time = B/T + R·L = 1 MB ÷ 12.5 MB/s + 3 × (&lt; 1 ms) ≈ <b>80 ms + under 3 ms</b>. If the client sent a full copy to each replica itself, its one outbound link would carry 3 MB: about <b>240 ms</b>. Forwarding hop by hop without pipelining would also take about 3 × 80 = 240 ms.</p>
+  </div>
+
+  <!-- Q15 -->
+  <div class="qh"><span class="n">Q15</span>A write that fails at one replica<span class="src real">REAL · Spring 2025 Q2c · 5 marks</span></div>
+  <p class="builds">Builds on Q13 (step 7). Concepts (§3.1): failure after the primary applied the mutation, inconsistent region, client-side retry.</p>
+  <div class="q">
+    <div class="tag">Spring 2025 Final · Q2c · 5 marks · merged PDF p. 3</div>
+    <p>If a chunk primary succeeded replication on one of the replicas, while the other replica failed, GFS chooses to return a failure to the client. But now for the same chunk, different servers have different state. Where does GFS manage this situation: GFS server-side or GFS client-side?</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p><b>Client-side.</b> The primary only reports the error. The modified region is left <b>inconsistent</b> across replicas, and the servers do not roll it back or repair it. The GFS client library handles the error by <b>retrying the failed mutation</b>: it repeats steps 3–7 a few times before falling back to retrying the whole write from the beginning. When a retry succeeds, the primary applies it at the same offset on every replica, so they agree again. A record-append retry can leave duplicates, which applications filter with record IDs and checksums (Q20).</p>
+  </div>
+  <figure>
+    <svg aria-label="Q7ii" viewBox="0 0 700 174" xmlns="http://www.w3.org/2000/svg" role="img">
+<text x="0" y="16" font-size="12" font-weight="700" fill="#1d232b">failed write</text>
+<text x="4" y="54.0" font-size="12.5" font-weight="700" fill="#1d232b">C1</text>
+<line x1="54" y1="50.0" x2="690" y2="50.0" stroke="#c3cad3" stroke-width="1"/>
+<text x="4" y="102.0" font-size="12.5" font-weight="700" fill="#1d232b">C2</text>
+<line x1="54" y1="98.0" x2="690" y2="98.0" stroke="#c3cad3" stroke-width="1"/>
+<rect x="60.0" y="39.0" width="606.2" height="22" rx="4" fill="#fde3c8" stroke="#c25e0a" stroke-width="1.4" stroke-dasharray="5 3"/>
+<text x="363.1" y="54.5" font-size="12" class="m" text-anchor="middle" fill="#1d232b">w(x)1</text>
+<text x="662.2" y="54.0" font-size="10" text-anchor="end" fill="#a3361f">no response / error</text>
+<rect x="335.6" y="87.0" width="68.9" height="22" rx="4" fill="#dbe8f8" stroke="#1f63b5" stroke-width="1.4"/>
+<text x="370.0" y="102.5" font-size="12" class="m" text-anchor="middle" fill="#1d232b">r(x)1</text>
+<text x="370.0" y="122.0" font-size="10" text-anchor="middle" fill="#5b6672">reads S1</text>
+<rect x="473.3" y="87.0" width="68.9" height="22" rx="4" fill="#dbe8f8" stroke="#1f63b5" stroke-width="1.4"/>
+<text x="507.8" y="102.5" font-size="12" class="m" text-anchor="middle" fill="#1d232b">r(x)0</text>
+<text x="507.8" y="122.0" font-size="10" text-anchor="middle" fill="#5b6672">reads S2</text>
+<line x1="60" y1="134" x2="690" y2="134" stroke="#5b6672"/>
+<line x1="60.0" y1="134" x2="60.0" y2="138" stroke="#5b6672"/><text x="60.0" y="150" font-size="10" text-anchor="middle" fill="#5b6672">0</text>
+<line x1="128.9" y1="134" x2="128.9" y2="138" stroke="#5b6672"/><text x="128.9" y="150" font-size="10" text-anchor="middle" fill="#5b6672">1</text>
+<line x1="197.8" y1="134" x2="197.8" y2="138" stroke="#5b6672"/><text x="197.8" y="150" font-size="10" text-anchor="middle" fill="#5b6672">2</text>
+<line x1="266.7" y1="134" x2="266.7" y2="138" stroke="#5b6672"/><text x="266.7" y="150" font-size="10" text-anchor="middle" fill="#5b6672">3</text>
+<line x1="335.6" y1="134" x2="335.6" y2="138" stroke="#5b6672"/><text x="335.6" y="150" font-size="10" text-anchor="middle" fill="#5b6672">4</text>
+<line x1="404.4" y1="134" x2="404.4" y2="138" stroke="#5b6672"/><text x="404.4" y="150" font-size="10" text-anchor="middle" fill="#5b6672">5</text>
+<line x1="473.3" y1="134" x2="473.3" y2="138" stroke="#5b6672"/><text x="473.3" y="150" font-size="10" text-anchor="middle" fill="#5b6672">6</text>
+<line x1="542.2" y1="134" x2="542.2" y2="138" stroke="#5b6672"/><text x="542.2" y="150" font-size="10" text-anchor="middle" fill="#5b6672">7</text>
+<line x1="611.1" y1="134" x2="611.1" y2="138" stroke="#5b6672"/><text x="611.1" y="150" font-size="10" text-anchor="middle" fill="#5b6672">8</text>
+<line x1="680.0" y1="134" x2="680.0" y2="138" stroke="#5b6672"/><text x="680.0" y="150" font-size="10" text-anchor="middle" fill="#5b6672">9</text>
+<text x="690" y="164" font-size="10" text-anchor="end" fill="#5b6672">time</text>
+</svg>
+    <figcaption><b>Figure 9. What a reader can see before the retry.</b> C2 reads 1 from one replica, then 0 from another. Q21 shows that this breaks even sequential consistency.</figcaption>
+  </figure>
+  <div class="pit">
+    <span class="tag">Trap (the graded script got 1/5)</span>
+    <p>The script answered "server side, it restores the replicated server to its previous phase". GFS <b>never rolls back</b> a partially applied mutation: the servers just report the error, and recovery is a client-driven retry. Do not confuse this with a <b>stale replica</b> (a chunkserver that was down during a mutation). That case is detected server-side by the master using version numbers (Q25), but it is not the scenario asked about.</p>
+  </div>
+
+  <!-- Q16 -->
+  <div class="qh"><span class="n">Q16</span>Record append: who serialises it, and padding<span class="src real">REAL · Spring 2025 Q2e · 4 marks</span><span class="src prac">+ PRACTICE</span></div>
+  <p class="builds">Builds on Q12–Q13. Concepts (§3.3): record append, primary chooses the offset, padding, ¼-chunk limit, at-least-once.</p>
+  <div class="q">
+    <div class="tag">Spring 2025 Final · Q2e · 4 marks · merged PDF p. 3</div>
+    <p>GFS provides atomic appends to a file even when there are multiple concurrent clients doing the append operation on the same file. Which GFS component prohibits mixing of concurrent append data and serializes it?</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p>The <b>primary replica</b>: the chunkserver holding the lease for the file's last chunk (granted by the master, 60 s, renewed by heartbeats). Every append to that chunk goes through it. The primary gives each append a serial number, <b>chooses the offset</b> for each record, and tells all secondaries to write the record at <b>exactly that offset in that order</b>. Each record therefore lands whole at one offset that is the same on every replica, and records from different clients never interleave.</p>
+  </div>
+  <div class="pit">
+    <span class="tag">Trap (the graded script got 2/4)</span>
+    <p>The script said "the closest chunkserver handles everything", and the examiner wrote "name?". The closest chunkserver is only where the client pushes the data first (Q14). The ordering is done by the <b>primary (lease holder)</b>. It is not the master either: the master only grants the lease.</p>
+  </div>
+  <div class="q practice">
+    <div class="tag">Q16 (b) · 3 marks</div>
+    <p>The last chunk of a file holds 58 MB when a client appends a 10 MB record. What does the primary do? Why is a record limited to 16 MB?</p>
+  </div>
+  <figure>
+    <svg viewBox="0 0 900 232" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Padding"><defs></defs><text x="10" y="51" font-size="11" fill="#1d232b" text-anchor="start" font-weight="700">Chunk 7, before</text><rect x="170.0" y="34" width="588.8" height="26" rx="3" fill="#fff" stroke="#9aa4ae" stroke-width="1.3"/><text x="10" y="109" font-size="11" fill="#1d232b" text-anchor="start" font-weight="700">Chunk 7, after</text><rect x="170.0" y="92" width="588.8" height="26" rx="3" fill="#fff" stroke="#9aa4ae" stroke-width="1.3"/><text x="10" y="167" font-size="11" fill="#1d232b" text-anchor="start" font-weight="700">Chunk 8</text><rect x="170.0" y="150" width="588.8" height="26" rx="3" fill="#fff" stroke="#9aa4ae" stroke-width="1.3"/><rect x="170.0" y="34" width="533.5999999999999" height="26" rx="3" fill="#f4f6f9" stroke="#9aa4ae" stroke-width="1.3"/><text x="436.79999999999995" y="51" font-size="10" fill="#5b6672" text-anchor="middle" font-weight="400">records already appended (58 MB)</text><rect x="170.0" y="92" width="533.5999999999999" height="26" rx="3" fill="#f4f6f9" stroke="#9aa4ae" stroke-width="1.3"/><text x="436.79999999999995" y="109" font-size="10" fill="#5b6672" text-anchor="middle" font-weight="400">records already appended (58 MB)</text><rect x="703.5999999999999" y="34" width="92.0" height="26" rx="3" fill="#fcefeb" stroke="#a3361f" stroke-width="1.3" stroke-dasharray="5 3"/><text x="749.5999999999999" y="51" font-size="10" fill="#a3361f" text-anchor="middle" font-weight="700">R = 10 MB</text><text x="801.5999999999999" y="51" font-size="9.5" fill="#a3361f" text-anchor="start" font-weight="700">only 6 MB left</text><pattern id="padh" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#c9a46e" stroke-width="3"/></pattern><rect x="703.5999999999999" y="92" width="55.200000000000045" height="26" rx="3" fill="url(#padh)" stroke="#c25e0a" stroke-width="1.3"/><text x="764.8" y="103" font-size="9.5" fill="#c25e0a" text-anchor="start" font-weight="700">padding on every replica</text><text x="764.8" y="116" font-size="9.5" fill="#c25e0a" text-anchor="start" font-weight="400">client told: retry on next chunk</text><rect x="170.0" y="150" width="92.0" height="26" rx="3" fill="#e9f6ef" stroke="#1d7a4a" stroke-width="1.3"/><text x="216.0" y="167" font-size="10.5" fill="#1d7a4a" text-anchor="middle" font-weight="700">R</text><text x="270.0" y="167" font-size="10" fill="#1d7a4a" text-anchor="start" font-weight="400">retried append: R lands at offset 0 of chunk 8 on every replica (defined)</text><line x1="170.0" y1="184" x2="170.0" y2="189" stroke="#5b6672" stroke-width="1.2"/><text x="170.0" y="200" font-size="9.5" fill="#5b6672" text-anchor="middle" font-weight="400">0 MB</text><line x1="703.5999999999999" y1="184" x2="703.5999999999999" y2="189" stroke="#5b6672" stroke-width="1.2"/><text x="703.5999999999999" y="200" font-size="9.5" fill="#5b6672" text-anchor="middle" font-weight="400">58 MB</text><line x1="758.8" y1="184" x2="758.8" y2="189" stroke="#5b6672" stroke-width="1.2"/><text x="758.8" y="200" font-size="9.5" fill="#5b6672" text-anchor="middle" font-weight="400">64 MB</text><text x="450" y="222" font-size="10" fill="#1d232b" text-anchor="middle" font-weight="400">A record may be at most 16 MB (¼ of a chunk), so padding can never waste more than 16 MB of a chunk.</text></svg>
+    <figcaption><b>Figure 10. A record that does not fit.</b> The chunk is padded on every replica and the record goes to the next chunk.</figcaption>
+  </figure>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p>58 + 10 &gt; 64, so the record does not fit. The primary <b>pads the chunk to 64 MB</b>, tells the secondaries to do the same, and replies that the client should <b>retry on the next chunk</b>. The retry lands at offset 0 of the new chunk. A record may be at most <b>¼ of a chunk (16 MB)</b>, so padding never wastes more than 16 MB of a chunk. When a record fits (the common case), the primary appends it, tells the secondaries the exact offset, and replies with that offset.</p>
+    <p>For an append to report success, the record must have been written at the <b>same offset on every replica</b>. Every replica is then at least as long as that record, so any later record gets a higher offset or a new chunk, even if a different replica later becomes primary.</p>
+  </div>
+
+  <!-- Q17 -->
+  <div class="qh"><span class="n">Q17</span>How big is the file after concurrent appends?<span class="src real">REAL · Spring 2026 Q4c · 3 marks</span></div>
+  <p class="builds">Builds on Q15 (client retry) and Q16 (padding).</p>
+  <div class="q">
+    <div class="tag">Spring 2026 Final · Q4 (c) · 3 marks · merged PDF p. 23</div>
+    <p>Many clients wrote a total of 192 MB of data to a GFS file using atomic record append. Will the actual size of this file in GFS be exactly 192 MB, less, or potentially more than 192 MB? Justify your answer by referencing how GFS handles record append failures and what the consistency model says about the file content after concurrent appends.</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p><b>Potentially more than 192 MB</b>, and never less, as long as every append eventually reports success.</p>
+    <ul>
+      <li><b>Failures cause duplicates:</b> if an append fails at any replica, the client retries the whole record (Q15). Replicas where the first attempt succeeded now hold the record twice, in whole or in part, and the failed attempt leaves an inconsistent fragment. Record append guarantees <b>at-least-once</b>, not exactly-once.</li>
+      <li><b>Padding:</b> a record that does not fit in the current chunk leaves up to 16 MB of padding behind it (Q16).</li>
+      <li><b>Consistency model:</b> after concurrent record appends, the successfully appended regions are <b>defined</b>, interspersed with <b>inconsistent</b> regions (padding, duplicates, failed fragments). Applications cope with checksums and unique record IDs (Q20).</li>
+    </ul>
+  </div>
+  <figure>
+    <svg viewBox="0 0 900 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Record append replicas with duplicates and padding">
+      <g font-size="11">
+        <text x="0" y="16" font-weight="700">Same chunk on three replicas after concurrent record appends of A, B, C:</text>
+        <text x="0" y="48" font-weight="700">Primary</text><text x="0" y="86" font-weight="700">Secondary 1</text><text x="0" y="124" font-weight="700">Secondary 2</text>
+      </g>
+      <g font-size="10.5" text-anchor="middle">
+        <!-- primary -->
+        <rect x="100" y="32" width="120" height="26" fill="#e8f0fb" stroke="#1f63b5"/><text x="160" y="49">A</text>
+        <rect x="220" y="32" width="120" height="26" fill="#e9f6ef" stroke="#1d7a4a"/><text x="280" y="49">B (attempt 1)</text>
+        <rect x="340" y="32" width="120" height="26" fill="#e9f6ef" stroke="#1d7a4a"/><text x="400" y="49">B (retry)</text>
+        <rect x="460" y="32" width="120" height="26" fill="#fdf0e4" stroke="#c25e0a"/><text x="520" y="49">C</text>
+        <rect x="580" y="32" width="310" height="26" fill="#eee" stroke="#9aa5b1" stroke-dasharray="4 3"/><text x="735" y="49" fill="#5b6672">padding to 64 MB (next record did not fit)</text>
+        <!-- s1 -->
+        <rect x="100" y="70" width="120" height="26" fill="#e8f0fb" stroke="#1f63b5"/><text x="160" y="87">A</text>
+        <rect x="220" y="70" width="120" height="26" fill="#e9f6ef" stroke="#1d7a4a"/><text x="280" y="87">B (attempt 1)</text>
+        <rect x="340" y="70" width="120" height="26" fill="#e9f6ef" stroke="#1d7a4a"/><text x="400" y="87">B (retry)</text>
+        <rect x="460" y="70" width="120" height="26" fill="#fdf0e4" stroke="#c25e0a"/><text x="520" y="87">C</text>
+        <rect x="580" y="70" width="310" height="26" fill="#eee" stroke="#9aa5b1" stroke-dasharray="4 3"/><text x="735" y="87" fill="#5b6672">padding</text>
+        <!-- s2 -->
+        <rect x="100" y="108" width="120" height="26" fill="#e8f0fb" stroke="#1f63b5"/><text x="160" y="125">A</text>
+        <rect x="220" y="108" width="120" height="26" fill="#fcefeb" stroke="#a3361f"/><text x="280" y="125" fill="#a3361f">✗ failed / garbage</text>
+        <rect x="340" y="108" width="120" height="26" fill="#e9f6ef" stroke="#1d7a4a"/><text x="400" y="125">B (retry)</text>
+        <rect x="460" y="108" width="120" height="26" fill="#fdf0e4" stroke="#c25e0a"/><text x="520" y="125">C</text>
+        <rect x="580" y="108" width="310" height="26" fill="#eee" stroke="#9aa5b1" stroke-dasharray="4 3"/><text x="735" y="125" fill="#5b6672">padding</text>
+      </g>
+      <rect x="338" y="28" width="124" height="110" fill="none" stroke="#1d7a4a" stroke-width="2"/>
+      <text x="400" y="148" font-size="9.5" text-anchor="middle" fill="#1d7a4a">same offset on all replicas → defined</text>
+    </svg>
+    <figcaption><b>Figure 11.</b> B's first attempt failed on Secondary 2, so the client retried and the primary appended B again at a new offset, the same on every replica. B is now stored once or twice depending on the replica, plus padding.</figcaption>
+  </figure>
+
+  <!-- Q18 -->
+  <div class="qh"><span class="n">Q18</span>Snapshot with copy-on-write<span class="src prac">PRACTICE · 4 marks</span></div>
+  <p class="builds">Builds on Q6 (operation log), Q12 (lease revocation). Concepts (§3.4): snapshot, copy-on-write, reference counts, local copy.</p>
+  <div class="q practice">
+    <div class="tag">Q18 · 4 marks</div>
+    <p>A user snapshots <code>/home/a</code> to <code>/save/a</code>; a client then writes to chunk C of <code>/home/a</code>. Describe what the master and chunkservers do, and explain why the snapshot is fast and why the copy is made on the same chunkservers.</p>
+  </div>
+  <figure>
+    <svg viewBox="0 0 900 248" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Snapshot"><defs><marker id="sn1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d232b"/></marker><marker id="sn2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d7a4a"/></marker></defs><rect x="10" y="8" width="280" height="232" rx="8" fill="#fff" stroke="#9aa4ae" stroke-width="1.3"/><text x="150" y="28" font-size="11" fill="#1d232b" text-anchor="middle" font-weight="700">Before</text><rect x="310" y="8" width="280" height="232" rx="8" fill="#fff" stroke="#9aa4ae" stroke-width="1.3"/><text x="450" y="28" font-size="11" fill="#1d232b" text-anchor="middle" font-weight="700">After snapshot /home/a → /save/a</text><rect x="610" y="8" width="280" height="232" rx="8" fill="#fff" stroke="#9aa4ae" stroke-width="1.3"/><text x="750" y="28" font-size="11" fill="#1d232b" text-anchor="middle" font-weight="700">First write to /home/a</text><rect x="95" y="44" width="110" height="30" rx="6" fill="#e8f0fb" stroke="#1f63b5" stroke-width="1.3"/><text x="150.0" y="62.7" font-size="10.5" fill="#1f63b5" text-anchor="middle" font-weight="700">/home/a</text><rect x="95" y="150" width="110" height="44" rx="6" fill="#e9f6ef" stroke="#1d7a4a" stroke-width="1.3"/><text x="150.0" y="168.9" font-size="10.5" fill="#1d7a4a" text-anchor="middle" font-weight="700">chunk C</text><text x="150.0" y="182.5" font-size="9.5" fill="#1d7a4a" text-anchor="middle" font-weight="400">refcount 1</text><line x1="150" y1="74" x2="150" y2="148" stroke="#1d232b" stroke-width="1.5" opacity="1" marker-end="url(#sn1)"/><rect x="325" y="44" width="110" height="30" rx="6" fill="#e8f0fb" stroke="#1f63b5" stroke-width="1.3"/><text x="380.0" y="62.7" font-size="10.5" fill="#1f63b5" text-anchor="middle" font-weight="700">/home/a</text><rect x="465" y="44" width="110" height="30" rx="6" fill="#f6f3fc" stroke="#6b46c1" stroke-width="1.3"/><text x="520.0" y="62.7" font-size="10.5" fill="#6b46c1" text-anchor="middle" font-weight="700">/save/a</text><rect x="395" y="150" width="110" height="44" rx="6" fill="#fdf0e4" stroke="#c25e0a" stroke-width="1.3"/><text x="450.0" y="168.9" font-size="10.5" fill="#c25e0a" text-anchor="middle" font-weight="700">chunk C</text><text x="450.0" y="182.5" font-size="9.5" fill="#c25e0a" text-anchor="middle" font-weight="400">refcount 2</text><line x1="380" y1="74" x2="430" y2="148" stroke="#1d232b" stroke-width="1.5" opacity="1" marker-end="url(#sn1)"/><line x1="520" y1="74" x2="470" y2="148" stroke="#1d232b" stroke-width="1.5" opacity="1" marker-end="url(#sn1)"/><text x="450" y="214" font-size="9.5" fill="#5b6672" text-anchor="middle" font-weight="400">only the metadata is copied</text><text x="450" y="228" font-size="9.5" fill="#a3361f" text-anchor="middle" font-weight="400">leases on C revoked first</text><rect x="625" y="44" width="110" height="30" rx="6" fill="#e8f0fb" stroke="#1f63b5" stroke-width="1.3"/><text x="680.0" y="62.7" font-size="10.5" fill="#1f63b5" text-anchor="middle" font-weight="700">/home/a</text><rect x="765" y="44" width="110" height="30" rx="6" fill="#f6f3fc" stroke="#6b46c1" stroke-width="1.3"/><text x="820.0" y="62.7" font-size="10.5" fill="#6b46c1" text-anchor="middle" font-weight="700">/save/a</text><rect x="625" y="150" width="110" height="44" rx="6" fill="#e9f6ef" stroke="#1d7a4a" stroke-width="1.3"/><text x="680.0" y="168.9" font-size="10.5" fill="#1d7a4a" text-anchor="middle" font-weight="700">chunk C′</text><text x="680.0" y="182.5" font-size="9.5" fill="#1d7a4a" text-anchor="middle" font-weight="400">new, refcount 1</text><rect x="765" y="150" width="110" height="44" rx="6" fill="#e9f6ef" stroke="#1d7a4a" stroke-width="1.3"/><text x="820.0" y="168.9" font-size="10.5" fill="#1d7a4a" text-anchor="middle" font-weight="700">chunk C</text><text x="820.0" y="182.5" font-size="9.5" fill="#1d7a4a" text-anchor="middle" font-weight="400">refcount 1</text><line x1="680" y1="74" x2="680" y2="148" stroke="#1d232b" stroke-width="1.5" opacity="1" marker-end="url(#sn1)"/><line x1="820" y1="74" x2="820" y2="148" stroke="#1d232b" stroke-width="1.5" opacity="1" marker-end="url(#sn1)"/><line x1="765" y1="172" x2="737" y2="172" stroke="#1d7a4a" stroke-width="1.8" opacity="1" marker-end="url(#sn2)"/><text x="750" y="214" font-size="9.5" fill="#1d7a4a" text-anchor="middle" font-weight="400">each chunkserver copies C → C′</text><text x="750" y="228" font-size="9.5" fill="#1d7a4a" text-anchor="middle" font-weight="400">on its own disk (no network)</text></svg>
+    <figcaption><b>Figure 12. Copy-on-write.</b> The snapshot copies only metadata; the first write to a shared chunk creates C′.</figcaption>
+  </figure>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <ol>
+      <li>The master first <b>revokes outstanding leases</b> on the chunks of <code>/home/a</code> (or waits for them to expire), so any later write must ask the master for a lease holder.</li>
+      <li>It logs the snapshot to the operation log, then <b>duplicates the metadata</b>: <code>/save/a</code> points to the same chunks. Each chunk's <b>reference count</b> rises to 2. No data is copied, which is why the snapshot is almost instant.</li>
+      <li>When the client asks for C's lease holder, the master sees refcount &gt; 1. It delays the reply, picks a new handle C′, and tells <b>each chunkserver holding C</b> to make a local copy C′.</li>
+      <li>It grants a lease on C′ and replies; the client writes to C′, and <code>/save/a</code> keeps the old C.</li>
+    </ol>
+    <p>Copying on the same chunkservers makes the copy <b>disk-to-disk on one machine</b>, not over the network. In 2003, local disks were about 3 times faster than the 100 Mbps links.</p>
+  </div>
+</section>
+
+<!-- ============================ PART E ============================ -->
+<section class="paper">
+  <div class="paper-head">
+    <h2>Part E · The consistency model</h2>
+    <div class="meta">GFS's own vocabulary (consistent, defined), what each kind of mutation guarantees, how applications live with it, and how it looks through the SC and linearizability lens</div>
+  </div>
+
+  <!-- Q19 -->
+  <div class="qh"><span class="n">Q19</span>Consistent vs defined<span class="src real">REAL · Spring 2025 Q2a(5)</span><span class="src prac">PRACTICE · 7 marks</span></div>
+  <p class="builds">Builds on Q13, Q15–Q17. Concepts (§2.7.1): consistent region, defined region, the guarantee table, writes that cross chunk boundaries.</p>
+  <div class="q practice">
+    <div class="tag">Q19 (a) · 3 marks</div>
+    <p>Define a <i>consistent</i> and a <i>defined</i> file region, and give GFS's guarantee table for writes and record appends.</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p>A region is <b>consistent</b> if all clients always see the same data, whichever replica they read. It is <b>defined</b> after a mutation if it is consistent <b>and</b> clients see exactly what that mutation wrote, in its entirety. Defined implies consistent; the converse is false.</p>
+    <table>
+      <tr><th></th><th>Write (at an offset the client picks)</th><th>Record append (offset GFS picks)</th></tr>
+      <tr><td>Serial success</td><td class="yes">defined</td><td rowspan="2">defined, <b>interspersed with inconsistent</b> (padding, duplicates)</td></tr>
+      <tr><td>Concurrent successes</td><td>consistent but <b>undefined</b></td></tr>
+      <tr><td>Failure</td><td colspan="2" class="no" style="text-align:center">inconsistent (hence also undefined)</td></tr>
+    </table>
+    <p>Namespace changes (create, rename, delete) are different: they are atomic, done only by the master under namespace locks (Q22), and ordered by the operation log.</p>
+  </div>
+  <figure>
+    <svg viewBox="0 0 900 242" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Regions"><defs></defs><text x="265.0" y="22" font-size="11.5" fill="#1d7a4a" text-anchor="middle" font-weight="700">defined</text><text x="265.0" y="40" font-size="9.5" fill="#5b6672" text-anchor="middle" font-weight="400">serial write W succeeded</text><text x="525.0" y="22" font-size="11.5" fill="#c25e0a" text-anchor="middle" font-weight="700">consistent but undefined</text><text x="525.0" y="40" font-size="9.5" fill="#5b6672" text-anchor="middle" font-weight="400">concurrent writes A, B succeeded</text><text x="780.0" y="22" font-size="11.5" fill="#a3361f" text-anchor="middle" font-weight="700">inconsistent</text><text x="780.0" y="40" font-size="9.5" fill="#5b6672" text-anchor="middle" font-weight="400">write X failed at one replica</text><text x="10" y="82" font-size="11" fill="#1d232b" text-anchor="start" font-weight="700">Primary</text><rect x="150" y="64" width="230" height="28" rx="3" fill="#e9f6ef" stroke="#1d7a4a" stroke-width="1.3"/><text x="265" y="82" font-size="10.5" fill="#1d7a4a" text-anchor="middle" font-weight="700">W</text><rect x="400" y="64" width="50" height="28" rx="0" fill="#fdf0e4" stroke="#c25e0a" stroke-width="1.3"/><text x="425.0" y="82" font-size="10.5" fill="#c25e0a" text-anchor="middle" font-weight="700">A</text><rect x="450" y="64" width="50" height="28" rx="0" fill="#e8f0fb" stroke="#1f63b5" stroke-width="1.3"/><text x="475.0" y="82" font-size="10.5" fill="#1f63b5" text-anchor="middle" font-weight="700">B</text><rect x="500" y="64" width="50" height="28" rx="0" fill="#fdf0e4" stroke="#c25e0a" stroke-width="1.3"/><text x="525.0" y="82" font-size="10.5" fill="#c25e0a" text-anchor="middle" font-weight="700">A</text><rect x="550" y="64" width="50" height="28" rx="0" fill="#e8f0fb" stroke="#1f63b5" stroke-width="1.3"/><text x="575.0" y="82" font-size="10.5" fill="#1f63b5" text-anchor="middle" font-weight="700">B</text><rect x="600" y="64" width="50" height="28" rx="0" fill="#fdf0e4" stroke="#c25e0a" stroke-width="1.3"/><text x="625.0" y="82" font-size="10.5" fill="#c25e0a" text-anchor="middle" font-weight="700">A</text><rect x="670" y="64" width="220" height="28" rx="3" fill="#fcefeb" stroke="#a3361f" stroke-width="1.3"/><text x="780" y="82" font-size="10.5" fill="#a3361f" text-anchor="middle" font-weight="700">X</text><text x="10" y="122" font-size="11" fill="#1d232b" text-anchor="start" font-weight="700">Secondary 1</text><rect x="150" y="104" width="230" height="28" rx="3" fill="#e9f6ef" stroke="#1d7a4a" stroke-width="1.3"/><text x="265" y="122" font-size="10.5" fill="#1d7a4a" text-anchor="middle" font-weight="700">W</text><rect x="400" y="104" width="50" height="28" rx="0" fill="#fdf0e4" stroke="#c25e0a" stroke-width="1.3"/><text x="425.0" y="122" font-size="10.5" fill="#c25e0a" text-anchor="middle" font-weight="700">A</text><rect x="450" y="104" width="50" height="28" rx="0" fill="#e8f0fb" stroke="#1f63b5" stroke-width="1.3"/><text x="475.0" y="122" font-size="10.5" fill="#1f63b5" text-anchor="middle" font-weight="700">B</text><rect x="500" y="104" width="50" height="28" rx="0" fill="#fdf0e4" stroke="#c25e0a" stroke-width="1.3"/><text x="525.0" y="122" font-size="10.5" fill="#c25e0a" text-anchor="middle" font-weight="700">A</text><rect x="550" y="104" width="50" height="28" rx="0" fill="#e8f0fb" stroke="#1f63b5" stroke-width="1.3"/><text x="575.0" y="122" font-size="10.5" fill="#1f63b5" text-anchor="middle" font-weight="700">B</text><rect x="600" y="104" width="50" height="28" rx="0" fill="#fdf0e4" stroke="#c25e0a" stroke-width="1.3"/><text x="625.0" y="122" font-size="10.5" fill="#c25e0a" text-anchor="middle" font-weight="700">A</text><rect x="670" y="104" width="220" height="28" rx="3" fill="#fcefeb" stroke="#a3361f" stroke-width="1.3"/><text x="780" y="122" font-size="10.5" fill="#a3361f" text-anchor="middle" font-weight="700">X</text><text x="10" y="162" font-size="11" fill="#1d232b" text-anchor="start" font-weight="700">Secondary 2</text><rect x="150" y="144" width="230" height="28" rx="3" fill="#e9f6ef" stroke="#1d7a4a" stroke-width="1.3"/><text x="265" y="162" font-size="10.5" fill="#1d7a4a" text-anchor="middle" font-weight="700">W</text><rect x="400" y="144" width="50" height="28" rx="0" fill="#fdf0e4" stroke="#c25e0a" stroke-width="1.3"/><text x="425.0" y="162" font-size="10.5" fill="#c25e0a" text-anchor="middle" font-weight="700">A</text><rect x="450" y="144" width="50" height="28" rx="0" fill="#e8f0fb" stroke="#1f63b5" stroke-width="1.3"/><text x="475.0" y="162" font-size="10.5" fill="#1f63b5" text-anchor="middle" font-weight="700">B</text><rect x="500" y="144" width="50" height="28" rx="0" fill="#fdf0e4" stroke="#c25e0a" stroke-width="1.3"/><text x="525.0" y="162" font-size="10.5" fill="#c25e0a" text-anchor="middle" font-weight="700">A</text><rect x="550" y="144" width="50" height="28" rx="0" fill="#e8f0fb" stroke="#1f63b5" stroke-width="1.3"/><text x="575.0" y="162" font-size="10.5" fill="#1f63b5" text-anchor="middle" font-weight="700">B</text><rect x="600" y="144" width="50" height="28" rx="0" fill="#fdf0e4" stroke="#c25e0a" stroke-width="1.3"/><text x="625.0" y="162" font-size="10.5" fill="#c25e0a" text-anchor="middle" font-weight="700">A</text><rect x="670" y="144" width="220" height="28" rx="3" fill="#f4f6f9" stroke="#9aa4ae" stroke-width="1.3"/><text x="780" y="162" font-size="10.5" fill="#5b6672" text-anchor="middle" font-weight="700">old bytes</text><text x="525" y="192" font-size="9.5" fill="#c25e0a" text-anchor="middle" font-weight="400">same bytes everywhere, but a mix</text><text x="525" y="205" font-size="9.5" fill="#c25e0a" text-anchor="middle" font-weight="400">that no single write produced</text><text x="780" y="192" font-size="9.5" fill="#a3361f" text-anchor="middle" font-weight="400">readers of different replicas</text><text x="780" y="205" font-size="9.5" fill="#a3361f" text-anchor="middle" font-weight="400">see different data</text><text x="265" y="192" font-size="9.5" fill="#1d7a4a" text-anchor="middle" font-weight="400">every reader sees exactly W</text><text x="450" y="232" font-size="10.5" fill="#1d232b" text-anchor="middle" font-weight="700">Consistent = all replicas hold the same bytes.   Defined = consistent AND the bytes are exactly what one mutation wrote.</text></svg>
+    <figcaption><b>Figure 13. The three states of a region, across three replicas.</b></figcaption>
+  </figure>
+  <div class="q practice">
+    <div class="tag">Q19 (b) · 3 marks</div>
+    <p>Classify the region after each scenario: (i) one client writes 1 MB, no concurrency, success; (ii) two clients write overlapping ranges at the same time, both succeed; (iii) a write fails at one secondary and the client gives up; (iv) the client in (iii) instead retries and succeeds; (v) ten clients record-append at the same time and all succeed.</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p>(i) <b>Defined.</b> (ii) <b>Consistent but undefined.</b> A large write, or one crossing a chunk boundary, is split by the client library into several operations, which can interleave with the other client's, so every replica holds the same mix of fragments that neither write produced alone. (iii) <b>Inconsistent.</b> (iv) <b>Defined</b>: the retry is applied in one order at the same offset on every replica. (v) Each record is in a <b>defined</b> region at the offset returned to its client, but the file may also contain <b>inconsistent</b> padding and duplicates between records.</p>
+  </div>
+  <div class="q">
+    <div class="tag">Spring 2025 Final · Q2a statement 5 · 1 mark · merged PDF p. 2</div>
+    <p>True or false: <i>GFS supports atomic random writes, allowing multiple clients to write concurrently.</i></p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p><b>False.</b> Concurrent writes to the same region all succeed but leave it <b>consistent but undefined</b>: it may hold mingled fragments of several writes (scenario (ii)). Only <b>record append</b> is atomic under concurrency.</p>
+  </div>
+
+  <!-- Q20 -->
+  <div class="qh"><span class="n">Q20</span>How applications live with relaxed consistency<span class="src prac">PRACTICE · 5 marks</span></div>
+  <p class="builds">Builds on Q17, Q19. Concepts (§2.7.1–2.7.2): appends over overwrites, checkpoints, self-validating and self-identifying records, the stale-read window.</p>
+  <div class="q practice">
+    <div class="tag">Q20 (a) · 3 marks</div>
+    <p>A file written by 100 concurrent appenders contains a block of garbage and one record that appears twice. Is GFS broken? How should the reader cope, and how should a single writer produce a file so readers never see a half-written one?</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p><b>Not a bug:</b> this is exactly what at-least-once record append allows (Q17). The garbage is padding or a failed fragment; the duplicate is a retried append. Readers cope because records are <b>self-validating and self-identifying</b>:</p>
+    <ul>
+      <li>a <b>checksum</b> in each record lets the reader detect and skip padding and fragments;</li>
+      <li>a <b>unique ID</b> in each record lets the reader drop duplicates (or the application tolerates them, as an idempotent consumer would).</li>
+    </ul>
+    <p><b>Single writer:</b> write the file from beginning to end, then <b>atomically rename</b> it to its permanent name; or periodically record a <b>checkpoint</b> of how much has been written successfully (with application-level checksums) and have readers process only up to the last checkpoint. In general, GFS applications <b>append rather than overwrite</b>.</p>
+  </div>
+  <div class="q practice">
+    <div class="tag">Q20 (b) · 2 marks</div>
+    <p>Why can a client read stale data from a replica, and what limits how long this can last? What does a stale replica usually return in practice?</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p>Clients <b>cache chunk locations</b>, so a client may keep reading a replica that has since become stale (it missed mutations while down) before its cache is refreshed. The window is bounded by the <b>cache entry's timeout</b> and the <b>next open of the file</b>, which purges that file's cached chunk information. Since most files are append-only, a stale replica usually returns a <b>premature end of chunk</b> rather than outdated data, and the reader retries and contacts the master.</p>
+  </div>
+
+  <!-- Q21 -->
+  <div class="qh"><span class="n">Q21</span>GFS through the SC and linearizability lens<span class="src hand">HANDOUT · Examples 16–21</span></div>
+  <p class="builds">Builds on Q15, Q19, Q20 and on the SC/linearizability document (Q18–Q19 there solve these in full). Concepts: treat a byte range as a register x and test each history.</p>
+  <div class="q practice">
+    <div class="tag">Q21 · 6 marks</div>
+    <p>Classify each GFS scenario as sequentially consistent (SC) and/or linearizable: (a) one writer, no failures; (b) a reader using a stale replica's cached location; (c) a write still being applied, read by two clients; (d) the failed write of Q15 (Figure 9); (e) two writes that each span chunks c1 and c2; (f) a retried record append that leaves a duplicate.</p>
+    <figure style="margin:4px 0 0"><svg aria-label="Q7i" viewBox="0 0 700 174" xmlns="http://www.w3.org/2000/svg" role="img">
+<text x="0" y="16" font-size="12" font-weight="700" fill="#1d232b">(i) stale replica</text>
+<text x="4" y="54.0" font-size="12.5" font-weight="700" fill="#1d232b">C1</text>
+<line x1="54" y1="50.0" x2="690" y2="50.0" stroke="#c3cad3" stroke-width="1"/>
+<text x="4" y="102.0" font-size="12.5" font-weight="700" fill="#1d232b">C2</text>
+<line x1="54" y1="98.0" x2="690" y2="98.0" stroke="#c3cad3" stroke-width="1"/>
+<rect x="60.0" y="39.0" width="177.1" height="22" rx="4" fill="#fde3c8" stroke="#c25e0a" stroke-width="1.4"/>
+<text x="148.6" y="54.5" font-size="12" class="m" text-anchor="middle" fill="#1d232b">w(x)1</text>
+<text x="148.6" y="74.0" font-size="10" text-anchor="middle" fill="#5b6672">succeeded at all live replicas</text>
+<rect x="414.3" y="87.0" width="88.6" height="22" rx="4" fill="#dbe8f8" stroke="#1f63b5" stroke-width="1.4"/>
+<text x="458.6" y="102.5" font-size="12" class="m" text-anchor="middle" fill="#1d232b">r(x)0</text>
+<text x="458.6" y="122.0" font-size="10" text-anchor="middle" fill="#5b6672">stale replica (cached location)</text>
+<line x1="60" y1="134" x2="690" y2="134" stroke="#5b6672"/>
+<line x1="60.0" y1="134" x2="60.0" y2="138" stroke="#5b6672"/><text x="60.0" y="150" font-size="10" text-anchor="middle" fill="#5b6672">0</text>
+<line x1="148.6" y1="134" x2="148.6" y2="138" stroke="#5b6672"/><text x="148.6" y="150" font-size="10" text-anchor="middle" fill="#5b6672">1</text>
+<line x1="237.1" y1="134" x2="237.1" y2="138" stroke="#5b6672"/><text x="237.1" y="150" font-size="10" text-anchor="middle" fill="#5b6672">2</text>
+<line x1="325.7" y1="134" x2="325.7" y2="138" stroke="#5b6672"/><text x="325.7" y="150" font-size="10" text-anchor="middle" fill="#5b6672">3</text>
+<line x1="414.3" y1="134" x2="414.3" y2="138" stroke="#5b6672"/><text x="414.3" y="150" font-size="10" text-anchor="middle" fill="#5b6672">4</text>
+<line x1="502.9" y1="134" x2="502.9" y2="138" stroke="#5b6672"/><text x="502.9" y="150" font-size="10" text-anchor="middle" fill="#5b6672">5</text>
+<line x1="591.4" y1="134" x2="591.4" y2="138" stroke="#5b6672"/><text x="591.4" y="150" font-size="10" text-anchor="middle" fill="#5b6672">6</text>
+<line x1="680.0" y1="134" x2="680.0" y2="138" stroke="#5b6672"/><text x="680.0" y="150" font-size="10" text-anchor="middle" fill="#5b6672">7</text>
+<text x="690" y="164" font-size="10" text-anchor="end" fill="#5b6672">time</text>
+</svg></figure>
+    <figure style="margin:4px 0 0"><svg aria-label="Q7iii" viewBox="0 0 700 222" xmlns="http://www.w3.org/2000/svg" role="img">
+<text x="0" y="16" font-size="12" font-weight="700" fill="#1d232b">(ii) write in flight</text>
+<text x="4" y="54.0" font-size="12.5" font-weight="700" fill="#1d232b">C1</text>
+<line x1="54" y1="50.0" x2="690" y2="50.0" stroke="#c3cad3" stroke-width="1"/>
+<text x="4" y="102.0" font-size="12.5" font-weight="700" fill="#1d232b">C2</text>
+<line x1="54" y1="98.0" x2="690" y2="98.0" stroke="#c3cad3" stroke-width="1"/>
+<text x="4" y="150.0" font-size="12.5" font-weight="700" fill="#1d232b">C3</text>
+<line x1="54" y1="146.0" x2="690" y2="146.0" stroke="#c3cad3" stroke-width="1"/>
+<rect x="122.0" y="39.0" width="496.0" height="22" rx="4" fill="#fde3c8" stroke="#c25e0a" stroke-width="1.4"/>
+<text x="370.0" y="54.5" font-size="12" class="m" text-anchor="middle" fill="#1d232b">w(x)1</text>
+<rect x="184.0" y="87.0" width="124.0" height="22" rx="4" fill="#dbe8f8" stroke="#1f63b5" stroke-width="1.4"/>
+<text x="246.0" y="102.5" font-size="12" class="m" text-anchor="middle" fill="#1d232b">r(x)1</text>
+<text x="246.0" y="122.0" font-size="10" text-anchor="middle" fill="#5b6672">reads the primary</text>
+<rect x="370.0" y="135.0" width="124.0" height="22" rx="4" fill="#dbe8f8" stroke="#1f63b5" stroke-width="1.4"/>
+<text x="432.0" y="150.5" font-size="12" class="m" text-anchor="middle" fill="#1d232b">r(x)0</text>
+<text x="432.0" y="170.0" font-size="10" text-anchor="middle" fill="#5b6672">reads a lagging secondary</text>
+<line x1="60" y1="182" x2="690" y2="182" stroke="#5b6672"/>
+<line x1="60.0" y1="182" x2="60.0" y2="186" stroke="#5b6672"/><text x="60.0" y="198" font-size="10" text-anchor="middle" fill="#5b6672">0</text>
+<line x1="122.0" y1="182" x2="122.0" y2="186" stroke="#5b6672"/><text x="122.0" y="198" font-size="10" text-anchor="middle" fill="#5b6672">1</text>
+<line x1="184.0" y1="182" x2="184.0" y2="186" stroke="#5b6672"/><text x="184.0" y="198" font-size="10" text-anchor="middle" fill="#5b6672">2</text>
+<line x1="246.0" y1="182" x2="246.0" y2="186" stroke="#5b6672"/><text x="246.0" y="198" font-size="10" text-anchor="middle" fill="#5b6672">3</text>
+<line x1="308.0" y1="182" x2="308.0" y2="186" stroke="#5b6672"/><text x="308.0" y="198" font-size="10" text-anchor="middle" fill="#5b6672">4</text>
+<line x1="370.0" y1="182" x2="370.0" y2="186" stroke="#5b6672"/><text x="370.0" y="198" font-size="10" text-anchor="middle" fill="#5b6672">5</text>
+<line x1="432.0" y1="182" x2="432.0" y2="186" stroke="#5b6672"/><text x="432.0" y="198" font-size="10" text-anchor="middle" fill="#5b6672">6</text>
+<line x1="494.0" y1="182" x2="494.0" y2="186" stroke="#5b6672"/><text x="494.0" y="198" font-size="10" text-anchor="middle" fill="#5b6672">7</text>
+<line x1="556.0" y1="182" x2="556.0" y2="186" stroke="#5b6672"/><text x="556.0" y="198" font-size="10" text-anchor="middle" fill="#5b6672">8</text>
+<line x1="618.0" y1="182" x2="618.0" y2="186" stroke="#5b6672"/><text x="618.0" y="198" font-size="10" text-anchor="middle" fill="#5b6672">9</text>
+<line x1="680.0" y1="182" x2="680.0" y2="186" stroke="#5b6672"/><text x="680.0" y="198" font-size="10" text-anchor="middle" fill="#5b6672">10</text>
+<text x="690" y="212" font-size="10" text-anchor="end" fill="#5b6672">time</text>
+</svg></figure>
+  </div>
+  <figure>
+    <svg viewBox="0 0 900 215" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="GFS spanning">
+<defs><marker id="gsa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c25e0a"/></marker><marker id="gsb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6b46c1"/></marker></defs>
+<rect x="30" y="14" width="170" height="38" rx="6" fill="#fde3c8" stroke="#c25e0a"/><text x="115" y="38" font-size="12" text-anchor="middle" font-weight="700">C1: W1 writes A</text>
+<rect x="30" y="150" width="170" height="38" rx="6" fill="#f1ecfa" stroke="#6b46c1"/><text x="115" y="174" font-size="12" text-anchor="middle" font-weight="700">C2: W2 writes B</text>
+<rect x="360" y="30" width="250" height="62" rx="8" fill="#f4f6f9" stroke="#1d232b"/><text x="485" y="50" font-size="12" text-anchor="middle" font-weight="700">chunk c1 · primary P(c1)</text><text x="485" y="68" font-size="11" text-anchor="middle" class="m">order: W1, W2</text><text x="485" y="84" font-size="11" text-anchor="middle" fill="#1f63b5" font-weight="700">ends with B</text>
+<rect x="360" y="122" width="250" height="62" rx="8" fill="#f4f6f9" stroke="#1d232b"/><text x="485" y="142" font-size="12" text-anchor="middle" font-weight="700">chunk c2 · primary P(c2)</text><text x="485" y="160" font-size="11" text-anchor="middle" class="m">order: W2, W1</text><text x="485" y="176" font-size="11" text-anchor="middle" fill="#1f63b5" font-weight="700">ends with A</text>
+<g stroke-width="1.6" fill="none"><path d="M200,33 L356,58" stroke="#c25e0a" marker-end="url(#gsa)"/><path d="M200,40 L356,146" stroke="#c25e0a" marker-end="url(#gsa)"/><path d="M200,162 L356,72" stroke="#6b46c1" marker-end="url(#gsb)"/><path d="M200,169 L356,160" stroke="#6b46c1" marker-end="url(#gsb)"/></g>
+<text x="210" y="105" font-size="10" fill="#5b6672">client library splits each</text><text x="210" y="118" font-size="10" fill="#5b6672">write at the chunk boundary</text>
+<rect x="660" y="66" width="220" height="84" rx="8" fill="#fcefeb" stroke="#a3361f"/><text x="770" y="88" font-size="12" text-anchor="middle" font-weight="700">C3 reads (c1, c2)</text><text x="770" y="108" font-size="14" text-anchor="middle" class="m" font-weight="700">(B, A)</text><text x="770" y="126" font-size="10.5" text-anchor="middle" fill="#a3361f">consistent but undefined</text><text x="770" y="141" font-size="10.5" text-anchor="middle" fill="#a3361f">no single order of W1, W2 gives it</text>
+<line x1="612" y1="108" x2="656" y2="108" stroke="#5b6672" stroke-width="1.5" marker-end="url(#gsa)"/>
+</svg>
+    <figcaption><b>Figure 14. Scenario (e).</b> Each chunk's primary picks its own order, so C3 can read (B, A), a mix no single order of the two whole writes produces.</figcaption>
+  </figure>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <table>
+      <tr><th>Scenario</th><th>SC</th><th>Lin.</th><th>Why</th></tr>
+      <tr><td>(a) one writer, no failures (Ex 16)</td><td class="yes">yes</td><td class="yes">yes</td><td>every later read returns the write; the order respects real time</td></tr>
+      <tr><td>(b) stale replica (Ex 17)</td><td class="yes">yes</td><td class="no">no</td><td>r(x)0 after w(x)1 finished: legal only if the read is moved before the write, which real time forbids</td></tr>
+      <tr><td>(c) write in flight (Ex 18)</td><td class="yes">yes</td><td class="no">no</td><td>new value seen, then a later reader sees the old one</td></tr>
+      <tr><td>(d) failed write (Ex 19)</td><td class="no">no</td><td class="no">no</td><td>C2 reads 1 then 0. Counting the write, C2's 0 is impossible; not counting it, nothing produced the 1</td></tr>
+      <tr><td>(e) writes spanning chunks (Ex 20)</td><td class="no">no</td><td class="no">no</td><td>per chunk each object is linearizable, but as whole writes (B, A) fits neither order. Correctness per object does not give correctness for multi-object writes</td></tr>
+      <tr><td>(f) duplicate append (Ex 21)</td><td class="no">no</td><td class="no">no</td><td>in any sequential order one append yields one record; nothing explains two</td></tr>
+    </table>
+    <p><b>Verdict:</b> per chunk, the primary's single serial order is linearizable while nothing fails and reads go to up-to-date replicas. Clients see something <b>weaker than SC</b>, because of stale replicas, failed writes, multi-chunk writes and duplicate appends. This was a deliberate trade for simplicity and throughput, with the extra checking pushed onto applications (Q20).</p>
+  </div>
+  <div class="pit">
+    <span class="tag">Trap</span>
+    <p>"Consistent" in GFS describes the <b>state of a region</b> (replicas agree), not a consistency model over histories. "All replicas agree" does not mean "linearizable": in (e) every replica agrees on (B, A), and the history is still not even SC.</p>
+  </div>
+</section>
+
+<!-- ============================ PART F ============================ -->
+<section class="paper">
+  <div class="paper-head">
+    <h2>Part F · Master operations</h2>
+    <div class="meta">What the master does in the background: namespace locking, placing and re-replicating chunks, lazy garbage collection, and catching stale replicas</div>
+  </div>
+
+  <!-- Q22 -->
+  <div class="qh"><span class="n">Q22</span>Namespace management and locking<span class="src prac">PRACTICE · 5 marks</span></div>
+  <p class="builds">Builds on Q6 (namespace in memory), Q18 (snapshot). Concepts (§4.1): pathname lookup table, read/write locks per pathname, no directory objects, deadlock-free lock order.</p>
+  <div class="q practice">
+    <div class="tag">Q22 (a) · 3 marks</div>
+    <p>While <code>/home/user</code> is being snapshotted to <code>/save/user</code>, a client tries to create <code>/home/user/foo</code>. Which locks does each operation take, and what happens? Can two clients create different files in <code>/home/user</code> at the same time?</p>
+  </div>
+  <figure>
+    <svg viewBox="0 0 900 312" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Locks"><defs></defs><text x="20" y="44" font-size="10.5" fill="#5b6672" text-anchor="start" font-weight="700">Full pathname (lookup table)</text><text x="390" y="30" font-size="11" fill="#1d232b" text-anchor="middle" font-weight="700">Snapshot</text><text x="390" y="46" font-size="10" fill="#5b6672" text-anchor="middle" font-weight="400" class="m">/home/user → /save/user</text><text x="590" y="30" font-size="11" fill="#1d232b" text-anchor="middle" font-weight="700">Create</text><text x="590" y="46" font-size="10" fill="#5b6672" text-anchor="middle" font-weight="400" class="m">/home/user/foo</text><text x="790" y="30" font-size="11" fill="#1d232b" text-anchor="middle" font-weight="700">Create</text><text x="790" y="46" font-size="10" fill="#5b6672" text-anchor="middle" font-weight="400" class="m">/home/user/bar</text><line x1="12" y1="92" x2="888" y2="92" stroke="#e3e7ec" stroke-width="1.2"/><text x="24" y="81" font-size="10.5" fill="#1d232b" text-anchor="start" font-weight="400" class="m">/home</text><rect x="345" y="65" width="90" height="22" rx="6" fill="#e8f0fb" stroke="#1f63b5" stroke-width="1.3"/><text x="390.0" y="79.3" font-size="9.5" fill="#1f63b5" text-anchor="middle" font-weight="700">read lock</text><rect x="545" y="65" width="90" height="22" rx="6" fill="#e8f0fb" stroke="#1f63b5" stroke-width="1.3"/><text x="590.0" y="79.3" font-size="9.5" fill="#1f63b5" text-anchor="middle" font-weight="700">read lock</text><rect x="745" y="65" width="90" height="22" rx="6" fill="#e8f0fb" stroke="#1f63b5" stroke-width="1.3"/><text x="790.0" y="79.3" font-size="9.5" fill="#1f63b5" text-anchor="middle" font-weight="700">read lock</text><rect x="12" y="94" width="876" height="32" rx="5" fill="#fcefeb" stroke="#a3361f" stroke-width="1.8"/><text x="24" y="115" font-size="10.5" fill="#1d232b" text-anchor="start" font-weight="400" class="m">/home/user</text><rect x="345" y="99" width="90" height="22" rx="6" fill="#fcefeb" stroke="#a3361f" stroke-width="1.3"/><text x="390.0" y="113.3" font-size="9.5" fill="#a3361f" text-anchor="middle" font-weight="700">write lock</text><rect x="545" y="99" width="90" height="22" rx="6" fill="#e8f0fb" stroke="#1f63b5" stroke-width="1.3"/><text x="590.0" y="113.3" font-size="9.5" fill="#1f63b5" text-anchor="middle" font-weight="700">read lock</text><rect x="745" y="99" width="90" height="22" rx="6" fill="#e8f0fb" stroke="#1f63b5" stroke-width="1.3"/><text x="790.0" y="113.3" font-size="9.5" fill="#1f63b5" text-anchor="middle" font-weight="700">read lock</text><line x1="12" y1="160" x2="888" y2="160" stroke="#e3e7ec" stroke-width="1.2"/><text x="24" y="149" font-size="10.5" fill="#1d232b" text-anchor="start" font-weight="400" class="m">/home/user/foo</text><rect x="545" y="133" width="90" height="22" rx="6" fill="#fcefeb" stroke="#a3361f" stroke-width="1.3"/><text x="590.0" y="147.3" font-size="9.5" fill="#a3361f" text-anchor="middle" font-weight="700">write lock</text><line x1="12" y1="194" x2="888" y2="194" stroke="#e3e7ec" stroke-width="1.2"/><text x="24" y="183" font-size="10.5" fill="#1d232b" text-anchor="start" font-weight="400" class="m">/home/user/bar</text><rect x="745" y="167" width="90" height="22" rx="6" fill="#fcefeb" stroke="#a3361f" stroke-width="1.3"/><text x="790.0" y="181.3" font-size="9.5" fill="#a3361f" text-anchor="middle" font-weight="700">write lock</text><line x1="12" y1="228" x2="888" y2="228" stroke="#e3e7ec" stroke-width="1.2"/><text x="24" y="217" font-size="10.5" fill="#1d232b" text-anchor="start" font-weight="400" class="m">/save</text><rect x="345" y="201" width="90" height="22" rx="6" fill="#e8f0fb" stroke="#1f63b5" stroke-width="1.3"/><text x="390.0" y="215.3" font-size="9.5" fill="#1f63b5" text-anchor="middle" font-weight="700">read lock</text><line x1="12" y1="262" x2="888" y2="262" stroke="#e3e7ec" stroke-width="1.2"/><text x="24" y="251" font-size="10.5" fill="#1d232b" text-anchor="start" font-weight="400" class="m">/save/user</text><rect x="345" y="235" width="90" height="22" rx="6" fill="#fcefeb" stroke="#a3361f" stroke-width="1.3"/><text x="390.0" y="249.3" font-size="9.5" fill="#a3361f" text-anchor="middle" font-weight="700">write lock</text><text x="450" y="286" font-size="10" fill="#a3361f" text-anchor="middle" font-weight="700">Row /home/user: the snapshot's write lock conflicts with each create's read lock, so the snapshot and the creates are serialized.</text><text x="450" y="303" font-size="10" fill="#1d232b" text-anchor="middle" font-weight="400">The two creates only share read locks, so they run concurrently in the same directory. No lock on a "directory object" is needed: there is none.</text></svg>
+    <figcaption><b>Figure 15. Locks per full pathname.</b> An operation on <code>/d1/…/dn/leaf</code> read-locks every ancestor path and read- or write-locks the leaf.</figcaption>
+  </figure>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p>GFS has no per-directory data structure: the namespace is a <b>lookup table from full pathnames to metadata</b> (prefix-compressed), and each pathname has a <b>read-write lock</b>. An operation on <code>/d1/d2/…/dn/leaf</code> takes read locks on <code>/d1</code>, <code>/d1/d2</code>, …, <code>/d1/…/dn</code>, and a read or write lock on the full path.</p>
+    <ul>
+      <li><b>Snapshot:</b> read locks on <code>/home</code> and <code>/save</code>; write locks on <code>/home/user</code> and <code>/save/user</code>.</li>
+      <li><b>Create:</b> read locks on <code>/home</code> and <code>/home/user</code>; write lock on <code>/home/user/foo</code>.</li>
+    </ul>
+    <p>They conflict on <code>/home/user</code> (write vs read), so they are <b>serialized</b>: the file cannot appear inside a half-taken snapshot. <b>Yes</b>, two creates in the same directory run concurrently: both only read-lock <code>/home/user</code>, and their write locks are on different file names. Write locks on file names stop the same name being created twice.</p>
+  </div>
+  <div class="q practice">
+    <div class="tag">Q22 (b) · 2 marks</div>
+    <p>Why does a file creation need only a <i>read</i> lock on its parent directory? How does GFS avoid deadlock?</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p>There is no directory or inode-like structure to modify when a file is added, so nothing in the parent needs a write lock; the read lock is enough to stop the parent being <b>deleted, renamed or snapshotted</b> meanwhile. <b>Deadlock:</b> locks are always acquired in one consistent total order, first by level in the namespace tree, then lexicographically within a level. Locks are allocated lazily and deleted when unused.</p>
+  </div>
+
+  <!-- Q23 -->
+  <div class="qh"><span class="n">Q23</span>Placement, creation, re-replication and rebalancing<span class="src prac">PRACTICE · 5 marks</span></div>
+  <p class="builds">Builds on Q9 (placement). Concepts (§4.2–4.3): two placement goals, rack spreading, creation criteria, re-replication priority, clone throttling, rebalancing.</p>
+  <div class="q practice">
+    <div class="tag">Q23 (a) · 2 marks</div>
+    <p>What two goals does replica placement serve? Why spread replicas across racks, and what does it cost?</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p>Placement aims to <b>maximise data reliability and availability</b> and to <b>maximise network bandwidth utilisation</b>. Spreading across racks keeps a chunk alive even if a whole rack fails (shared switch or power) and lets reads use the bandwidth of several racks. The cost: <b>write traffic must cross racks</b>, a trade GFS makes willingly.</p>
+  </div>
+  <div class="q practice">
+    <div class="tag">Q23 (b) · 3 marks</div>
+    <p>Where does the master put a newly created chunk? Then order these for re-replication and justify: <b>X</b> (live file) has 1 of 3 replicas left; <b>Y</b> (live file) has 2 of 3; <b>Z</b> (a file deleted yesterday) has 2 of 3; <b>W</b> (live file) has 2 of 3, and a client is blocked waiting on it.</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p><b>Creation:</b> on chunkservers with <b>below-average disk use</b>, while <b>limiting recent creations</b> per server (a new chunk predicts heavy write traffic soon) and <b>spreading across racks</b>.</p>
+    <p><b>Order: X, W, Y, Z.</b> Priority goes by how far a chunk is from its replication goal (X has lost two replicas, the others one); live files beat recently deleted files (Y before Z); and any chunk <b>blocking client progress is boosted</b> (W before Y). The master clones a chunk by telling a chunkserver to copy it directly from a valid replica. It <b>limits active clone operations</b> per cluster and per chunkserver, and each server throttles its clone reads, so recovery does not swamp client traffic.</p>
+    <p><b>Rebalancing:</b> the master periodically moves replicas to even out disk space and load. It fills a new chunkserver gradually rather than flooding it with new chunks, and prefers to remove replicas from servers with below-average free space.</p>
+  </div>
+  <div class="pit">
+    <span class="tag">Real-world numbers (§6.2)</span>
+    <p>Killing one chunkserver holding about 15,000 chunks (600 GB) was fully repaired in 23.2 minutes. Killing two servers left 266 chunks with a single replica; these were cloned first and back to at least 2 replicas within 2 minutes. That is the priority rule at work.</p>
+  </div>
+
+  <!-- Q24 -->
+  <div class="qh"><span class="n">Q24</span>Lazy garbage collection<span class="src prac">PRACTICE · 4 marks</span></div>
+  <p class="builds">Builds on Q6 (operation log, heartbeats). Concepts (§4.4): hidden rename, 3-day grace period, orphaned chunks, heartbeat-driven deletion, trade-offs.</p>
+  <div class="q practice">
+    <div class="tag">Q24 · 4 marks</div>
+    <p>Trace what happens to a file's storage after <code>delete</code>. Give two advantages of lazy collection over eager deletion, and one disadvantage with its mitigation.</p>
+  </div>
+  <figure>
+    <svg viewBox="0 0 900 194" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="GC"><defs><marker id="gc1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d232b"/></marker></defs><rect x="10" y="18" width="160" height="96" rx="6" fill="#e8f0fb" stroke="#1f63b5" stroke-width="1.3"/><text x="90.0" y="48.4" font-size="11" fill="#1d232b" text-anchor="middle" font-weight="700">delete(/a)</text><text x="90.0" y="62.7" font-size="10" fill="#1d232b" text-anchor="middle" font-weight="400">master logs it, renames</text><text x="90.0" y="77.0" font-size="10" fill="#1d232b" text-anchor="middle" font-weight="400">file to a hidden name</text><text x="90.0" y="91.3" font-size="10" fill="#1d232b" text-anchor="middle" font-weight="400">with the deletion time</text><line x1="170" y1="66" x2="186" y2="66" stroke="#1d232b" stroke-width="1.5" opacity="1" marker-end="url(#gc1)"/><rect x="188" y="18" width="160" height="96" rx="6" fill="#fdf0e4" stroke="#c25e0a" stroke-width="1.3"/><text x="268.0" y="48.4" font-size="11" fill="#1d232b" text-anchor="middle" font-weight="700">grace period</text><text x="268.0" y="62.7" font-size="10" fill="#1d232b" text-anchor="middle" font-weight="400">still readable under the</text><text x="268.0" y="77.0" font-size="10" fill="#1d232b" text-anchor="middle" font-weight="400">hidden name; undelete =</text><text x="268.0" y="91.3" font-size="10" fill="#1d232b" text-anchor="middle" font-weight="400">rename it back</text><line x1="348" y1="66" x2="364" y2="66" stroke="#1d232b" stroke-width="1.5" opacity="1" marker-end="url(#gc1)"/><rect x="366" y="18" width="160" height="96" rx="6" fill="#f6f3fc" stroke="#6b46c1" stroke-width="1.3"/><text x="446.0" y="48.4" font-size="11" fill="#1d232b" text-anchor="middle" font-weight="700">namespace scan</text><text x="446.0" y="62.7" font-size="10" fill="#1d232b" text-anchor="middle" font-weight="400">hidden file older than</text><text x="446.0" y="77.0" font-size="10" fill="#1d232b" text-anchor="middle" font-weight="400">3 days: removed, its</text><text x="446.0" y="91.3" font-size="10" fill="#1d232b" text-anchor="middle" font-weight="400">metadata erased</text><line x1="526" y1="66" x2="542" y2="66" stroke="#1d232b" stroke-width="1.5" opacity="1" marker-end="url(#gc1)"/><rect x="544" y="18" width="160" height="96" rx="6" fill="#f6f3fc" stroke="#6b46c1" stroke-width="1.3"/><text x="624.0" y="48.4" font-size="11" fill="#1d232b" text-anchor="middle" font-weight="700">chunk scan</text><text x="624.0" y="62.7" font-size="10" fill="#1d232b" text-anchor="middle" font-weight="400">chunks no file points</text><text x="624.0" y="77.0" font-size="10" fill="#1d232b" text-anchor="middle" font-weight="400">to are orphans: their</text><text x="624.0" y="91.3" font-size="10" fill="#1d232b" text-anchor="middle" font-weight="400">metadata erased</text><line x1="704" y1="66" x2="720" y2="66" stroke="#1d232b" stroke-width="1.5" opacity="1" marker-end="url(#gc1)"/><rect x="722" y="18" width="160" height="96" rx="6" fill="#e9f6ef" stroke="#1d7a4a" stroke-width="1.3"/><text x="802.0" y="48.4" font-size="11" fill="#1d232b" text-anchor="middle" font-weight="700">heartbeat</text><text x="802.0" y="62.7" font-size="10" fill="#1d232b" text-anchor="middle" font-weight="400">chunkserver lists chunks;</text><text x="802.0" y="77.0" font-size="10" fill="#1d232b" text-anchor="middle" font-weight="400">master names the</text><text x="802.0" y="91.3" font-size="10" fill="#1d232b" text-anchor="middle" font-weight="400">orphans; server deletes</text><line x1="10" y1="140" x2="890" y2="140" stroke="#5b6672" stroke-width="1.2"/><line x1="90" y1="135" x2="90" y2="145" stroke="#5b6672" stroke-width="1.2"/><text x="90" y="160" font-size="10" fill="#5b6672" text-anchor="middle" font-weight="700">day 0</text><line x1="268" y1="135" x2="268" y2="145" stroke="#5b6672" stroke-width="1.2"/><text x="268" y="160" font-size="10" fill="#5b6672" text-anchor="middle" font-weight="700">days 0–3</text><line x1="446" y1="135" x2="446" y2="145" stroke="#5b6672" stroke-width="1.2"/><text x="446" y="160" font-size="10" fill="#5b6672" text-anchor="middle" font-weight="700">day 3+</text><line x1="624" y1="135" x2="624" y2="145" stroke="#5b6672" stroke-width="1.2"/><text x="624" y="160" font-size="10" fill="#5b6672" text-anchor="middle" font-weight="700">next scan</text><line x1="802" y1="135" x2="802" y2="145" stroke="#5b6672" stroke-width="1.2"/><text x="802" y="160" font-size="10" fill="#5b6672" text-anchor="middle" font-weight="700">next heartbeat</text><text x="450" y="184" font-size="10" fill="#1d232b" text-anchor="middle" font-weight="400">Eager deletion would need reliable delete messages to every replica. Lazy GC needs only the regular scans and heartbeats the master already does.</text></svg>
+    <figcaption><b>Figure 16. Deletion in GFS.</b> Nothing is freed at delete time; regular scans and heartbeats do the work later.</figcaption>
+  </figure>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p>The master logs the deletion and <b>renames the file to a hidden name</b> containing the deletion time. It can still be read under that name and <b>undeleted</b> by renaming it back. A regular namespace scan removes hidden files older than <b>3 days</b> (configurable) and erases their metadata, which leaves their chunks <b>orphaned</b>. A chunk-namespace scan erases the orphans' metadata. In <b>heartbeats</b>, each chunkserver reports some chunks it holds; the master replies with those it no longer knows, and the chunkserver deletes them.</p>
+    <p><b>Advantages:</b> (1) <b>simple and reliable</b> where failures are common: chunk creation can half-succeed and delete messages can be lost, but every replica the master does not know about is eventually cleaned up; (2) the work is merged into <b>regular background scans</b>, batched and done when the master is idle; (3) the delay is a <b>safety net</b> against accidental deletion.</p>
+    <p><b>Disadvantage:</b> storage is not freed at once, which hurts when space is tight or when an application repeatedly creates and deletes temporary files. <b>Mitigation:</b> deleting an already-deleted file again frees it immediately, and users can set different replication and reclamation policies for parts of the namespace.</p>
+  </div>
+
+  <!-- Q25 -->
+  <div class="qh"><span class="n">Q25</span>Stale replicas and chunk version numbers<span class="src prac">PRACTICE · 4 marks</span></div>
+  <p class="builds">Builds on Q12 (leases), Q20 (stale reads), Q24 (GC). Concepts (§4.5): version number bumped at lease grant, detection at restart, a higher version than the master's, version checks by clients.</p>
+  <div class="q practice">
+    <div class="tag">Q25 · 4 marks</div>
+    <p>Replica C is down when the master grants a new lease on its chunk. Explain how the master later knows C is stale, what it does about it, and what happens if a chunkserver reports a version <i>higher</i> than the master's.</p>
+  </div>
+  <figure>
+    <svg viewBox="0 0 900 246" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Versions"><defs><marker id="vr1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f63b5"/></marker><marker id="vr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c25e0a"/></marker></defs><text x="200" y="22" font-size="10" fill="#5b6672" text-anchor="middle" font-weight="700">all replicas current</text><text x="350" y="22" font-size="10" fill="#5b6672" text-anchor="middle" font-weight="700">C crashes</text><text x="500" y="22" font-size="10" fill="#5b6672" text-anchor="middle" font-weight="700">new lease granted</text><text x="650" y="22" font-size="10" fill="#5b6672" text-anchor="middle" font-weight="700">writes reach A, B</text><text x="800" y="22" font-size="10" fill="#5b6672" text-anchor="middle" font-weight="700">C restarts, reports</text><text x="14" y="59" font-size="11" fill="#1d232b" text-anchor="start" font-weight="700">Master</text><line x1="110" y1="54" x2="880" y2="54" stroke="#e3e7ec" stroke-width="1.2"/><rect x="177.0" y="42" width="46" height="24" rx="6" fill="#f4f6f9" stroke="#9aa4ae" stroke-width="1.3"/><text x="200.0" y="57.5" font-size="10" fill="#1d232b" text-anchor="middle" font-weight="700">v6</text><rect x="327.0" y="42" width="46" height="24" rx="6" fill="#f4f6f9" stroke="#9aa4ae" stroke-width="1.3"/><text x="350.0" y="57.5" font-size="10" fill="#1d232b" text-anchor="middle" font-weight="700">v6</text><rect x="477.0" y="42" width="46" height="24" rx="6" fill="#e9f6ef" stroke="#1d7a4a" stroke-width="1.3"/><text x="500.0" y="57.5" font-size="10" fill="#1d7a4a" text-anchor="middle" font-weight="700">v7</text><rect x="627.0" y="42" width="46" height="24" rx="6" fill="#e9f6ef" stroke="#1d7a4a" stroke-width="1.3"/><text x="650.0" y="57.5" font-size="10" fill="#1d7a4a" text-anchor="middle" font-weight="700">v7</text><rect x="750.0" y="42" width="100" height="24" rx="6" fill="#fcefeb" stroke="#a3361f" stroke-width="1.3"/><text x="800.0" y="57.5" font-size="10" fill="#a3361f" text-anchor="middle" font-weight="700">6 &lt; 7: stale</text><text x="14" y="107" font-size="11" fill="#1d232b" text-anchor="start" font-weight="700">Replica A</text><line x1="110" y1="102" x2="880" y2="102" stroke="#e3e7ec" stroke-width="1.2"/><rect x="177.0" y="90" width="46" height="24" rx="6" fill="#f4f6f9" stroke="#9aa4ae" stroke-width="1.3"/><text x="200.0" y="105.5" font-size="10" fill="#1d232b" text-anchor="middle" font-weight="700">v6</text><rect x="327.0" y="90" width="46" height="24" rx="6" fill="#f4f6f9" stroke="#9aa4ae" stroke-width="1.3"/><text x="350.0" y="105.5" font-size="10" fill="#1d232b" text-anchor="middle" font-weight="700">v6</text><rect x="477.0" y="90" width="46" height="24" rx="6" fill="#e9f6ef" stroke="#1d7a4a" stroke-width="1.3"/><text x="500.0" y="105.5" font-size="10" fill="#1d7a4a" text-anchor="middle" font-weight="700">v7</text><rect x="600.0" y="90" width="100" height="24" rx="6" fill="#e9f6ef" stroke="#1d7a4a" stroke-width="1.3"/><text x="650.0" y="105.5" font-size="10" fill="#1d7a4a" text-anchor="middle" font-weight="700">v7 + data</text><rect x="777.0" y="90" width="46" height="24" rx="6" fill="#e9f6ef" stroke="#1d7a4a" stroke-width="1.3"/><text x="800.0" y="105.5" font-size="10" fill="#1d7a4a" text-anchor="middle" font-weight="700">v7</text><text x="14" y="155" font-size="11" fill="#1d232b" text-anchor="start" font-weight="700">Replica B</text><line x1="110" y1="150" x2="880" y2="150" stroke="#e3e7ec" stroke-width="1.2"/><rect x="177.0" y="138" width="46" height="24" rx="6" fill="#f4f6f9" stroke="#9aa4ae" stroke-width="1.3"/><text x="200.0" y="153.5" font-size="10" fill="#1d232b" text-anchor="middle" font-weight="700">v6</text><rect x="327.0" y="138" width="46" height="24" rx="6" fill="#f4f6f9" stroke="#9aa4ae" stroke-width="1.3"/><text x="350.0" y="153.5" font-size="10" fill="#1d232b" text-anchor="middle" font-weight="700">v6</text><rect x="477.0" y="138" width="46" height="24" rx="6" fill="#e9f6ef" stroke="#1d7a4a" stroke-width="1.3"/><text x="500.0" y="153.5" font-size="10" fill="#1d7a4a" text-anchor="middle" font-weight="700">v7</text><rect x="600.0" y="138" width="100" height="24" rx="6" fill="#e9f6ef" stroke="#1d7a4a" stroke-width="1.3"/><text x="650.0" y="153.5" font-size="10" fill="#1d7a4a" text-anchor="middle" font-weight="700">v7 + data</text><rect x="777.0" y="138" width="46" height="24" rx="6" fill="#e9f6ef" stroke="#1d7a4a" stroke-width="1.3"/><text x="800.0" y="153.5" font-size="10" fill="#1d7a4a" text-anchor="middle" font-weight="700">v7</text><text x="14" y="203" font-size="11" fill="#1d232b" text-anchor="start" font-weight="700">Replica C</text><line x1="110" y1="198" x2="880" y2="198" stroke="#e3e7ec" stroke-width="1.2"/><rect x="177.0" y="186" width="46" height="24" rx="6" fill="#f4f6f9" stroke="#9aa4ae" stroke-width="1.3"/><text x="200.0" y="201.5" font-size="10" fill="#1d232b" text-anchor="middle" font-weight="700">v6</text><text x="350" y="203" font-size="10.5" fill="#a3361f" text-anchor="middle" font-weight="700">✕ down</text><text x="500" y="203" font-size="10.5" fill="#a3361f" text-anchor="middle" font-weight="700">✕ down</text><text x="650" y="203" font-size="10.5" fill="#a3361f" text-anchor="middle" font-weight="700">✕ down</text><rect x="750.0" y="186" width="100" height="24" rx="6" fill="#fcefeb" stroke="#a3361f" stroke-width="1.3"/><text x="800.0" y="201.5" font-size="10" fill="#a3361f" text-anchor="middle" font-weight="700">v6 (stale)</text><line x1="468" y1="58" x2="468" y2="98" stroke="#1f63b5" stroke-width="1.5" opacity="1" marker-end="url(#vr1)"/><line x1="458" y1="58" x2="458" y2="146" stroke="#1f63b5" stroke-width="1.5" opacity="1" marker-end="url(#vr1)"/><line x1="740" y1="188" x2="740" y2="66" stroke="#c25e0a" stroke-width="1.5" opacity="1" marker-end="url(#vr2)"/><text x="734" y="128" font-size="9.5" fill="#c25e0a" text-anchor="end" font-weight="400">(chunk, v6)</text><text x="450" y="236" font-size="10" fill="#1d232b" text-anchor="middle" font-weight="400">C never heard about version 7, so the master treats it as nonexistent: not given to clients, not used for mutations, garbage-collected later.</text></svg>
+    <figcaption><b>Figure 17. Version numbers expose a stale replica.</b></figcaption>
+  </figure>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p>For each chunk the master keeps a <b>chunk version number</b>. Whenever it grants a <b>new lease</b>, it increments the version and tells the up-to-date replicas; master and replicas record it persistently <b>before any client is told about the lease</b>, so before any write can happen. C was down, so it keeps the old version. When C restarts and reports (chunk, v6) while the master has v7, the master marks C's replica <b>stale</b>: it is never given to clients or used for mutations, and regular garbage collection removes it.</p>
+    <p>If a chunkserver reports a version <b>higher</b> than the master's record, the master assumes it failed while granting a lease and adopts the higher version as current. As a further safeguard, the master includes the version number when it tells a client who holds a lease, or tells a chunkserver to clone from another; the client or chunkserver checks it, so it always uses up-to-date data.</p>
+  </div>
+</section>
+
+<!-- ============================ PART G ============================ -->
+<section class="paper">
+  <div class="paper-head">
+    <h2>Part G · Fault tolerance and data integrity</h2>
+    <div class="meta">Keeping the master's state safe, how replication turns a 5% risk into 0.0125%, and how checksums stop corrupted data from spreading</div>
+  </div>
+
+  <!-- Q26 -->
+  <div class="qh"><span class="n">Q26</span>Surviving a master crash<span class="src real">REAL · Spring 2026 Q4e · 5 marks</span></div>
+  <p class="builds">Builds on Q6 (what is persisted), Q24–Q25. Concepts (§5.1): operation log and checkpoints replicated, rebuild of chunk locations, external restart, DNS alias, shadow masters, fast recovery.</p>
+  <div class="q">
+    <div class="tag">Spring 2026 Final · Q4 (e) · 5 marks · merged PDF p. 23</div>
+    <p>The GFS master stores all filesystem metadata in memory. A new engineer argues this is reckless: a single master crash would lose all metadata. How does GFS address this concern? Is the engineer's worry completely unfounded? Explain in 3–4 sentences.</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p><b>Nothing important is lost.</b> Every change to the namespace and the file → chunk mapping is written to an <b>operation log</b> that is flushed to the master's disk <b>and replicated on remote machines</b> before the client gets a reply. The master also periodically writes <b>checkpoints</b>, so recovery replays only the log since the last one. <b>Chunk locations are never persisted</b>: a restarted master rebuilds them by asking every chunkserver. If the master machine dies, monitoring outside GFS starts a new master elsewhere from the replicated log, clients reach it through the same <b>DNS name</b>, and <b>shadow masters</b> serve read-only requests meanwhile. So the fear of losing data is unfounded, but the worry is not entirely baseless: a crash still causes a <b>short window with no writes</b>, and keeping everything in RAM <b>caps how much metadata</b>, and so how many files and chunks, one master can manage.</p>
+  </div>
+  <figure>
+    <svg viewBox="0 0 900 140" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Master recovery">
+      <defs><marker id="a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6672"/></marker></defs>
+      <g font-size="10.5">
+        <rect x="0" y="10" width="190" height="56" rx="7" fill="#fcefeb" stroke="#a3361f"/><text x="95" y="32" text-anchor="middle" font-weight="700" fill="#a3361f">Old master crashes</text><text x="95" y="50" text-anchor="middle">in-memory state gone</text>
+        <rect x="240" y="0" width="200" height="40" rx="7" fill="#fff" stroke="#1f4e8c"/><text x="340" y="17" text-anchor="middle" font-weight="700" fill="#1f4e8c">Latest checkpoint</text><text x="340" y="32" text-anchor="middle">(compact B-tree image)</text>
+        <rect x="240" y="48" width="200" height="40" rx="7" fill="#fff" stroke="#1f4e8c"/><text x="340" y="65" text-anchor="middle" font-weight="700" fill="#1f4e8c">+ replay operation log</text><text x="340" y="80" text-anchor="middle">(replicated remotely)</text>
+        <rect x="240" y="96" width="200" height="40" rx="7" fill="#fff" stroke="#1d7a4a"/><text x="340" y="113" text-anchor="middle" font-weight="700" fill="#1d7a4a">+ poll chunkservers</text><text x="340" y="128" text-anchor="middle">→ chunk locations</text>
+        <rect x="500" y="34" width="190" height="64" rx="7" fill="#e9f6ef" stroke="#1d7a4a"/><text x="595" y="56" text-anchor="middle" font-weight="700" fill="#1d7a4a">New master</text><text x="595" y="72" text-anchor="middle">same DNS name</text><text x="595" y="87" text-anchor="middle">full metadata restored</text>
+        <rect x="730" y="34" width="166" height="64" rx="7" fill="#fff" stroke="#9aa5b1" stroke-dasharray="5 3"/><text x="813" y="56" text-anchor="middle" font-weight="700">Shadow masters</text><text x="813" y="72" text-anchor="middle">serve reads during</text><text x="813" y="87" text-anchor="middle">the gap (read-only)</text>
+      </g>
+      <g stroke="#5b6672" stroke-width="1.4" marker-end="url(#a5)"><line x1="190" y1="38" x2="236" y2="20"/><line x1="190" y1="38" x2="236" y2="68"/><line x1="190" y1="38" x2="236" y2="116"/>
+        <line x1="440" y1="20" x2="496" y2="56"/><line x1="440" y1="68" x2="496" y2="66"/><line x1="440" y1="116" x2="496" y2="78"/></g>
+    </svg>
+    <figcaption><b>Figure 18. What survives a master crash.</b> Checkpoint + log cover the namespace and the file → chunk mapping; chunk locations are deliberately not stored, since chunkservers are the source of truth.</figcaption>
+  </figure>
+  <div class="pit">
+    <span class="tag">Traps</span>
+    <ul>
+      <li>"The master also logs chunk locations" is wrong (Q6).</li>
+      <li>The question asks "completely unfounded?": answer both halves, no metadata loss but a real availability window and a memory limit.</li>
+      <li>Shadow masters are "shadows, not mirrors": they replay the log a fraction of a second behind and serve <b>reads only</b>. File <i>contents</i> come from chunkservers, so only metadata (directory listings, permissions) can be briefly stale.</li>
+      <li>Fast recovery is part of the answer too: master and chunkservers restart in seconds, and GFS does not distinguish normal from abnormal termination; servers are routinely shut down by killing the process.</li>
+    </ul>
+  </div>
+
+  <!-- Q27 -->
+  <div class="qh"><span class="n">Q27</span>Replication and loss probability<span class="src real">REAL · Spring 2025 Q2f · 2 marks</span><span class="src prac">+ PRACTICE</span></div>
+  <p class="builds">Builds on Q9, Q23 (rack spreading). Concepts: independent failures, correlated failures.</p>
+  <div class="q">
+    <div class="tag">Spring 2025 Final · Q2f · 2 marks · merged PDF p. 3</div>
+    <p>If the probability that a GFS chunk will be lost is 5%, what will be the loss probability if a chunk is replicated three times, each copy on a different physical server?</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p>The data is lost only if <b>all three</b> copies are lost. Assuming the servers fail independently:</p>
+    <p style="text-align:center"><b>P(loss) = 0.05 × 0.05 × 0.05 = 0.05<sup>3</sup> = 1.25 × 10<sup>−4</sup> = 0.0125%</b></p>
+    <p>That is 400 times less likely than with one copy. (The graded script got this right, 2/2.)</p>
+  </div>
+  <div class="q practice">
+    <div class="tag">Q27 (b) · 2 marks</div>
+    <p>Same 5% per replica, but all three replicas sit in one rack that fails as a whole with probability 1%. What is the loss probability now, and what does it say about placement?</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p>P(loss) = P(rack fails) + P(rack survives) × 0.05<sup>3</sup> = 0.01 + 0.99 × 0.000125 ≈ <b>0.0101 ≈ 1.01%</b>, about <b>80 times worse</b> than 0.0125%. The 0.05<sup>3</sup> formula holds only for <b>independent</b> failures, which is why the master spreads replicas across racks (Q23): then a rack failure takes at most one copy.</p>
+  </div>
+
+  <!-- Q28 -->
+  <div class="qh"><span class="n">Q28</span>Checksums and data integrity<span class="src real">REAL · Spring 2025 Q2a(4)</span><span class="src prac">PRACTICE · 5 marks</span></div>
+  <p class="builds">Builds on Q16–Q19 (replicas may legally differ). Concepts (§5.2): 64 KB blocks, 32-bit checksums, verify before returning data, handling a mismatch, append optimisation, idle scanning.</p>
+  <div class="q">
+    <div class="tag">Spring 2025 Final · Q2a statement 4 · 1 mark · merged PDF p. 2</div>
+    <p>True or false: <i>Data corruption in GFS is detected using a 32-bit checksum for each 64 KB block.</i></p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p><b>True.</b> Each chunk is divided into 64 KB blocks, each with a 32-bit checksum. A chunkserver verifies the checksums before returning data, so corruption is never passed on.</p>
+  </div>
+  <div class="pit">
+    <span class="tag">Trap from the graded script</span>
+    <p>The graded student answered False and lost the mark.</p>
+  </div>
+  <figure>
+    <svg viewBox="0 0 900 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Checksums"><defs><marker id="ck1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d232b"/></marker></defs><text x="10" y="20" font-size="10.5" fill="#1d232b" text-anchor="start" font-weight="700">One 64 MB chunk = 1,024 blocks of 64 KB, each with its own 32-bit checksum (kept in memory and logged, apart from the data)</text><rect x="20" y="38" width="62" height="34" rx="3" fill="#f4f6f9" stroke="#9aa4ae" stroke-width="1.3"/><text x="51.0" y="59" font-size="9.5" fill="#5b6672" text-anchor="middle" font-weight="700">block 0</text><text x="51.0" y="88" font-size="9" fill="#5b6672" text-anchor="middle" font-weight="400" class="m">crc32</text><rect x="88" y="38" width="62" height="34" rx="3" fill="#f4f6f9" stroke="#9aa4ae" stroke-width="1.3"/><text x="119.0" y="59" font-size="9.5" fill="#5b6672" text-anchor="middle" font-weight="700">block 1</text><text x="119.0" y="88" font-size="9" fill="#5b6672" text-anchor="middle" font-weight="400" class="m">crc32</text><rect x="156" y="38" width="62" height="34" rx="3" fill="#f4f6f9" stroke="#9aa4ae" stroke-width="1.3"/><text x="187.0" y="59" font-size="9.5" fill="#5b6672" text-anchor="middle" font-weight="700">block 2</text><text x="187.0" y="88" font-size="9" fill="#5b6672" text-anchor="middle" font-weight="400" class="m">crc32</text><rect x="224" y="38" width="62" height="34" rx="3" fill="#e8f0fb" stroke="#1f63b5" stroke-width="1.3"/><text x="255.0" y="59" font-size="9.5" fill="#1f63b5" text-anchor="middle" font-weight="700">block 3</text><text x="255.0" y="88" font-size="9" fill="#5b6672" text-anchor="middle" font-weight="400" class="m">crc32</text><rect x="292" y="38" width="62" height="34" rx="3" fill="#fcefeb" stroke="#a3361f" stroke-width="1.3"/><text x="323.0" y="59" font-size="9.5" fill="#a3361f" text-anchor="middle" font-weight="700">block 4</text><text x="323.0" y="88" font-size="9" fill="#a3361f" text-anchor="middle" font-weight="400" class="m">crc32 ✕</text><rect x="360" y="38" width="62" height="34" rx="3" fill="#e8f0fb" stroke="#1f63b5" stroke-width="1.3"/><text x="391.0" y="59" font-size="9.5" fill="#1f63b5" text-anchor="middle" font-weight="700">block 5</text><text x="391.0" y="88" font-size="9" fill="#5b6672" text-anchor="middle" font-weight="400" class="m">crc32</text><rect x="428" y="38" width="62" height="34" rx="3" fill="#f4f6f9" stroke="#9aa4ae" stroke-width="1.3"/><text x="459.0" y="59" font-size="9.5" fill="#5b6672" text-anchor="middle" font-weight="700">block 6</text><text x="459.0" y="88" font-size="9" fill="#5b6672" text-anchor="middle" font-weight="400" class="m">crc32</text><rect x="496" y="38" width="62" height="34" rx="3" fill="#f4f6f9" stroke="#9aa4ae" stroke-width="1.3"/><text x="527.0" y="59" font-size="9.5" fill="#5b6672" text-anchor="middle" font-weight="700">block 7</text><text x="527.0" y="88" font-size="9" fill="#5b6672" text-anchor="middle" font-weight="400" class="m">crc32</text><text x="635.0" y="60" font-size="14" fill="#5b6672" text-anchor="middle" font-weight="700">…</text><rect x="672" y="38" width="62" height="34" rx="3" fill="#f4f6f9" stroke="#9aa4ae" stroke-width="1.3"/><text x="703.0" y="59" font-size="9.5" fill="#5b6672" text-anchor="middle" font-weight="700">block 1023</text><text x="703.0" y="88" font-size="9" fill="#5b6672" text-anchor="middle" font-weight="400" class="m">crc32</text><line x1="244" y1="100" x2="400" y2="100" stroke="#1f63b5" stroke-width="2.2"/><line x1="244" y1="95" x2="244" y2="105" stroke="#1f63b5" stroke-width="2.2"/><line x1="400" y1="95" x2="400" y2="105" stroke="#1f63b5" stroke-width="2.2"/><text x="322.0" y="118" font-size="10" fill="#1f63b5" text-anchor="middle" font-weight="700">read range: only blocks 3–5 are verified</text><rect x="10" y="140" width="160" height="46" rx="6" fill="#fcefeb" stroke="#a3361f" stroke-width="1.3"/><text x="90.0" y="166.5" font-size="10" fill="#a3361f" text-anchor="middle" font-weight="700">mismatch in block 4</text><line x1="170" y1="163" x2="186" y2="163" stroke="#1d232b" stroke-width="1.5" opacity="1" marker-end="url(#ck1)"/><rect x="188" y="140" width="160" height="46" rx="6" fill="#f4f6f9" stroke="#9aa4ae" stroke-width="1.3"/><text x="268.0" y="160.0" font-size="10" fill="#1d232b" text-anchor="middle" font-weight="700">error to the reader;</text><text x="268.0" y="173.0" font-size="9" fill="#1d232b" text-anchor="middle" font-weight="400">mismatch reported to master</text><line x1="348" y1="163" x2="364" y2="163" stroke="#1d232b" stroke-width="1.5" opacity="1" marker-end="url(#ck1)"/><rect x="366" y="140" width="160" height="46" rx="6" fill="#f4f6f9" stroke="#9aa4ae" stroke-width="1.3"/><text x="446.0" y="160.0" font-size="10" fill="#1d232b" text-anchor="middle" font-weight="700">reader uses another</text><text x="446.0" y="173.0" font-size="9" fill="#1d232b" text-anchor="middle" font-weight="400">replica</text><line x1="526" y1="163" x2="542" y2="163" stroke="#1d232b" stroke-width="1.5" opacity="1" marker-end="url(#ck1)"/><rect x="544" y="140" width="160" height="46" rx="6" fill="#f4f6f9" stroke="#9aa4ae" stroke-width="1.3"/><text x="624.0" y="160.0" font-size="10" fill="#1d232b" text-anchor="middle" font-weight="700">master clones a good</text><text x="624.0" y="173.0" font-size="9" fill="#1d232b" text-anchor="middle" font-weight="400">replica elsewhere</text><line x1="704" y1="163" x2="720" y2="163" stroke="#1d232b" stroke-width="1.5" opacity="1" marker-end="url(#ck1)"/><rect x="722" y="140" width="160" height="46" rx="6" fill="#f4f6f9" stroke="#9aa4ae" stroke-width="1.3"/><text x="802.0" y="160.0" font-size="10" fill="#1d232b" text-anchor="middle" font-weight="700">then deletes the</text><text x="802.0" y="173.0" font-size="9" fill="#1d232b" text-anchor="middle" font-weight="400">corrupt replica</text><text x="450" y="210" font-size="10" fill="#1d232b" text-anchor="middle" font-weight="400">Each chunkserver checks its own copy: replicas may legally differ (record append), so comparing replicas cannot detect corruption.</text></svg>
+    <figcaption><b>Figure 19. Checksum blocks and what happens on a mismatch.</b></figcaption>
+  </figure>
+  <div class="q practice">
+    <div class="tag">Q28 (b) · 4 marks</div>
+    <p>(i) Why does each chunkserver verify its own copy instead of comparing replicas? (ii) What happens when a read finds a mismatch? (iii) Why are appends cheap to checksum, but an overwrite must first read and verify the first and last blocks of the range? (iv) How is corruption found in chunks nobody reads?</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p>(i) Comparing replicas across chunkservers is impractical (network cost), and replicas may <b>legally differ</b>: record append does not make them byte-identical (Q17). So each chunkserver keeps checksums for its own data, held in memory and logged separately from user data.</p>
+    <p>(ii) The chunkserver verifies the blocks overlapping the read range <b>before returning any data</b>, to a client or to another chunkserver. On a mismatch it returns an <b>error</b> and reports to the master. The reader reads another replica; the master <b>clones</b> the chunk from a good replica, then tells the reporting chunkserver to <b>delete</b> its copy.</p>
+    <p>(iii) An append only extends the last partial block and fills new blocks, so the checksum is updated incrementally. If the old partial block was already corrupt, the new checksum will not match and the next read catches it. An overwrite replaces only part of the first and last blocks; computing new checksums over them without first verifying the old contents would <b>hide corruption</b> in the parts not overwritten.</p>
+    <p>(iv) During idle periods chunkservers <b>scan inactive chunks</b>, so rarely read corrupt replicas are found and replaced before they become the last copy. Reads are aligned to block boundaries, and checksum lookups need no extra I/O, so checksumming costs little.</p>
+  </div>
+</section>
+
+<!-- ============================ PART H ============================ -->
+<section class="paper">
+  <div class="paper-head">
+    <h2>Part H · Synthesis</h2>
+    <div class="meta">The real true/false question in full, a practice bank, and how GFS and MapReduce depend on each other</div>
+  </div>
+
+  <!-- Q29 -->
+  <div class="qh"><span class="n">Q29</span>True or false?<span class="src real">REAL · Spring 2025 Q2a · 6 marks</span><span class="src prac">+ 9 PRACTICE items</span></div>
+  <p class="builds">Uses every part. Statements 1–6 are the real Q2a (merged PDF p. 2); 7–15 are practice.</p>
+  <table class="cov">
+    <tr><th>#</th><th>Statement</th><th>Answer</th><th>Why</th></tr>
+    <tr><td>1</td><td>GFS uses a standard POSIX-compliant file system interface.</td><td class="no">F</td><td>familiar, but not POSIX; a user-level library (Q2). <i>Graded script: True, lost the mark.</i></td></tr>
+    <tr><td>2</td><td>Chunk size in GFS is large (defaults at 64 MB) to reduce metadata overhead.</td><td class="yes">T</td><td>fewer chunks, so less master memory and fewer lookups (Q8)</td></tr>
+    <tr><td>3</td><td>GFS master stores all chunk data and handles all read/write operations.</td><td class="no">F</td><td>metadata only; data goes client ↔ chunkserver (Q5)</td></tr>
+    <tr><td>4</td><td>Data corruption in GFS is detected using a 32-bit checksum for each 64 KB block.</td><td class="yes">T</td><td>verified before data is returned (Q28). <i>Graded script: False, lost the mark.</i></td></tr>
+    <tr><td>5</td><td>GFS supports atomic random writes, allowing multiple clients to write concurrently.</td><td class="no">F</td><td>concurrent writes leave regions consistent but undefined; only record append is atomic (Q19)</td></tr>
+    <tr><td>6</td><td>In a GFS cluster, on average, writing is slower than reading a file.</td><td class="yes">T</td><td>3 replicas must confirm vs 1 replica read (Q13)</td></tr>
+    <tr><td>7</td><td>The master stores chunk replica locations persistently in its operation log.</td><td class="no">F</td><td>rebuilt from chunkserver reports (Q6)</td></tr>
+    <tr><td>8</td><td>GFS clients cache file data to speed up repeated reads.</td><td class="no">F</td><td>they cache metadata only (Q2)</td></tr>
+    <tr><td>9</td><td>A lease's initial timeout is 60 s, and the primary can extend it through heartbeat messages.</td><td class="yes">T</td><td>Q12</td></tr>
+    <tr><td>10</td><td>Deleting a file immediately frees its chunks on the chunkservers.</td><td class="no">F</td><td>hidden rename, 3-day grace, lazy GC (Q24)</td></tr>
+    <tr><td>11</td><td>A single record append may be up to 64 MB.</td><td class="no">F</td><td>at most ¼ chunk = 16 MB (Q16)</td></tr>
+    <tr><td>12</td><td>Shadow masters accept writes while the primary master is down.</td><td class="no">F</td><td>read-only (Q26)</td></tr>
+    <tr><td>13</td><td>Chunk version numbers let the master detect stale replicas.</td><td class="yes">T</td><td>bumped at each new lease (Q25)</td></tr>
+    <tr><td>14</td><td>A chunkserver detects corruption by comparing its copy with the other replicas.</td><td class="no">F</td><td>each verifies its own checksums; replicas may legally differ (Q28)</td></tr>
+    <tr><td>15</td><td>Creating a file requires a write lock on its parent directory.</td><td class="no">F</td><td>a read lock suffices; there is no directory object (Q22)</td></tr>
+  </table>
+
+  <!-- Q30 -->
+  <div class="qh"><span class="n">Q30</span>GFS and MapReduce together<span class="src prac">PRACTICE · 5 marks</span></div>
+  <p class="builds">Builds on Q5, Q8, Q9 and the MapReduce document (MapReduce 2025 Q3f is solved there).</p>
+  <div class="q practice">
+    <div class="tag">Q30 · 5 marks</div>
+    <p>(a) How does the MapReduce master use GFS to save network bandwidth? (b) Why is map output written to local disk instead of GFS? (c) Why is reduce output written to GFS?</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p>(a) <b>Locality.</b> The MapReduce master asks GFS where the replicas of each input split are and schedules each map task on a machine holding a replica, or failing that one in the same rack. Splits are 16–64 MB, matching the 64 MB chunk, so most input is read from local disk and never crosses the network.</p>
+    <p>(b) Map output is <b>temporary</b>: it is read once by the reducers and then discarded. Writing it to GFS would replicate it 3 times, costing disk and network for nothing. If a map worker dies, its tasks are simply <b>re-executed</b>, which is cheaper than replicating every intermediate file.</p>
+    <p>(c) Reduce output is the <b>final result</b> and must survive machine failures, so it goes to replicated GFS storage. Each reducer writes a temporary file and <b>atomically renames</b> it when done, so each output file appears exactly once even if a reduce task runs twice.</p>
+  </div>
+</section>
+
+<!-- ============================ COVERAGE MAP ============================ -->
+<section class="paper covmap" style="break-before:auto;margin-top:22px">
+  <div class="paper-head">
+    <h2>Concept coverage map</h2>
+    <div class="meta">Every section of the GFS paper (SOSP 2003), the handout's GFS examples and the past papers, with the questions that test them</div>
+  </div>
+  <table class="cov">
+    <tr><th>Source</th><th>Concept</th><th>Questions</th></tr>
+    <tr><td>§1, §2.1</td><td>Design assumptions: failures normal, huge files, append-mostly, bandwidth over latency</td><td>Q1, Q11</td></tr>
+    <tr><td>§2.2</td><td>Interface: not POSIX; snapshot and record append</td><td>Q2, Q29</td></tr>
+    <tr><td>§2.3</td><td>Architecture: master, chunkservers, clients; chunk handles; no data caching</td><td>Q2, Q3, Q4</td></tr>
+    <tr><td>§2.4</td><td>Single master; read path; metadata caching and prefetch</td><td>Q5, Q10</td></tr>
+    <tr><td>§2.5</td><td>64 MB chunks: three advantages, lazy allocation, hot spots</td><td>Q8, Q9, Q11</td></tr>
+    <tr><td>§2.6.1–2.6.2</td><td>In-memory metadata, under 64 B per chunk; chunk locations not persisted</td><td>Q6, Q26</td></tr>
+    <tr><td>§2.6.3</td><td>Operation log as logical timeline; remote replication; checkpoints</td><td>Q6, Q26</td></tr>
+    <tr><td>§2.7.1</td><td>Consistent vs defined; guarantee table; stale replicas and cached locations</td><td>Q19, Q20, Q21</td></tr>
+    <tr><td>§2.7.2</td><td>Implications for applications: appends, checkpoints, checksums, unique IDs</td><td>Q17, Q20</td></tr>
+    <tr><td>§3.1</td><td>Leases, mutation order, the seven-step write, failed mutations, writes spanning chunks</td><td>Q12, Q13, Q15, Q19</td></tr>
+    <tr><td>§3.2</td><td>Data flow: chain, closest-first, pipelining, B/T + RL</td><td>Q14</td></tr>
+    <tr><td>§3.3</td><td>Atomic record append: primary picks offset, padding, ¼-chunk limit, at-least-once</td><td>Q16, Q17</td></tr>
+    <tr><td>§3.4</td><td>Snapshot: lease revocation, copy-on-write, reference counts, local copy</td><td>Q18</td></tr>
+    <tr><td>§4.1</td><td>Namespace locking: pathname locks, concurrent creates, deadlock order</td><td>Q22</td></tr>
+    <tr><td>§4.2–4.3</td><td>Placement goals, racks, creation, re-replication priority, cloning limits, rebalancing</td><td>Q9, Q23, Q27</td></tr>
+    <tr><td>§4.4</td><td>Lazy garbage collection; orphaned chunks; trade-offs</td><td>Q24</td></tr>
+    <tr><td>§4.5</td><td>Stale replica detection with chunk version numbers</td><td>Q25</td></tr>
+    <tr><td>§5.1</td><td>Fast recovery, chunk replication, master replication, shadow masters</td><td>Q26, Q27</td></tr>
+    <tr><td>§5.2</td><td>Checksums: 64 KB blocks, 32-bit, verify on read, append optimisation, idle scans</td><td>Q28</td></tr>
+    <tr><td>§6</td><td>Micro-benchmarks (read/write/append limits); recovery times</td><td>Q13, Q23</td></tr>
+    <tr><td>Handout Ex 16–21</td><td>GFS scenarios as SC/linearizable histories</td><td>Q15, Q21</td></tr>
+    <tr><td>MapReduce paper</td><td>Locality scheduling; map output not in GFS; reduce output in GFS</td><td>Q30</td></tr>
+    <tr><td>HDFS</td><td>NameNode / DataNode mapping</td><td>Q7</td></tr>
+    <tr><td>Past papers</td><td>Spring 2026 Q4a–e; Spring 2025 Q2a–f; Spring 2023 Q1 T/F i</td><td>see the cover table</td></tr>
+  </table>
+  <p class="note">Not covered on purpose: §5.3 (diagnostic logging) and §7 (Linux kernel issues met in production). Neither has appeared in a final, and neither is in the course material.</p>
+</section>
+
+<!-- ============================ REVISION SHEET ============================ -->
+<section class="paper">
+  <div class="paper-head">
+    <h2>Revision sheet</h2>
+    <div class="meta">Everything Q1–Q30 rely on, on one page</div>
+  </div>
+  <div class="two">
+    <div>
+      <h3 style="margin-top:0">Components</h3>
+      <ul>
+        <li><b>Master:</b> namespace, file → chunks, chunk → locations (all in RAM). Leases, placement, re-replication, GC, rebalancing. Never carries data.</li>
+        <li><b>Chunkservers:</b> 64 MB chunks as Linux files, 3 replicas, 64 KB blocks with 32-bit checksums.</li>
+        <li><b>Client library:</b> caches metadata, not data. Not POSIX.</li>
+      </ul>
+      <h3>Numbers</h3>
+      <ul>
+        <li>Chunk 64 MB · 3 replicas · checksum 32-bit per 64 KB · lease 60 s · record ≤ 16 MB · under 64 B metadata per chunk · GC after 3 days.</li>
+        <li>Chunks = ⌈size ÷ 64 MB⌉; replicas = chunks × 3; disk = size × 3.</li>
+        <li>Chunk index = ⌊(byte − 1) ÷ chunk size⌋ (bytes from 1).</li>
+        <li>P(all k copies lost) = p<sup>k</sup>, if failures are independent.</li>
+        <li>Pipelined push: B/T + R·L ≈ 80 ms per MB.</li>
+        <li>Benchmark limits: reads 125 MB/s, writes 16 × 12.5 ÷ 3 ≈ 67 MB/s.</li>
+      </ul>
+      <h3>Write path</h3>
+      <ol style="margin-bottom:4px">
+        <li>Ask master for the lease holder → 2. primary + secondaries (cached) → 3. push data to all (chain, buffered) → 4. write request to primary → 5. primary orders, applies, forwards → 6. secondaries ack → 7. primary replies.</li>
+      </ol>
+      <p>Any error → <b>client retries</b>; the region is inconsistent until then; no rollback.</p>
+      <h3>Record append</h3>
+      <p>Primary picks the offset; same offset on every replica; doesn't fit → pad, retry in next chunk; at-least-once → duplicates and padding.</p>
+    </div>
+    <div>
+      <h3 style="margin-top:0">Consistency</h3>
+      <table>
+        <tr><th></th><th>Write</th><th>Record append</th></tr>
+        <tr><td>Serial success</td><td>defined</td><td rowspan="2">defined, interspersed with inconsistent</td></tr>
+        <tr><td>Concurrent success</td><td>consistent, undefined</td></tr>
+        <tr><td>Failure</td><td colspan="2">inconsistent</td></tr>
+      </table>
+      <p>Consistent = same bytes on all replicas. Defined = consistent + exactly one mutation's data. As histories: weaker than SC (Q21).</p>
+      <h3>Master background work</h3>
+      <ul>
+        <li><b>Locks:</b> read-lock every ancestor path, read/write-lock the leaf; ordered by level, then name.</li>
+        <li><b>Re-replicate:</b> farthest from goal first; live before deleted; boost if blocking a client.</li>
+        <li><b>GC:</b> hidden rename → 3 days → metadata erased → orphans deleted via heartbeat.</li>
+        <li><b>Stale replicas:</b> version++ at each lease grant; lower version = stale.</li>
+        <li><b>Snapshot:</b> revoke leases, copy metadata, refcount; copy chunk locally on first write.</li>
+      </ul>
+      <h3>Fault tolerance</h3>
+      <ul>
+        <li>Master: op log replicated + checkpoints; locations rebuilt from chunkservers; restart via DNS alias; shadow masters read-only.</li>
+        <li>Chunkserver loss: clone from surviving replicas.</li>
+        <li>Corruption: checksum mismatch → error, read elsewhere, clone, delete bad copy.</li>
+      </ul>
+      <h3>Misconceptions that cost marks</h3>
+      <ul>
+        <li>"Server rolls back a failed write." No: client retries.</li>
+        <li>"Closest chunkserver orders appends." No: the primary.</li>
+        <li>"64 MB chunks waste space on small files." No: lazy allocation.</li>
+        <li>"The master logs chunk locations." No.</li>
+        <li>"Consistent means linearizable." No.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

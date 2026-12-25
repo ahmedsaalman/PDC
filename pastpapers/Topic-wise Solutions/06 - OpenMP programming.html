@@ -1,0 +1,1274 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PDC - OpenMP programming</title><style>
+@page{size:A4;margin:15mm 14mm 16mm;@bottom-center{content:"PDC past papers, solved topic-wise  ·  page " counter(page);font:8pt "Helvetica Neue",Arial,sans-serif;color:#7a838d}}
+:root{--ink:#1c232b;--muted:#5a6570;--line:#d8dee5;--soft:#f4f6f9;--past:#1f4e8c;--gen:#9a4a00;--genbg:#fff4e6;--ok:#1a6e44;--okbg:#eaf6ef;--warn:#a3361f;--warnbg:#fcefeb;--sans:"Helvetica Neue",Helvetica,Arial,sans-serif;--mono:Menlo,"SF Mono",Consolas,monospace}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html{background:#fff}body{margin:0;color:var(--ink);background:#fff;font:10.2pt/1.5 Charter,"Iowan Old Style",Georgia,serif}
+h1,h2,h3,h4{font-family:var(--sans);line-height:1.2;break-after:avoid}
+h1{font-size:23pt;margin:0 0 6px;letter-spacing:-.3px}
+p{margin:0 0 8px}ul,ol{margin:0 0 8px;padding-left:20px}li{margin-bottom:3px}
+a{color:var(--past)}
+code{font-family:var(--mono);font-size:.86em;background:var(--soft);padding:0 3px;border-radius:3px}
+pre{font:8.3pt/1.45 var(--mono);background:var(--soft);border:1px solid var(--line);border-radius:5px;padding:8px 11px;margin:6px 0 10px;white-space:pre-wrap;overflow-wrap:anywhere;break-inside:avoid}
+pre.long{break-inside:auto}pre code{background:none;padding:0;font-size:1em}pre.out{background:#1f2730;color:#e8edf2;border-color:#1f2730}
+table{border-collapse:collapse;width:100%;margin:6px 0 12px;font-size:9.2pt;break-inside:avoid}table.long{break-inside:auto}tr{break-inside:avoid}
+th,td{border:1px solid var(--line);padding:4px 7px;text-align:left;vertical-align:top}th{background:var(--soft);font:700 8.6pt var(--sans);color:var(--muted)}
+td.c,th.c{text-align:center}td.hl{background:#fff4c2;font-weight:700}.yes{color:var(--ok);font-weight:700}.no{color:var(--warn);font-weight:700}
+figure{margin:10px 0 12px;break-inside:avoid}figure svg{width:100%;height:auto;display:block}figcaption{font:8.8pt var(--sans);color:var(--muted);margin-top:4px}svg text{font-family:var(--sans)}
+.topic{break-before:page}.th{font-size:20pt;border-bottom:2px solid var(--ink);padding-bottom:6px;margin-bottom:10px}.th .n{display:block;font-size:10pt;color:var(--muted);font-weight:600;margin-bottom:3px}
+.st{font-size:14pt;margin:24px 0 8px}
+.recap{border:1px solid var(--line);border-radius:6px;padding:9px 13px;margin:10px 0 14px}.recap h4{margin-top:0}
+.q{margin:20px 0 26px}.qh{border-top:3px solid var(--past);padding-top:7px;margin-bottom:8px;break-inside:avoid;break-after:avoid}.gen .qh{border-top-color:var(--gen)}
+.qh h3{font-size:12.5pt;margin:3px 0 0}.qh .num{color:var(--past);margin-right:6px}.gen .qh .num{color:var(--gen)}
+.badge{display:inline-block;font:700 8pt var(--sans);padding:2px 8px;border-radius:4px;color:#fff;background:var(--past)}.badge.g{background:var(--gen)}.ref{font:9pt var(--sans);color:var(--muted);margin-left:8px}
+h4{font-size:9.8pt;margin:12px 0 4px;color:var(--ink)}
+.ask{background:#edf3fb;border-radius:5px;padding:9px 12px;margin:0 0 10px}.gen .ask{background:var(--genbg)}.ask pre{background:#fff}
+.ans{border:1.5px solid var(--ok);background:var(--okbg);border-radius:6px;padding:8px 12px;margin:10px 0}.ans h4,.trap h4,.key h4,.ask h4{margin-top:0}.ans h4{color:var(--ok)}.ans pre,.ans table{background:#fff}
+.ask pre.out,.ans pre.out,.key pre.out,.trap pre.out{background:#1f2730}
+.trap{background:var(--warnbg);border-radius:6px;padding:8px 12px;margin:10px 0;break-inside:avoid}.trap h4{color:var(--warn)}
+.key{border:1.5px dashed var(--warn);border-radius:6px;padding:8px 12px;margin:10px 0;break-inside:avoid}.key h4{color:var(--warn)}
+.ask>:last-child,.ans>:last-child,.trap>:last-child,.key>:last-child,.recap>:last-child{margin-bottom:0}
+.sub{color:var(--muted);font-size:11pt;margin-bottom:14px}.toc{font-size:9.4pt;columns:2;column-gap:24px}.toc section{break-inside:auto;margin-bottom:10px}.toc h4{margin:0 0 3px}.toc ol{list-style:none;padding:0}.toc li{break-inside:avoid;margin-bottom:2px}.toc a{color:inherit;text-decoration:none}.dot{display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--past);margin-right:5px}.dot.g{background:var(--gen)}
+@media screen{html{background:#e9edf1}body{max-width:880px;margin:24px auto;padding:34px 42px 60px;font-size:11.5pt;border-radius:8px}figure svg{max-width:760px;margin:0 auto}}
+@media screen and (max-width:700px){body{margin:0;padding:18px 14px 40px;border-radius:0}.toc{columns:1}table{display:block;overflow-x:auto}}
+</style></head><body>
+<section class="topic" style="break-before:auto" id="t6"><h1 class="th"><span class="n">Topic 6</span>OpenMP programming</h1><p class="ref" style="margin:0 0 8px"><span class="badge">PAST PAPER</span> from a real final &nbsp; <span class="badge g">GENERAL</span> written for practice, not from a paper</p>
+<p>This topic covers writing and reading OpenMP programs in C/C++: who runs which iteration, which copy of a variable each thread sees, and how to make a loop safe to run in parallel. Papers ask for the output of a short program, for missing clauses, or for a serial loop to be parallelized. The questions marked GENERAL cover parts of OpenMP that the past papers do not test yet.</p>
+
+<div class="recap"><h4>What you need to know</h4>
+<p><b>Model (fork-join).</b> The program starts with one thread, the master (thread 0). <code>#pragma omp parallel</code> creates a team, every thread of the team runs the block, and at the end there is an implicit barrier: all threads wait, then only the master continues.</p>
+<table>
+<tr><th>Clause</th><th>Value when the region starts</th><th>Value after the region</th></tr>
+<tr><td><code>shared(x)</code></td><td>one variable for all threads</td><td>whatever was last written</td></tr>
+<tr><td><code>private(x)</code></td><td>own copy, <b>undefined</b> (garbage)</td><td>original x unchanged</td></tr>
+<tr><td><code>firstprivate(x)</code></td><td>own copy, set to the original x</td><td>original x unchanged</td></tr>
+<tr><td><code>lastprivate(x)</code></td><td>own copy, undefined</td><td>value from the <b>sequentially last iteration</b> (only on <code>for</code> and <code>sections</code>)</td></tr>
+<tr><td><code>reduction(+:x)</code></td><td>own copy, set to the identity of the operator (0 for +)</td><td>original x + all the copies</td></tr>
+</table>
+<p>Reduction identities: <code>+</code> 0, <code>*</code> 1, <code>&amp;&amp;</code> 1, <code>||</code> 0, <code>&amp;</code> all bits 1, <code>|</code> and <code>^</code> 0, <code>max</code> smallest value of the type, <code>min</code> largest value of the type.</p>
+<table>
+<tr><th>Schedule</th><th>How iterations are given out</th><th>Use when</th></tr>
+<tr><td><code>static</code></td><td>one contiguous block of about n/p per thread</td><td>all iterations cost the same</td></tr>
+<tr><td><code>static,c</code></td><td>chunks of c in turn: T0, T1, ..., T0, T1, ... Iteration i belongs to thread ⌊i/c⌋ mod p</td><td>cost changes in a regular way</td></tr>
+<tr><td><code>dynamic,c</code></td><td>a free thread takes the next c iterations</td><td>cost is unpredictable</td></tr>
+<tr><td><code>guided,c</code></td><td>like dynamic, but chunks start large and shrink, never below c (except the last)</td><td>unpredictable cost, lower overhead than dynamic</td></tr>
+</table>
+<p>Default sharing: variables declared outside the region are shared. Variables declared inside the region, and the loop variable of the <code>omp for</code> loop, are private.</p>
+</div>
+
+<h2 class="st">Basics and data sharing</h2>
+
+<article class="q past" id="q6-1"><div class="qh"><span class="badge">PAST PAPER</span><span class="ref">Lahore Final 2022 · MCQ 1, 9, 10 (1 mark each), 13, 14 (2 marks each)</span><h3><span class="num">Q6.1</span>OpenMP multiple choice questions</h3></div>
+<div class="ask" style="break-inside:avoid"><h4>Question</h4><p>Choose the correct option for each question. The full options are in the table below.</p></div>
+<table class="long">
+<thead><tr><th style="width:43%">Question and options</th><th style="width:9%">Answer</th><th>Why</th></tr></thead><tbody>
+<tr><td><b>MCQ 1.</b> OpenMP allows the following operations in the reduction clause:<br>a. Sum, product<br>b. Bitwise AND, bitwise OR<br>c. Logical AND, logical OR<br>d. Sum, product, bitwise AND, bitwise OR, logical AND, logical OR</td><td class="c hl">d</td><td>All of these operators are allowed: <code>+ * &amp; | &amp;&amp; ||</code> (also <code>^</code>, <code>max</code> and <code>min</code>). Options a, b and c are true statements but each lists only part of the operators, so d is the complete answer.</td></tr>
+<tr><td><b>MCQ 9.</b> If we do not use the OpenMP <code>for</code> construct, loop work-sharing can be done by modifying the start and end values of the for loop, using a combination of:<br>a. omp_get_thread_num() and omp_get_num_threads()<br>b. omp_set_thread_num() and omp_set_num_threads()<br>c. omp_get_thread_ID() and omp_get_num_threads()<br>d. the random() function and omp_get_num_threads()</td><td class="c hl">a</td><td>A thread needs its own number <i>t</i> and the team size <i>p</i>. Then <code>start = t*n/p</code> and <code>end = (t+1)*n/p</code>.<br>b: <code>omp_set_thread_num()</code> does not exist, because the runtime chooses thread numbers. c: <code>omp_get_thread_ID()</code> does not exist. d: random bounds can repeat or skip iterations.</td></tr>
+<tr><td><b>MCQ 10.</b> In OpenMP, a private variable has ____ address in the ____ context of every thread:<br>a. the same; execution<br>b. the same; memory<br>c. a different; execution<br>d. a different; variable</td><td class="c hl">c</td><td>Each thread gets its own copy, normally on its own stack, so the address is different. The term used for the state of a running thread (registers, stack) is execution context. a and b describe a shared variable, which has one address for everyone. d has the right first word, but "variable context" is not a term.</td></tr>
+<tr><td><b>MCQ 13.</b> With <code>schedule(static, 8)</code> in <code>#pragma omp parallel for</code>:<br>a. Each thread is assigned 1/8th of the total iterations in round-robin manner<br>b. Each thread is assigned 8 contiguous iterations in round-robin manner<br>c. Each idle thread is dynamically assigned 1/8th of the remaining iterations<br>d. Each idle thread is dynamically assigned the 8 leftmost contiguous remaining iterations</td><td class="c hl">b</td><td>The second number is the chunk size, counted in iterations, and static means the chunks are dealt out in turn before the loop runs. a reads 8 as a fraction. c describes something like guided. d is exactly <code>schedule(dynamic, 8)</code>.</td></tr>
+<tr><td><b>MCQ 14.</b> We use the <code>lastprivate()</code> clause when we want the master thread to copy the private copy of the variable from the thread:<br>a. that executed the last iteration<br>b. that executed the first iteration<br>c. that was created last<br>d. that has the largest thread ID</td><td class="c hl">a</td><td>"Last" means the last iteration in serial order (i = n-1). d is tempting, because with plain <code>static</code> the highest thread usually runs the last iteration. With <code>static,c</code> or <code>dynamic</code> it can be any thread. The order in which threads are created or finish does not matter.</td></tr></tbody>
+</table>
+<div class="ans" style="break-inside:avoid"><h4>Exam answer</h4><p>1 (d), 9 (a), 10 (c), 13 (b), 14 (a).</p></div>
+</article>
+
+<article class="q gen" id="q6-2"><div class="qh"><span class="badge g">GENERAL</span><span class="ref">Created for practice, not from a past paper</span><h3><span class="num">Q6.2</span>Count the printed lines: parallel, for and parallel for</h3></div>
+<div class="ask" style="break-inside:avoid"><h4>Question [6 marks]</h4><p>How many times is each line printed (A, B-start, B, C, D)? Explain the difference between <code>parallel</code>, <code>for</code> and <code>parallel for</code>.</p>
+<pre>#include &lt;stdio.h&gt;
+#include &lt;omp.h&gt;
+int main() {
+    omp_set_num_threads(3);
+
+    #pragma omp parallel                    /* Region A */
+    for (int i = 0; i &lt; 6; i++) printf("A\n");
+
+    #pragma omp parallel                    /* Region B */
+    {
+        printf("B-start\n");
+        #pragma omp for
+        for (int i = 0; i &lt; 6; i++) printf("B\n");
+    }
+
+    #pragma omp parallel for                /* Region C */
+    for (int i = 0; i &lt; 6; i++) printf("C\n");
+
+    #pragma omp for                         /* Loop D   */
+    for (int i = 0; i &lt; 6; i++) printf("D by %d of %d\n",
+                       omp_get_thread_num(), omp_get_num_threads());
+}</pre></div>
+<h4>Explanation</h4>
+<p><code>parallel</code> creates threads but does not divide any work. <code>for</code> divides the iterations of a loop among the threads of the team that already exists, but does not create threads. <code>parallel for</code> does both.</p>
+<table>
+<tr><th>Line</th><th>What happens</th><th>Count</th></tr>
+<tr><td>A</td><td>3 threads, and each runs the <b>whole</b> loop (6 iterations)</td><td class="c hl">3 × 6 = 18</td></tr>
+<tr><td>B-start</td><td>inside <code>parallel</code> but outside <code>for</code>: once per thread</td><td class="c hl">3</td></tr>
+<tr><td>B</td><td><code>omp for</code> splits 6 iterations among the 3 threads (2 each)</td><td class="c hl">6</td></tr>
+<tr><td>C</td><td>create 3 threads and split the 6 iterations</td><td class="c hl">6</td></tr>
+<tr><td>D</td><td><code>omp for</code> outside any parallel region: the team is only the master, so there is no speedup</td><td class="c hl">6</td></tr>
+</table>
+<p>A real run prints exactly these counts. Every D line says <code>D by 0 of 1</code>, which shows that one thread did all the work.</p>
+<div class="ans" style="break-inside:avoid"><h4>Exam answer</h4><p>A: 18, B-start: 3, B: 6, C: 6, D: 6 (all by thread 0). <code>parallel</code> creates a team and every thread repeats the block. <code>for</code> shares the loop iterations among an existing team. <code>parallel for</code> is the short form of a parallel region that contains only one <code>for</code>.</p></div>
+<div class="trap"><h4>Common mistake</h4><p>If <code>i</code> in region A were declared outside the region (<code>int i;</code> before the pragma), it would be shared. All threads would change the same <code>i</code>, and the number of lines would be unpredictable. Only a loop controlled by <code>omp for</code> gets its loop variable made private automatically.</p></div>
+</article>
+
+<article class="q gen" id="q6-3"><div class="qh"><span class="badge g">GENERAL</span><span class="ref">Created for practice, not from a past paper</span><h3><span class="num">Q6.3</span>Predict the values: private, firstprivate, lastprivate, shared</h3></div>
+<div class="ask" style="break-inside:avoid"><h4>Question [8 marks]</h4><p>(a) Fill a table with the values of a, b and c that each thread prints. (b) Write the last line of the output. (c) What changes if the first statement is <code>a = a + 10*i;</code>?</p>
+<pre>#include &lt;stdio.h&gt;
+#include &lt;omp.h&gt;
+int main() {
+    int a = 1, b = 2, c = 3, d = 4;
+    #pragma omp parallel for num_threads(4) schedule(static) \
+            private(a) firstprivate(b) lastprivate(c) shared(d)
+    for (int i = 0; i &lt; 8; i++) {
+        a = 10 * i;
+        b = b + i;
+        c = a + i;
+        #pragma omp critical
+        {
+            d = d + i;
+            if (i % 2 == 1)
+                printf("T%d after i=%d: a=%d b=%d c=%d\n",
+                       omp_get_thread_num(), i, a, b, c);
+        }
+    }
+    printf("After: a=%d b=%d c=%d d=%d\n", a, b, c, d);
+}</pre></div>
+<h4>Explanation</h4>
+<p>8 iterations over 4 threads with <code>static</code>: T0 gets 0,1; T1 gets 2,3; T2 gets 4,5; T3 gets 6,7. Each thread prints after its second iteration.</p>
+<table>
+<tr><th>Thread</th><th>Iterations</th><th>a = 10i</th><th>b starts at 2, then adds both i</th><th>c = a + i</th></tr>
+<tr><td class="c">T0</td><td class="c">0, 1</td><td class="c">10</td><td>2 + 0 + 1 = 3</td><td class="c">11</td></tr>
+<tr><td class="c">T1</td><td class="c">2, 3</td><td class="c">30</td><td>2 + 2 + 3 = 7</td><td class="c">33</td></tr>
+<tr><td class="c">T2</td><td class="c">4, 5</td><td class="c">50</td><td>2 + 4 + 5 = 11</td><td class="c">55</td></tr>
+<tr><td class="c">T3</td><td class="c">6, 7</td><td class="c">70</td><td>2 + 6 + 7 = 15</td><td class="c">77</td></tr>
+</table>
+<ul>
+<li><b>a (private):</b> the original is never touched, so a = 1 after the loop.</li>
+<li><b>b (firstprivate):</b> each copy starts at 2, and the copies are thrown away. b = 2 after the loop.</li>
+<li><b>c (lastprivate):</b> takes the value from iteration i = 7, so c = 77.</li>
+<li><b>d (shared):</b> all threads add to one variable, protected by <code>critical</code>: 4 + (0+1+...+7) = 4 + 28 = 32.</li>
+</ul>
+<pre class="out" style="background:#1f2730">T0 after i=1: a=10 b=3 c=11
+T2 after i=5: a=50 b=11 c=55
+T1 after i=3: a=30 b=7 c=33
+T3 after i=7: a=70 b=15 c=77
+After: a=1 b=2 c=77 d=32</pre>
+<div class="ans" style="break-inside:avoid"><h4>Exam answer</h4><p>(a) The table above (the four thread lines can appear in any order). (b) <code>After: a=1 b=2 c=77 d=32</code>. (c) A private copy is not initialised, so <code>a + 10*i</code> reads garbage. The printed a and c would be undefined, and also the final c. The fix is <code>firstprivate(a)</code>.</p></div>
+</article>
+<h2 class="st">Output prediction</h2>
+
+<article class="q past" id="q6-4"><div class="qh"><span class="badge">PAST PAPER</span><span class="ref">Lahore Final 2022 · Section B Q2 · 8 marks</span><h3><span class="num">Q6.4</span>lastprivate counter: output, logical error and fix</h3></div>
+<div class="ask" style="break-inside:avoid"><h4>Question</h4><p>Write output for the following OpenMP-based piece of code. Assume the code does not have any syntax error and is written in the main function. If you think there is some logical error, then identify the error and propose a solution to correct it.</p>
+<pre>int k;
+omp_set_num_threads(8);
+int c = 10;
+printf("total threads are:%d \n", omp_get_num_threads());
+
+#pragma omp parallel
+{
+    #pragma omp master
+    printf("total threads are:%d \n", omp_get_num_threads());
+
+    #pragma omp for schedule(static) firstprivate(c) lastprivate(c)
+    for (i = 1; i &lt;= 16; i++) {
+        c = c + i;
+    }
+}
+printf("The value of counter is:%d \n", c);</pre></div>
+<h4>Explanation</h4>
+<ol>
+<li><b>First printf.</b> It is outside any parallel region. The team there is only the master, so <code>omp_get_num_threads()</code> returns <b>1</b>, even though 8 threads were requested for later regions.</li>
+<li><b>Second printf.</b> It is inside the region, so the team size is <b>8</b>. <code>master</code> means only thread 0 prints it, so it appears once.</li>
+<li><b>The loop.</b> 16 iterations, 8 threads, <code>static</code>: each thread gets 2 contiguous iterations. <code>firstprivate(c)</code> starts every copy of c at 10.</li>
+</ol>
+<table>
+<tr><th>Thread</th><th class="c">0</th><th class="c">1</th><th class="c">2</th><th class="c">3</th><th class="c">4</th><th class="c">5</th><th class="c">6</th><th class="c">7</th></tr>
+<tr><td>Iterations</td><td class="c">1, 2</td><td class="c">3, 4</td><td class="c">5, 6</td><td class="c">7, 8</td><td class="c">9, 10</td><td class="c">11, 12</td><td class="c">13, 14</td><td class="c">15, 16</td></tr>
+<tr><td>Own c at the end</td><td class="c">13</td><td class="c">17</td><td class="c">21</td><td class="c">25</td><td class="c">29</td><td class="c">33</td><td class="c">37</td><td class="c hl">41</td></tr>
+</table>
+<ol start="4">
+<li><b>lastprivate(c)</b> copies back only the value of the thread that ran the last iteration, i = 16. That is thread 7: 10 + 15 + 16 = <b>41</b>.</li>
+<li><b>Logical error.</b> The serial loop gives 10 + (1 + 2 + ... + 16) = 10 + 136 = 146. In the parallel version the partial sums of threads 0 to 6 are lost.</li>
+<li><b>Fix.</b> Use a reduction. Each copy starts at 0, and at the end all copies are added to the original 10.</li>
+</ol>
+<div class="ans" style="break-inside:avoid"><h4>Exam answer</h4>
+<pre class="out" style="background:#1f2730">total threads are:1
+total threads are:8
+The value of counter is:41</pre>
+<p><b>Logical error:</b> c is an accumulator, but <code>firstprivate</code> + <code>lastprivate</code> keeps only the last thread's partial sum. The correct total is 146. <b>Correction:</b></p>
+<pre>#pragma omp for schedule(static) reduction(+:c)
+for (i = 1; i &lt;= 16; i++) {
+    c = c + i;
+}</pre>
+<p>Now the last line is <code>The value of counter is:146</code>. Also, the code declares <code>int k;</code> but uses <code>i</code>, so the declaration should be <code>int i;</code>.</p></div>
+<div class="trap"><h4>Common mistake</h4><p>Writing 8 for the first printf. <code>omp_set_num_threads(8)</code> only sets the size of future teams. It does not create threads.</p></div>
+</article>
+
+<article class="q past" id="q6-5"><div class="qh"><span class="badge">PAST PAPER</span><span class="ref">Islamabad Final 2025 · Q2.1(a) · 5 marks</span><h3><span class="num">Q6.5</span>Reduction with a starting value of 100</h3></div>
+<div class="ask" style="break-inside:avoid"><h4>Question</h4><p>Determine the output, considering the code as error free.</p>
+<pre>int calculate_offset(int tid) {
+    return (tid % 2 == 0) ? 5 : 10;
+}
+int main() {
+    int base = 100;
+    int factor = 2;
+
+    #pragma omp parallel num_threads(4) reduction(+:base) firstprivate(factor)
+    {
+        int tid = omp_get_thread_num();
+        int offset = calculate_offset(tid);
+        base = (base - (tid * offset)) * factor;
+    }
+
+    printf("\nFinal reduced value: %d\n", base);
+    return 0;
+}</pre></div>
+<h4>Explanation</h4>
+<p>The important rule: with <code>reduction(+:base)</code> each thread gets a private <code>base</code> that starts at <b>0</b>, the identity of +, and not at 100. The original 100 is used only once, at the end. <code>firstprivate(factor)</code> gives every thread factor = 2.</p>
+<table>
+<tr><th>tid</th><th>offset</th><th>private base = (0 - tid × offset) × 2</th><th>Result</th></tr>
+<tr><td class="c">0</td><td class="c">5</td><td>(0 - 0) × 2</td><td class="c">0</td></tr>
+<tr><td class="c">1</td><td class="c">10</td><td>(0 - 10) × 2</td><td class="c">-20</td></tr>
+<tr><td class="c">2</td><td class="c">5</td><td>(0 - 10) × 2</td><td class="c">-20</td></tr>
+<tr><td class="c">3</td><td class="c">10</td><td>(0 - 30) × 2</td><td class="c">-60</td></tr>
+</table>
+<p>Sum of the private copies = 0 - 20 - 20 - 60 = -100. Final base = original + sum = 100 + (-100) = <b>0</b>.</p>
+<div class="ans" style="break-inside:avoid"><h4>Exam answer</h4><pre class="out" style="background:#1f2730">Final reduced value: 0</pre>
+<p>Show the table and the last step: 100 + (0 - 20 - 20 - 60) = 0.</p></div>
+<div class="key"><h4>The printed answer key is wrong</h4><p>The key prints <b>-100</b>. That is only the sum of the private copies. The OpenMP rule also combines the original value of the variable, so the correct result is 100 - 100 = <b>0</b>. Compiling and running the program prints 0. In the exam, write 0 and show the working, so that the marker can see the -100 as an intermediate step.</p></div>
+</article>
+
+<article class="q past" id="q6-6"><div class="qh"><span class="badge">PAST PAPER</span><span class="ref">Islamabad Final 2025 · Q2.1(b) · 5 marks</span><h3><span class="num">Q6.6</span>Sum of fourth powers of the digits</h3></div>
+<div class="ask" style="break-inside:avoid"><h4>Question</h4><p>Determine the output, considering the code as error free.</p>
+<pre>int main() {
+    int j, num, flag, rem, res;
+    #pragma omp parallel num_threads(4) private(num, res, rem)
+    {
+        int i = 2538;
+        rem = 0, res = 0;
+        i += omp_get_thread_num();
+        num = i;
+
+        while (num != 0) {
+            rem = num % 10;
+            res += (rem * rem * rem * rem);
+            num /= 10;
+        }
+
+        if(!omp_get_thread_num())
+            printf("number= %d \n", res);
+    }
+    return 0;
+}</pre></div>
+<h4>Explanation</h4>
+<ol>
+<li><code>i</code> is declared inside the region, so it is private. Thread t works on the number 2538 + t.</li>
+<li><code>num</code>, <code>res</code> and <code>rem</code> are private and are set inside the region, so there is no race and no garbage.</li>
+<li><code>if(!omp_get_thread_num())</code> is true only when the thread number is 0. So one line is printed, by thread 0, for the number 2538.</li>
+<li>The loop takes the digits from the right and adds their fourth powers: 8<sup>4</sup> + 3<sup>4</sup> + 5<sup>4</sup> + 2<sup>4</sup> = 4096 + 81 + 625 + 16 = <b>4818</b>.</li>
+</ol>
+<div class="ans" style="break-inside:avoid"><h4>Exam answer</h4><pre class="out" style="background:#1f2730">number= 4818</pre>
+<p>Only thread 0 prints: 8<sup>4</sup> + 3<sup>4</sup> + 5<sup>4</sup> + 2<sup>4</sup> = 4818. The other threads compute results for 2539, 2540 and 2541 but do not print them.</p></div>
+</article>
+
+<article class="q past" id="q6-7"><div class="qh"><span class="badge">PAST PAPER</span><span class="ref">Islamabad Final 2025 · Q2.1(c) · 5 marks</span><h3><span class="num">Q6.7</span>Four data-sharing clauses in one loop</h3></div>
+<div class="ask" style="break-inside:avoid"><h4>Question</h4><p>Determine the output, considering the code as error free.</p>
+<pre>int main() {
+    int x = 5, y = 10, z = 15;
+    int result = 0;
+
+    #pragma omp parallel for default(none) firstprivate(x) private(y) \
+            lastprivate(z) shared(result) num_threads(4)
+    for (int i = 0; i &lt; 4; i++) {
+        y = x + i;
+        z = y * 2;
+
+        #pragma omp critical
+        {
+            result += z - (i % 2 ? x : y);
+        }
+    }
+    printf("x=%d ", x);
+    printf("y=%d ", y);
+    printf("z=%d ", z);
+    printf("result=%d ", result);
+}</pre></div>
+<h4>Explanation</h4>
+<p>4 iterations and 4 threads: one iteration each. The expression <code>(i % 2 ? x : y)</code> gives x when i is odd and y when i is even.</p>
+<table>
+<tr><th>i</th><th>x (firstprivate)</th><th>y = x + i</th><th>z = 2y</th><th>Subtracted value</th><th>Added to result</th></tr>
+<tr><td class="c">0</td><td class="c">5</td><td class="c">5</td><td class="c">10</td><td>y = 5</td><td class="c">5</td></tr>
+<tr><td class="c">1</td><td class="c">5</td><td class="c">6</td><td class="c">12</td><td>x = 5</td><td class="c">7</td></tr>
+<tr><td class="c">2</td><td class="c">5</td><td class="c">7</td><td class="c">14</td><td>y = 7</td><td class="c">7</td></tr>
+<tr><td class="c">3</td><td class="c">5</td><td class="c">8</td><td class="c hl">16</td><td>x = 5</td><td class="c">11</td></tr>
+</table>
+<ul>
+<li>x: the copies are discarded and the original stays 5.</li>
+<li>y: private, so the original stays 10.</li>
+<li>z: lastprivate, so it takes the value of the last iteration (i = 3): 16.</li>
+<li>result: shared and protected by <code>critical</code>: 5 + 7 + 7 + 11 = 30. The order of the additions does not change the sum.</li>
+</ul>
+<div class="ans" style="break-inside:avoid"><h4>Exam answer</h4><pre class="out" style="background:#1f2730">x=5 y=10 z=16 result=30</pre></div>
+</article>
+
+<article class="q past" id="q6-8"><div class="qh"><span class="badge">PAST PAPER</span><span class="ref">Islamabad Final 2025 · Q2.2 · 5 marks</span><h3><span class="num">Q6.8</span>Fill in the missing data-sharing clauses from the output</h3></div>
+<div class="ask" style="break-inside:avoid"><h4>Question</h4><p>Following is given the OpenMP code with the output. You have to write down the missing code by showing how each variable will behave for the given pragma.</p>
+<pre>int main() {
+    int a = 5, b = 10;
+    int sum = 0;
+    int tid;
+
+    #pragma omp parallel num_threads(3)_______________________________
+    {
+        tid = omp_get_thread_num();
+        a = a + tid + 5;
+        b = b - tid;
+        sum += a;
+
+        printf("Thread %d: a=%d, b=%d, sum=%d\n", tid, a, b, sum);
+    }
+
+    printf("\nFinal values:\n");
+    printf("a=%d\n", a);
+    printf("b=%d\n", b);
+    printf("sum=%d\n", sum);
+
+    return 0;
+}</pre>
+<pre class="out" style="background:#1f2730">Thread 0: a=5, b=10, sum=1
+Thread 1: a=6, b=9, sum=2
+Thread 2: a=7, b=8, sum=3
+
+Final values:
+a=7
+b=8
+sum=6</pre></div>
+<h4>Explanation: read the behaviour from the output</h4>
+<table>
+<tr><th>Variable</th><th>What the output shows</th><th>Behaviour</th></tr>
+<tr><td>tid</td><td>different in each thread (0, 1, 2), not used after the region</td><td><code>private(tid)</code></td></tr>
+<tr><td>sum</td><td>threads have 1, 2, 3 and the final value is 1 + 2 + 3 = 6</td><td><code>reduction(+:sum)</code></td></tr>
+<tr><td>a</td><td>threads have 5, 6, 7 and the final value is 7, the value of the last thread</td><td><code>lastprivate(a)</code></td></tr>
+<tr><td>b</td><td>10 - 0, 10 - 1, 10 - 2: every thread started from its own 10. The final value is 8, the value of the last thread</td><td>like <code>firstprivate(b)</code> with <code>lastprivate(b)</code>. The key says <code>shared(b)</code></td></tr>
+</table>
+<div class="ans" style="break-inside:avoid"><h4>Exam answer</h4><p>The line the examiner expects:</p>
+<pre>#pragma omp parallel num_threads(3) private(tid) lastprivate(a) \
+        shared(b) reduction(+:sum)</pre>
+<p>Add one reason per variable, as in the table: tid is separate in each thread, a keeps the last thread's value, b changes in the original variable, sum is added over all threads. Then add a note: "<code>lastprivate</code> is legal only on a work-sharing construct such as <code>parallel for</code>."</p></div>
+<div class="key"><h4>The printed answer key is wrong</h4>
+<p>The key is the line shown above. It has three problems.</p>
+<ol>
+<li><b>It does not compile.</b> A plain <code>parallel</code> region has no "last iteration", so <code>lastprivate</code> is not allowed on it. The compiler says: <code>unexpected OpenMP clause 'lastprivate' in directive '#pragma omp parallel'</code>.</li>
+<li><b>shared(b) does not give this output.</b> With one shared b, the three subtractions give 10 - 0 - 1 - 2 = 7 at the end, not 8, and there is a race.</li>
+<li><b>No clause can give this output from this body.</b> a = 5, 6, 7 means a = tid + 5, but the code computes a + tid + 5 (10, 11, 12 if a starts at 5). Also sum = 1, 2, 3 is tid + 1, while the code does <code>sum += a</code>.</li>
+</ol></div>
+<h4>A corrected legal program that prints exactly this output</h4>
+<pre>#include &lt;stdio.h&gt;
+#include &lt;omp.h&gt;
+int main() {
+    int a = 5, b = 10, sum = 0, tid;
+    #pragma omp parallel for num_threads(3) schedule(static,1) ordered \
+            private(tid) firstprivate(b) lastprivate(a,b) reduction(+:sum)
+    for (int t = 0; t &lt; 3; t++) {
+        tid = omp_get_thread_num();
+        a = tid + 5;
+        b = b - tid;
+        sum += tid + 1;
+        #pragma omp ordered
+        printf("Thread %d: a=%d, b=%d, sum=%d\n", tid, a, b, sum);
+    }
+    printf("\nFinal values:\n");
+    printf("a=%d\nb=%d\nsum=%d\n", a, b, sum);
+}</pre>
+<p>One iteration per thread, so "last iteration" now has a meaning. A variable may be both <code>firstprivate</code> and <code>lastprivate</code>. <code>ordered</code> only fixes the print order. A test run printed exactly this output.</p>
+</article>
+
+<article class="q gen" id="q6-9"><div class="qh"><span class="badge g">GENERAL</span><span class="ref">Created for practice, not from a past paper</span><h3><span class="num">Q6.9</span>sections: output, and more threads than sections</h3></div>
+<div class="ask" style="break-inside:avoid"><h4>Question [6 marks]</h4>
+<pre>#include &lt;stdio.h&gt;
+#include &lt;omp.h&gt;
+int main() {
+    #pragma omp parallel num_threads(5)
+    {
+        #pragma omp sections
+        {
+            #pragma omp section
+            printf("read   by T%d\n", omp_get_thread_num());
+            #pragma omp section
+            printf("filter by T%d\n", omp_get_thread_num());
+            #pragma omp section
+            printf("log    by T%d\n", omp_get_thread_num());
+        }
+        printf("done   T%d\n", omp_get_thread_num());
+    }
+}</pre>
+<p>(a) How many lines are printed, and which parts of the output can change between runs? (b) What do the two extra threads do? (c) The three sections take 4, 3 and 2 seconds. Give the time with 1, 2, 3 and 5 threads. (d) What changes with <code>#pragma omp sections nowait</code>?</p></div>
+<h4>Explanation</h4>
+<p><code>sections</code> is work-sharing for different tasks: each <code>section</code> block is executed <b>once, by one thread</b>. If there are more sections than threads, some thread runs more than one. If there are more threads than sections, the extra threads get nothing. All of them wait at the implicit barrier at the end of <code>sections</code>.</p>
+<pre class="out" style="background:#1f2730">read   by T0
+log    by T2
+filter by T1
+done   T0
+done   T3
+done   T2
+done   T1
+done   T4</pre>
+<p>For the times: 1 thread: 4 + 3 + 2 = 9 s. 2 threads: one runs the 4 s section, the other runs 3 s and then 2 s, so 5 s. 3 threads: the longest section, 4 s. 5 threads: still 4 s, because a section cannot be split.</p>
+<div class="ans" style="break-inside:avoid"><h4>Exam answer</h4><ol type="a">
+<li>8 lines: 3 section lines + 5 "done" lines. The order inside each group and the thread number of each section can vary. All section lines come before all "done" lines, because of the implicit barrier.</li>
+<li>They do no section. They wait at the barrier, then print "done".</li>
+<li>9 s, 5 s, 4 s, 4 s. The speedup is limited by the number of sections and by the longest one: at most 9/4 = 2.25.</li>
+<li>The barrier is removed. Idle threads can print "done" before the sections finish, so the lines can mix.</li></ol></div>
+</article>
+
+<h2 class="st">Scheduling</h2>
+
+<article class="q past" id="q6-10"><div class="qh"><span class="badge">PAST PAPER</span><span class="ref">Lahore Final 2024 · Q7 · 6 marks</span><h3><span class="num">Q6.10</span>Output with schedule(static, 3) and 3 threads</h3></div>
+<div class="ask" style="break-inside:avoid"><h4>Question</h4><p>Show the output of the following OpenMP program.</p>
+<pre>#include &lt;iostream&gt;
+#include &lt;omp.h&gt;
+using namespace std;
+int main() {
+    int nums[10] = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 };
+    omp_set_num_threads(3);
+    #pragma omp parallel for schedule(static, 3)
+    for (int j = 0; j &lt; 10; j++) {
+        nums[j] *= (j+3);
+        int x = omp_get_thread_num();
+        cout &lt;&lt; "At thread: " &lt;&lt; x &lt;&lt; " iteration: ";
+        cout &lt;&lt; j &lt;&lt; endl;
+    }
+    for (int i = 0; i &lt; 10; i++) {
+        cout &lt;&lt; nums[i] &lt;&lt; " ";
+    }
+    cout &lt;&lt; endl;
+    return 0;
+}</pre></div>
+<h4>Explanation</h4>
+<p>There are 10 iterations and the chunk size is 3, so the chunks are 0-2, 3-5, 6-8 and 9. They are given to threads 0, 1, 2 and then 0 again.</p>
+<table>
+<tr><th>j</th><th class="c">0</th><th class="c">1</th><th class="c">2</th><th class="c">3</th><th class="c">4</th><th class="c">5</th><th class="c">6</th><th class="c">7</th><th class="c">8</th><th class="c">9</th></tr>
+<tr><td>Thread ⌊j/3⌋ mod 3</td><td class="c">0</td><td class="c">0</td><td class="c">0</td><td class="c">1</td><td class="c">1</td><td class="c">1</td><td class="c">2</td><td class="c">2</td><td class="c">2</td><td class="c hl">0</td></tr>
+<tr><td>(j+1) × (j+3)</td><td class="c">1×3</td><td class="c">2×4</td><td class="c">3×5</td><td class="c">4×6</td><td class="c">5×7</td><td class="c">6×8</td><td class="c">7×9</td><td class="c">8×10</td><td class="c">9×11</td><td class="c">10×12</td></tr>
+<tr><td>New nums[j]</td><td class="c">3</td><td class="c">8</td><td class="c">15</td><td class="c">24</td><td class="c">35</td><td class="c">48</td><td class="c">63</td><td class="c">80</td><td class="c">99</td><td class="c">120</td></tr>
+</table>
+<p>Each iteration changes only its own element, so there is no race on the array and its values are always the same. The second loop is serial, so the last line is always in order.</p>
+<div class="ans" style="break-inside:avoid"><h4>Exam answer</h4>
+<pre class="out" style="background:#1f2730">At thread: 0 iteration: 0
+At thread: 0 iteration: 1
+At thread: 0 iteration: 2
+At thread: 1 iteration: 3
+At thread: 1 iteration: 4
+At thread: 1 iteration: 5
+At thread: 2 iteration: 6
+At thread: 2 iteration: 7
+At thread: 2 iteration: 8
+At thread: 0 iteration: 9
+3 8 15 24 35 48 63 80 99 120</pre>
+<p>Which thread runs which iteration is fixed. The order of lines from different threads can vary, but each thread's own lines appear in increasing j. The last line is always the same.</p></div>
+<div class="trap"><h4>Common mistake</h4><p>Giving iteration 9 to thread 1 or 2. After the last thread, the chunks go back to thread 0. Also note that <code>cout</code> is not synchronised here: one line is written in several pieces, so in a real run two lines can mix. Put the two <code>cout</code> statements in a <code>critical</code> block to avoid this.</p></div>
+</article>
+
+<article class="q past" id="q6-11"><div class="qh"><span class="badge">PAST PAPER</span><span class="ref">Lahore Final 2023 · Q7(a), (b) · 6 + 2 marks</span><h3><span class="num">Q6.11</span>Prime finder with schedule(static, 3) and OMP_NESTED</h3></div>
+<div class="ask" style="break-inside:avoid"><h4>Question</h4><p>(a) Write the output for the following piece of OpenMP code assuming that there are no errors.</p>
+<pre>#include &lt;iostream&gt;
+#include &lt;omp.h&gt;
+using namespace std;
+
+int main() {
+  int nums[20], total = 0;
+  bool p;
+  for (int i = 0; i &lt; 20; i++) nums[i] = i + 1;
+
+#pragma omp parallel for num_threads(4) schedule(static, 3) private(p)
+  for (int j = 0; j &lt; 20; j++) {
+    int n = nums[j];
+    p = true;
+    for (int k = 2; k &lt;= (n / 2); ++k) {
+      if (n % k == 0) {
+        p = false;
+        break;
+      }
+    }
+    if (p) {
+      cout &lt;&lt; "At " &lt;&lt; omp_get_thread_num() &lt;&lt; ": n=" &lt;&lt; n &lt;&lt; endl;
+#pragma omp critical
+      total++;
+    }
+  }
+  cout &lt;&lt; "\nTotal = " &lt;&lt; total &lt;&lt; endl;
+  return 0;
+}</pre>
+<p>(b) Would you agree that setting OMP_NESTED to TRUE in the code above would have no impact on the code above?</p></div>
+<h4>Explanation, part (a)</h4>
+<p>nums[j] = j + 1. The inner loop looks for a divisor from 2 to n/2. If it finds one, p becomes false. For n = 1, 2, 3 the loop body never runs (n/2 is 0, 1, 1), so p stays true. The code therefore counts <b>1 as prime</b>, although mathematically it is not.</p>
+<table>
+<tr><th>Thread</th><th>j (chunks of 3)</th><th>n = j + 1</th><th>Printed n</th></tr>
+<tr><td class="c">0</td><td>0-2, 12-14</td><td>1, 2, 3, 13, 14, 15</td><td><b>1, 2, 3, 13</b></td></tr>
+<tr><td class="c">1</td><td>3-5, 15-17</td><td>4, 5, 6, 16, 17, 18</td><td><b>5, 17</b></td></tr>
+<tr><td class="c">2</td><td>6-8, 18-19</td><td>7, 8, 9, 19, 20</td><td><b>7, 19</b></td></tr>
+<tr><td class="c">3</td><td>9-11</td><td>10, 11, 12</td><td><b>11</b></td></tr>
+</table>
+<p><code>p</code> is private, <code>n</code> and <code>k</code> are declared inside the loop, and <code>total++</code> is protected by <code>critical</code>. So total is always 4 + 2 + 2 + 1 = 9.</p>
+<h4>Explanation, part (b)</h4>
+<p>Nested parallelism matters only when a thread that is already inside a parallel region meets another <code>parallel</code> directive. Here the inner <code>for (k...)</code> loop has no pragma. So there is nothing to nest.</p>
+<div class="ans" style="break-inside:avoid"><h4>Exam answer</h4>
+<pre class="out" style="background:#1f2730">At 0: n=1
+At 0: n=2
+At 0: n=3
+At 1: n=5
+At 2: n=7
+At 3: n=11
+At 0: n=13
+At 1: n=17
+At 2: n=19
+
+Total = 9</pre>
+<p>The order of lines from different threads can vary, but each thread prints its own numbers in increasing order. The thread of each n and Total = 9 are fixed.</p>
+<p><b>(b)</b> Yes, I agree. The program has one parallel region and no parallel region inside it, so OMP_NESTED = TRUE changes nothing.</p></div>
+<div class="trap"><h4>Common mistake</h4><p>Leaving out n = 1 and writing Total = 8. The question asks for what the code prints, not for the real list of primes.</p></div>
+</article>
+
+<article class="q past" id="q6-12"><div class="qh"><span class="badge">PAST PAPER</span><span class="ref">Islamabad Final 2025 · Q2.1(d) · 5 marks</span><h3><span class="num">Q6.12</span>dynamic and static schedules with thread numbers in the sum</h3></div>
+<div class="ask" style="break-inside:avoid"><h4>Question</h4><p>Determine the output, considering the code as error free.</p>
+<pre>int main() {
+    int i, A[8] = {1,2,3,4,5,6,7,8};
+    int sum1 = 0, sum2 = 0;
+
+    omp_set_num_threads(4);
+
+    #pragma omp parallel for schedule(dynamic, 2)
+    for (i = 0; i &lt; 8; i++) {
+        #pragma omp critical
+        sum1 += A[i] + omp_get_thread_num();
+    }
+
+    #pragma omp parallel for schedule(static, 2)
+    for (i = 7; i &gt;= 0; i--) {
+        #pragma omp critical
+        sum2 += A[i] - omp_get_thread_num();
+    }
+
+    printf("sum1 = %d, sum2 = %d\n", sum1, sum2);
+    return 0;
+}</pre></div>
+<h4>Explanation</h4>
+<p>The elements add to 1 + 2 + ... + 8 = 36. What remains is the sum of the thread numbers, one for each iteration.</p>
+<p><b>sum2 (static, 2).</b> The loop runs from i = 7 down to 0, so the first chunk is i = 7, 6. The mapping is fixed by the rule: T0 has i = 7, 6; T1 has 5, 4; T2 has 3, 2; T3 has 1, 0. Each thread number is subtracted twice: 36 - 2(0 + 1 + 2 + 3) = 36 - 12 = <b>24</b>, always.</p>
+<p><b>sum1 (dynamic, 2).</b> There are 4 chunks. If each of the 4 threads takes exactly one chunk, then each thread number is added twice: 36 + 2(0 + 1 + 2 + 3) = <b>48</b>. It does not matter which thread gets which chunk. But dynamic does not promise one chunk per thread: a fast thread can take several.</p>
+<table>
+<tr><th>Who takes the 4 chunks</th><th>sum1</th></tr>
+<tr><td>one chunk each: T0, T1, T2, T3</td><td class="c hl">36 + 2(0+1+2+3) = 48</td></tr>
+<tr><td>T0 takes all four</td><td class="c">36 + 2(0) = 36 (minimum)</td></tr>
+<tr><td>T0, T1, T1, T3</td><td class="c">36 + 2(0+1+1+3) = 46</td></tr>
+<tr><td>T3 takes all four</td><td class="c">36 + 2(12) = 60 (maximum)</td></tr>
+</table>
+<p>In real runs of this program sum1 was most often 48 or 36, and sometimes another value such as 46 or 50. sum2 was 24 every time.</p>
+<div class="ans" style="break-inside:avoid"><h4>Exam answer</h4><pre class="out" style="background:#1f2730">sum1 = 48, sum2 = 24</pre>
+<p>Write the assumption next to it: "sum1 = 48 if each thread gets one chunk. With dynamic scheduling this is not guaranteed, and sum1 can be any even number from 36 to 60. sum2 is always 24."</p></div>
+<div class="key"><h4>The printed answer key is incomplete</h4><p>The key gives sum1 = 48 as the only output. 48 is what the examiner expects, so write it, but it is only the balanced case. The value of sum1 depends on the timing of the threads.</p></div>
+</article>
+
+<article class="q gen" id="q6-13"><div class="qh"><span class="badge g">GENERAL</span><span class="ref">Created for practice, not from a past paper</span><h3><span class="num">Q6.13</span>Compare schedules: 16 iterations, 4 threads, triangular loop</h3></div>
+<div class="ask" style="break-inside:avoid"><h4>Question [10 marks]</h4><p>A loop has 16 iterations (i = 0 to 15) and runs on 4 threads.</p>
+<p>(a) Show which thread runs each iteration for <code>static</code>, <code>static,2</code> and <code>static,1</code>. (b) For <code>guided</code>, find the chunk sizes if each chunk is ⌈remaining / 4⌉. (c) The body is the triangular loop below, so iteration i costs i + 1 units. Find the load of each thread and the speedup for each schedule. Which schedule do you choose?</p>
+<pre>for (int i = 0; i &lt; 16; i++)
+    for (int j = 0; j &lt;= i; j++)
+        work(i, j);              /* 1 unit */</pre></div>
+<h4>Explanation, parts (a) and (b)</h4>
+<figure><svg viewBox="0 0 690 196"><text x="115" y="16" text-anchor="middle" font-size="12" fill="#5a6570" font-weight="400">0</text><text x="151" y="16" text-anchor="middle" font-size="12" fill="#5a6570" font-weight="400">1</text><text x="187" y="16" text-anchor="middle" font-size="12" fill="#5a6570" font-weight="400">2</text><text x="223" y="16" text-anchor="middle" font-size="12" fill="#5a6570" font-weight="400">3</text><text x="259" y="16" text-anchor="middle" font-size="12" fill="#5a6570" font-weight="400">4</text><text x="295" y="16" text-anchor="middle" font-size="12" fill="#5a6570" font-weight="400">5</text><text x="331" y="16" text-anchor="middle" font-size="12" fill="#5a6570" font-weight="400">6</text><text x="367" y="16" text-anchor="middle" font-size="12" fill="#5a6570" font-weight="400">7</text><text x="403" y="16" text-anchor="middle" font-size="12" fill="#5a6570" font-weight="400">8</text><text x="439" y="16" text-anchor="middle" font-size="12" fill="#5a6570" font-weight="400">9</text><text x="475" y="16" text-anchor="middle" font-size="12" fill="#5a6570" font-weight="400">10</text><text x="511" y="16" text-anchor="middle" font-size="12" fill="#5a6570" font-weight="400">11</text><text x="547" y="16" text-anchor="middle" font-size="12" fill="#5a6570" font-weight="400">12</text><text x="583" y="16" text-anchor="middle" font-size="12" fill="#5a6570" font-weight="400">13</text><text x="619" y="16" text-anchor="middle" font-size="12" fill="#5a6570" font-weight="400">14</text><text x="655" y="16" text-anchor="middle" font-size="12" fill="#5a6570" font-weight="400">15</text><text x="80" y="16" text-anchor="end" font-size="12" fill="#5a6570" font-weight="400">iteration</text><text x="80" y="46" text-anchor="end" font-size="13" fill="#1c232b" font-weight="700">static</text><rect x="98" y="26" width="34" height="30" fill="#edf3fb" stroke="#1f4e8c" stroke-width="1.3" /><text x="115" y="46" text-anchor="middle" font-size="13" fill="#1f4e8c" font-weight="700">T0</text><rect x="134" y="26" width="34" height="30" fill="#edf3fb" stroke="#1f4e8c" stroke-width="1.3" /><text x="151" y="46" text-anchor="middle" font-size="13" fill="#1f4e8c" font-weight="700">T0</text><rect x="170" y="26" width="34" height="30" fill="#edf3fb" stroke="#1f4e8c" stroke-width="1.3" /><text x="187" y="46" text-anchor="middle" font-size="13" fill="#1f4e8c" font-weight="700">T0</text><rect x="206" y="26" width="34" height="30" fill="#edf3fb" stroke="#1f4e8c" stroke-width="1.3" /><text x="223" y="46" text-anchor="middle" font-size="13" fill="#1f4e8c" font-weight="700">T0</text><rect x="242" y="26" width="34" height="30" fill="#eaf6ef" stroke="#1a6e44" stroke-width="1.3" /><text x="259" y="46" text-anchor="middle" font-size="13" fill="#1a6e44" font-weight="700">T1</text><rect x="278" y="26" width="34" height="30" fill="#eaf6ef" stroke="#1a6e44" stroke-width="1.3" /><text x="295" y="46" text-anchor="middle" font-size="13" fill="#1a6e44" font-weight="700">T1</text><rect x="314" y="26" width="34" height="30" fill="#eaf6ef" stroke="#1a6e44" stroke-width="1.3" /><text x="331" y="46" text-anchor="middle" font-size="13" fill="#1a6e44" font-weight="700">T1</text><rect x="350" y="26" width="34" height="30" fill="#eaf6ef" stroke="#1a6e44" stroke-width="1.3" /><text x="367" y="46" text-anchor="middle" font-size="13" fill="#1a6e44" font-weight="700">T1</text><rect x="386" y="26" width="34" height="30" fill="#fff4e6" stroke="#9a4a00" stroke-width="1.3" /><text x="403" y="46" text-anchor="middle" font-size="13" fill="#9a4a00" font-weight="700">T2</text><rect x="422" y="26" width="34" height="30" fill="#fff4e6" stroke="#9a4a00" stroke-width="1.3" /><text x="439" y="46" text-anchor="middle" font-size="13" fill="#9a4a00" font-weight="700">T2</text><rect x="458" y="26" width="34" height="30" fill="#fff4e6" stroke="#9a4a00" stroke-width="1.3" /><text x="475" y="46" text-anchor="middle" font-size="13" fill="#9a4a00" font-weight="700">T2</text><rect x="494" y="26" width="34" height="30" fill="#fff4e6" stroke="#9a4a00" stroke-width="1.3" /><text x="511" y="46" text-anchor="middle" font-size="13" fill="#9a4a00" font-weight="700">T2</text><rect x="530" y="26" width="34" height="30" fill="#fcefeb" stroke="#a3361f" stroke-width="1.3" /><text x="547" y="46" text-anchor="middle" font-size="13" fill="#a3361f" font-weight="700">T3</text><rect x="566" y="26" width="34" height="30" fill="#fcefeb" stroke="#a3361f" stroke-width="1.3" /><text x="583" y="46" text-anchor="middle" font-size="13" fill="#a3361f" font-weight="700">T3</text><rect x="602" y="26" width="34" height="30" fill="#fcefeb" stroke="#a3361f" stroke-width="1.3" /><text x="619" y="46" text-anchor="middle" font-size="13" fill="#a3361f" font-weight="700">T3</text><rect x="638" y="26" width="34" height="30" fill="#fcefeb" stroke="#a3361f" stroke-width="1.3" /><text x="655" y="46" text-anchor="middle" font-size="13" fill="#a3361f" font-weight="700">T3</text><text x="80" y="88" text-anchor="end" font-size="13" fill="#1c232b" font-weight="700">static,2</text><rect x="98" y="68" width="34" height="30" fill="#edf3fb" stroke="#1f4e8c" stroke-width="1.3" /><text x="115" y="88" text-anchor="middle" font-size="13" fill="#1f4e8c" font-weight="700">T0</text><rect x="134" y="68" width="34" height="30" fill="#edf3fb" stroke="#1f4e8c" stroke-width="1.3" /><text x="151" y="88" text-anchor="middle" font-size="13" fill="#1f4e8c" font-weight="700">T0</text><rect x="170" y="68" width="34" height="30" fill="#eaf6ef" stroke="#1a6e44" stroke-width="1.3" /><text x="187" y="88" text-anchor="middle" font-size="13" fill="#1a6e44" font-weight="700">T1</text><rect x="206" y="68" width="34" height="30" fill="#eaf6ef" stroke="#1a6e44" stroke-width="1.3" /><text x="223" y="88" text-anchor="middle" font-size="13" fill="#1a6e44" font-weight="700">T1</text><rect x="242" y="68" width="34" height="30" fill="#fff4e6" stroke="#9a4a00" stroke-width="1.3" /><text x="259" y="88" text-anchor="middle" font-size="13" fill="#9a4a00" font-weight="700">T2</text><rect x="278" y="68" width="34" height="30" fill="#fff4e6" stroke="#9a4a00" stroke-width="1.3" /><text x="295" y="88" text-anchor="middle" font-size="13" fill="#9a4a00" font-weight="700">T2</text><rect x="314" y="68" width="34" height="30" fill="#fcefeb" stroke="#a3361f" stroke-width="1.3" /><text x="331" y="88" text-anchor="middle" font-size="13" fill="#a3361f" font-weight="700">T3</text><rect x="350" y="68" width="34" height="30" fill="#fcefeb" stroke="#a3361f" stroke-width="1.3" /><text x="367" y="88" text-anchor="middle" font-size="13" fill="#a3361f" font-weight="700">T3</text><rect x="386" y="68" width="34" height="30" fill="#edf3fb" stroke="#1f4e8c" stroke-width="1.3" /><text x="403" y="88" text-anchor="middle" font-size="13" fill="#1f4e8c" font-weight="700">T0</text><rect x="422" y="68" width="34" height="30" fill="#edf3fb" stroke="#1f4e8c" stroke-width="1.3" /><text x="439" y="88" text-anchor="middle" font-size="13" fill="#1f4e8c" font-weight="700">T0</text><rect x="458" y="68" width="34" height="30" fill="#eaf6ef" stroke="#1a6e44" stroke-width="1.3" /><text x="475" y="88" text-anchor="middle" font-size="13" fill="#1a6e44" font-weight="700">T1</text><rect x="494" y="68" width="34" height="30" fill="#eaf6ef" stroke="#1a6e44" stroke-width="1.3" /><text x="511" y="88" text-anchor="middle" font-size="13" fill="#1a6e44" font-weight="700">T1</text><rect x="530" y="68" width="34" height="30" fill="#fff4e6" stroke="#9a4a00" stroke-width="1.3" /><text x="547" y="88" text-anchor="middle" font-size="13" fill="#9a4a00" font-weight="700">T2</text><rect x="566" y="68" width="34" height="30" fill="#fff4e6" stroke="#9a4a00" stroke-width="1.3" /><text x="583" y="88" text-anchor="middle" font-size="13" fill="#9a4a00" font-weight="700">T2</text><rect x="602" y="68" width="34" height="30" fill="#fcefeb" stroke="#a3361f" stroke-width="1.3" /><text x="619" y="88" text-anchor="middle" font-size="13" fill="#a3361f" font-weight="700">T3</text><rect x="638" y="68" width="34" height="30" fill="#fcefeb" stroke="#a3361f" stroke-width="1.3" /><text x="655" y="88" text-anchor="middle" font-size="13" fill="#a3361f" font-weight="700">T3</text><text x="80" y="130" text-anchor="end" font-size="13" fill="#1c232b" font-weight="700">static,1</text><rect x="98" y="110" width="34" height="30" fill="#edf3fb" stroke="#1f4e8c" stroke-width="1.3" /><text x="115" y="130" text-anchor="middle" font-size="13" fill="#1f4e8c" font-weight="700">T0</text><rect x="134" y="110" width="34" height="30" fill="#eaf6ef" stroke="#1a6e44" stroke-width="1.3" /><text x="151" y="130" text-anchor="middle" font-size="13" fill="#1a6e44" font-weight="700">T1</text><rect x="170" y="110" width="34" height="30" fill="#fff4e6" stroke="#9a4a00" stroke-width="1.3" /><text x="187" y="130" text-anchor="middle" font-size="13" fill="#9a4a00" font-weight="700">T2</text><rect x="206" y="110" width="34" height="30" fill="#fcefeb" stroke="#a3361f" stroke-width="1.3" /><text x="223" y="130" text-anchor="middle" font-size="13" fill="#a3361f" font-weight="700">T3</text><rect x="242" y="110" width="34" height="30" fill="#edf3fb" stroke="#1f4e8c" stroke-width="1.3" /><text x="259" y="130" text-anchor="middle" font-size="13" fill="#1f4e8c" font-weight="700">T0</text><rect x="278" y="110" width="34" height="30" fill="#eaf6ef" stroke="#1a6e44" stroke-width="1.3" /><text x="295" y="130" text-anchor="middle" font-size="13" fill="#1a6e44" font-weight="700">T1</text><rect x="314" y="110" width="34" height="30" fill="#fff4e6" stroke="#9a4a00" stroke-width="1.3" /><text x="331" y="130" text-anchor="middle" font-size="13" fill="#9a4a00" font-weight="700">T2</text><rect x="350" y="110" width="34" height="30" fill="#fcefeb" stroke="#a3361f" stroke-width="1.3" /><text x="367" y="130" text-anchor="middle" font-size="13" fill="#a3361f" font-weight="700">T3</text><rect x="386" y="110" width="34" height="30" fill="#edf3fb" stroke="#1f4e8c" stroke-width="1.3" /><text x="403" y="130" text-anchor="middle" font-size="13" fill="#1f4e8c" font-weight="700">T0</text><rect x="422" y="110" width="34" height="30" fill="#eaf6ef" stroke="#1a6e44" stroke-width="1.3" /><text x="439" y="130" text-anchor="middle" font-size="13" fill="#1a6e44" font-weight="700">T1</text><rect x="458" y="110" width="34" height="30" fill="#fff4e6" stroke="#9a4a00" stroke-width="1.3" /><text x="475" y="130" text-anchor="middle" font-size="13" fill="#9a4a00" font-weight="700">T2</text><rect x="494" y="110" width="34" height="30" fill="#fcefeb" stroke="#a3361f" stroke-width="1.3" /><text x="511" y="130" text-anchor="middle" font-size="13" fill="#a3361f" font-weight="700">T3</text><rect x="530" y="110" width="34" height="30" fill="#edf3fb" stroke="#1f4e8c" stroke-width="1.3" /><text x="547" y="130" text-anchor="middle" font-size="13" fill="#1f4e8c" font-weight="700">T0</text><rect x="566" y="110" width="34" height="30" fill="#eaf6ef" stroke="#1a6e44" stroke-width="1.3" /><text x="583" y="130" text-anchor="middle" font-size="13" fill="#1a6e44" font-weight="700">T1</text><rect x="602" y="110" width="34" height="30" fill="#fff4e6" stroke="#9a4a00" stroke-width="1.3" /><text x="619" y="130" text-anchor="middle" font-size="13" fill="#9a4a00" font-weight="700">T2</text><rect x="638" y="110" width="34" height="30" fill="#fcefeb" stroke="#a3361f" stroke-width="1.3" /><text x="655" y="130" text-anchor="middle" font-size="13" fill="#a3361f" font-weight="700">T3</text><text x="80" y="172" text-anchor="end" font-size="13" fill="#1c232b" font-weight="700">guided</text><rect x="98" y="152" width="34" height="30" fill="#edf3fb" stroke="#1f4e8c" stroke-width="1.3" /><text x="115" y="172" text-anchor="middle" font-size="13" fill="#1f4e8c" font-weight="700">T0</text><rect x="134" y="152" width="34" height="30" fill="#edf3fb" stroke="#1f4e8c" stroke-width="1.3" /><text x="151" y="172" text-anchor="middle" font-size="13" fill="#1f4e8c" font-weight="700">T0</text><rect x="170" y="152" width="34" height="30" fill="#edf3fb" stroke="#1f4e8c" stroke-width="1.3" /><text x="187" y="172" text-anchor="middle" font-size="13" fill="#1f4e8c" font-weight="700">T0</text><rect x="206" y="152" width="34" height="30" fill="#edf3fb" stroke="#1f4e8c" stroke-width="1.3" /><text x="223" y="172" text-anchor="middle" font-size="13" fill="#1f4e8c" font-weight="700">T0</text><rect x="242" y="152" width="34" height="30" fill="#eaf6ef" stroke="#1a6e44" stroke-width="1.3" /><text x="259" y="172" text-anchor="middle" font-size="13" fill="#1a6e44" font-weight="700">T1</text><rect x="278" y="152" width="34" height="30" fill="#eaf6ef" stroke="#1a6e44" stroke-width="1.3" /><text x="295" y="172" text-anchor="middle" font-size="13" fill="#1a6e44" font-weight="700">T1</text><rect x="314" y="152" width="34" height="30" fill="#eaf6ef" stroke="#1a6e44" stroke-width="1.3" /><text x="331" y="172" text-anchor="middle" font-size="13" fill="#1a6e44" font-weight="700">T1</text><rect x="350" y="152" width="34" height="30" fill="#fff4e6" stroke="#9a4a00" stroke-width="1.3" /><text x="367" y="172" text-anchor="middle" font-size="13" fill="#9a4a00" font-weight="700">T2</text><rect x="386" y="152" width="34" height="30" fill="#fff4e6" stroke="#9a4a00" stroke-width="1.3" /><text x="403" y="172" text-anchor="middle" font-size="13" fill="#9a4a00" font-weight="700">T2</text><rect x="422" y="152" width="34" height="30" fill="#fff4e6" stroke="#9a4a00" stroke-width="1.3" /><text x="439" y="172" text-anchor="middle" font-size="13" fill="#9a4a00" font-weight="700">T2</text><rect x="458" y="152" width="34" height="30" fill="#fcefeb" stroke="#a3361f" stroke-width="1.3" /><text x="475" y="172" text-anchor="middle" font-size="13" fill="#a3361f" font-weight="700">T3</text><rect x="494" y="152" width="34" height="30" fill="#fcefeb" stroke="#a3361f" stroke-width="1.3" /><text x="511" y="172" text-anchor="middle" font-size="13" fill="#a3361f" font-weight="700">T3</text><rect x="530" y="152" width="34" height="30" fill="#edf3fb" stroke="#1f4e8c" stroke-width="1.3" /><text x="547" y="172" text-anchor="middle" font-size="13" fill="#1f4e8c" font-weight="700">T0</text><rect x="566" y="152" width="34" height="30" fill="#eaf6ef" stroke="#1a6e44" stroke-width="1.3" /><text x="583" y="172" text-anchor="middle" font-size="13" fill="#1a6e44" font-weight="700">T1</text><rect x="602" y="152" width="34" height="30" fill="#edf3fb" stroke="#1f4e8c" stroke-width="1.3" /><text x="619" y="172" text-anchor="middle" font-size="13" fill="#1f4e8c" font-weight="700">T0</text><rect x="638" y="152" width="34" height="30" fill="#fcefeb" stroke="#a3361f" stroke-width="1.3" /><text x="655" y="172" text-anchor="middle" font-size="13" fill="#a3361f" font-weight="700">T3</text></svg><figcaption>Which thread runs which iteration. The two static rows with a chunk repeat in round-robin order. The guided row is one possible run: chunk sizes 4, 3, 3, 2, 1, 1, 1, 1.</figcaption></figure>
+<table>
+<tr><th>guided: remaining</th><th class="c">16</th><th class="c">12</th><th class="c">9</th><th class="c">6</th><th class="c">4</th><th class="c">3</th><th class="c">2</th><th class="c">1</th></tr>
+<tr><td>chunk = ⌈remaining / 4⌉</td><td class="c">4</td><td class="c">3</td><td class="c">3</td><td class="c">2</td><td class="c">1</td><td class="c">1</td><td class="c">1</td><td class="c">1</td></tr>
+</table>
+<p>With <code>dynamic</code> and <code>guided</code>, only the chunk sizes can be predicted. Which thread takes a chunk depends on who is free. The standard only says that a guided chunk is proportional to remaining / threads, so a real compiler can use other sizes. Use the formula given in the question.</p>
+<h4>Explanation, part (c)</h4>
+<p>Total work = 1 + 2 + ... + 16 = 136 units. The ideal is 136 / 4 = 34 per thread. The parallel time is the load of the <b>slowest</b> thread, and speedup = 136 / time.</p>
+<table>
+<tr><th>Schedule</th><th class="c">T0</th><th class="c">T1</th><th class="c">T2</th><th class="c">T3</th><th class="c">Time</th><th class="c">Speedup</th></tr>
+<tr><td>static</td><td class="c">1+2+3+4 = 10</td><td class="c">26</td><td class="c">42</td><td class="c">58</td><td class="c">58</td><td class="c">2.34</td></tr>
+<tr><td>static,2</td><td class="c">1+2+9+10 = 22</td><td class="c">30</td><td class="c">38</td><td class="c">46</td><td class="c">46</td><td class="c">2.96</td></tr>
+<tr><td>static,1</td><td class="c">1+5+9+13 = 28</td><td class="c">32</td><td class="c">36</td><td class="c">40</td><td class="c hl">40</td><td class="c hl">3.40</td></tr>
+<tr><td>dynamic,1 (ideal, no overhead)</td><td class="c">28</td><td class="c">32</td><td class="c">36</td><td class="c">40</td><td class="c">40</td><td class="c">3.40</td></tr>
+<tr><td>guided (chunks above)</td><td class="c">38</td><td class="c">32</td><td class="c">27</td><td class="c">39</td><td class="c hl">39</td><td class="c hl">3.49</td></tr>
+</table>
+<p>For guided, follow the clock: T0 runs i = 0-3 (10 units), T1 4-6 (18), T2 7-9 (27), T3 10-11 (23). T0 is free first, at time 10, and takes i = 12 until 23. T1 takes i = 13 until 32. At time 23 T0 and T3 are free and take i = 14 (until 38) and i = 15 (until 39).</p>
+<div class="ans" style="break-inside:avoid"><h4>Exam answer</h4><p>(a) and (b): the figure, and the chunks 4, 3, 3, 2, 1, 1, 1, 1. (c) Times: static 58, static,2 46, static,1 40, dynamic,1 40, guided 39. Plain static is the worst, because the last thread gets all the long iterations. I choose <b>schedule(static,1)</b>: the cost grows in a regular, known way, so dealing out iterations in turn balances it with almost no overhead. guided looks 1 unit better, but only if we ignore the cost of handing out chunks at run time. If the cost of an iteration were unpredictable, I would choose <code>dynamic</code> or <code>guided</code>.</p></div>
+</article>
+<h2 class="st">Synchronization</h2>
+
+<article class="q gen" id="q6-14"><div class="qh"><span class="badge g">GENERAL</span><span class="ref">Created for practice, not from a past paper</span><h3><span class="num">Q6.14</span>Race condition on a counter and three ways to fix it</h3></div>
+<div class="ask" style="break-inside:avoid"><h4>Question [8 marks]</h4><p>Four threads each run <code>count++</code> 1,000,000 times on a shared <code>count</code> that starts at 0.</p>
+<pre>int count = 0;
+#pragma omp parallel num_threads(4)
+for (int i = 0; i &lt; 1000000; i++)
+    count++;
+printf("%d\n", count);</pre>
+<p>(a) Why is the output usually less than 4,000,000? Show one interleaving that loses an update. (b) Fix it with <code>critical</code>, <code>atomic</code> and <code>reduction</code>. (c) Compare their cost.</p></div>
+<h4>Explanation</h4>
+<p>A <b>race condition</b> happens when two or more threads access the same variable at the same time, at least one of them writes, and nothing controls the order. <code>count++</code> looks like one step, but the processor does three: read count into a register, add 1, write it back. Suppose count = 7:</p>
+<table>
+<tr><th>Time</th><th>Thread 0</th><th>Thread 1</th><th>count in memory</th></tr>
+<tr><td class="c">1</td><td>read 7</td><td></td><td class="c">7</td></tr>
+<tr><td class="c">2</td><td></td><td>read 7 (old value)</td><td class="c">7</td></tr>
+<tr><td class="c">3</td><td>add: 8</td><td>add: 8</td><td class="c">7</td></tr>
+<tr><td class="c">4</td><td>write 8</td><td></td><td class="c">8</td></tr>
+<tr><td class="c">5</td><td></td><td>write 8</td><td class="c hl">8, should be 9</td></tr>
+</table>
+<p>Two increments happened but count grew by 1. This is a <b>lost update</b>.</p>
+<table>
+<tr><th>Fix</th><th>How it works</th><th>Cost</th></tr>
+<tr><td><code>critical</code></td><td>one thread at a time enters the block. Any code can be inside</td><td>highest: 4 million times lock and unlock, and threads wait</td></tr>
+<tr><td><code>atomic</code></td><td>the hardware makes one read-modify-write of one memory location indivisible. Only simple forms such as <code>x++</code>, <code>x += expr</code></td><td>medium: no lock, but the cache line still moves between cores each time</td></tr>
+<tr><td><code>reduction(+:count)</code></td><td>each thread counts in a private copy, and the copies are added once at the end</td><td>lowest: only 4 synchronised additions</td></tr>
+</table>
+<p style="break-after:avoid">Sample run on a 4-core laptop (times and the wrong value change from run to run):</p>
+<pre class="out" style="background:#1f2730">no protection  1410441  0.009 s
+critical       4000000  0.686 s
+atomic         4000000  0.060 s
+reduction      4000000  0.001 s</pre>
+<div class="ans" style="break-inside:avoid"><h4>Exam answer</h4><p>(a) <code>count++</code> is read, add, write. If two threads read the same old value, both write the same new value and one update is lost (table above). (b)</p>
+<pre>/* 1 */  #pragma omp critical
+         count++;
+
+/* 2 */  #pragma omp atomic
+         count++;
+
+/* 3 */  #pragma omp parallel num_threads(4) reduction(+:count)
+         for (int i = 0; i &lt; 1000000; i++) count++;</pre>
+<p>(c) reduction is the fastest, then atomic, then critical. Use reduction for sums and counts in loops, atomic for a single update that cannot be a reduction, and critical when several statements must run together.</p></div>
+</article>
+
+<article class="q gen" id="q6-15"><div class="qh"><span class="badge g">GENERAL</span><span class="ref">Created for practice, not from a past paper</span><h3><span class="num">Q6.15</span>single, master, barrier, nowait: which order is guaranteed?</h3></div>
+<div class="ask" style="break-inside:avoid"><h4>Question [8 marks]</h4>
+<pre>#include &lt;stdio.h&gt;
+#include &lt;omp.h&gt;
+int main() {
+    #pragma omp parallel num_threads(4)
+    {
+        printf("A\n");
+        #pragma omp single
+        printf("B\n");
+        #pragma omp master
+        printf("C\n");
+        #pragma omp barrier
+        printf("D\n");
+    }
+}</pre>
+<p>(a) How many times is each letter printed? (b) Say if each order is guaranteed: every A before C; every A before B; B before C; C before every D. (c) Which answers change if the barrier is removed? (d) Is <code>nowait</code> safe on the first loop below?</p>
+<pre>#pragma omp parallel
+{
+    #pragma omp for nowait
+    for (int i = 0; i &lt; n; i++) a[i] = f(i);
+    #pragma omp for
+    for (int i = 0; i &lt; n; i++) b[i] = a[n-1-i];
+}</pre></div>
+<h4>Explanation</h4>
+<table>
+<tr><th>Directive</th><th>Who runs it</th><th>Implicit barrier at the end?</th></tr>
+<tr><td><code>parallel</code></td><td>all threads</td><td class="yes">yes, cannot be removed</td></tr>
+<tr><td><code>for</code>, <code>sections</code></td><td>the work is shared</td><td class="yes">yes, <code>nowait</code> removes it</td></tr>
+<tr><td><code>single</code></td><td>one thread, any thread</td><td class="yes">yes, <code>nowait</code> removes it</td></tr>
+<tr><td><code>master</code></td><td>thread 0 only</td><td class="no">no</td></tr>
+<tr><td><code>critical</code>, <code>atomic</code></td><td>all threads, one at a time</td><td class="no">no</td></tr>
+</table>
+<p>There is no barrier at the <b>start</b> of <code>single</code>. The first thread that arrives can print B while others have not printed A yet. But no thread passes the <b>end</b> of <code>single</code> until all have arrived. So all A lines and B come before C and D. After <code>master</code> there is no barrier, so only the explicit <code>barrier</code> makes the others wait for C.</p>
+<p>One real run printed A B A A A C D D D D, which shows B before some of the A lines.</p>
+<div class="ans" style="break-inside:avoid"><h4>Exam answer</h4><ol type="a">
+<li>A: 4, B: 1, C: 1, D: 4.</li>
+<li>A before C: <b>yes</b>. A before B: <b>no</b>. B before C: <b>yes</b>. C before every D: <b>yes</b>, because of the explicit barrier.</li>
+<li>Only the last one: without the barrier, threads 1 to 3 can print D before thread 0 prints C. A and B are still before C and D because of the barrier at the end of <code>single</code>.</li>
+<li><b>Not safe.</b> The second loop reads a[n-1-i], which another thread may not have written yet. Remove <code>nowait</code>. It is safe when the second loop does not use the results of the first one.</li></ol></div>
+</article>
+
+<article class="q gen" id="q6-16"><div class="qh"><span class="badge g">GENERAL</span><span class="ref">Created for practice, not from a past paper</span><h3><span class="num">Q6.16</span>The ordered construct and its effect on time</h3></div>
+<div class="ask" style="break-inside:avoid"><h4>Question [6 marks]</h4>
+<pre>#include &lt;stdio.h&gt;
+#include &lt;omp.h&gt;
+int main() {
+    #pragma omp parallel for ordered schedule(static,1) num_threads(3)
+    for (int i = 0; i &lt; 6; i++) {
+        int sq = i * i;                    /* runs in parallel   */
+        #pragma omp ordered
+        printf("i=%d sq=%d T%d\n", i, sq, omp_get_thread_num());
+    }
+}</pre>
+<p>(a) Write the output. Can it vary? (b) Computing takes 3 time units and printing takes 1 unit per iteration. Find the total time with <code>static,1</code> and with plain <code>static</code>.</p></div>
+<h4>Explanation</h4>
+<p>The block under <code>#pragma omp ordered</code> runs in serial iteration order: the block of iteration i waits until the block of iteration i-1 has finished. The rest of the body runs in parallel. The loop directive must also have the word <code>ordered</code>. With <code>static,1</code>, iteration i belongs to thread i mod 3, so even the thread numbers are fixed.</p>
+<figure><svg viewBox="0 0 690 298"><text x="20" y="20" text-anchor="start" font-size="13" fill="#1c232b" font-weight="700">schedule(static,1)</text><text x="78" y="48" text-anchor="end" font-size="13" fill="#1f4e8c" font-weight="700">T0</text><line x1="90" y1="56" x2="666" y2="56" stroke="#d8dee5"/><text x="78" y="80" text-anchor="end" font-size="13" fill="#1a6e44" font-weight="700">T1</text><line x1="90" y1="88" x2="666" y2="88" stroke="#d8dee5"/><text x="78" y="112" text-anchor="end" font-size="13" fill="#9a4a00" font-weight="700">T2</text><line x1="90" y1="120" x2="666" y2="120" stroke="#d8dee5"/><rect x="90" y="30" width="96" height="24" fill="#edf3fb" stroke="#1f4e8c" stroke-width="1.3" /><text x="138.0" y="47" text-anchor="middle" font-size="12" fill="#1c232b" font-weight="400">i=0</text><rect x="186" y="30" width="32" height="24" fill="#1f4e8c" stroke="#1f4e8c" stroke-width="1.3" /><text x="202.0" y="47" text-anchor="middle" font-size="12" fill="#fff" font-weight="400">0</text><rect x="218" y="30" width="96" height="24" fill="#edf3fb" stroke="#1f4e8c" stroke-width="1.3" /><text x="266.0" y="47" text-anchor="middle" font-size="12" fill="#1c232b" font-weight="400">i=3</text><rect x="314" y="30" width="32" height="24" fill="#1f4e8c" stroke="#1f4e8c" stroke-width="1.3" /><text x="330.0" y="47" text-anchor="middle" font-size="12" fill="#fff" font-weight="400">3</text><rect x="90" y="62" width="96" height="24" fill="#eaf6ef" stroke="#1a6e44" stroke-width="1.3" /><text x="138.0" y="79" text-anchor="middle" font-size="12" fill="#1c232b" font-weight="400">i=1</text><rect x="186" y="62" width="32" height="24" fill="#fff" stroke="#c3cbd4" stroke-width="1.3" stroke-dasharray="4 3"/><text x="202.0" y="79" text-anchor="middle" font-size="12" fill="#5a6570" font-weight="400">wait</text><rect x="218" y="62" width="32" height="24" fill="#1a6e44" stroke="#1a6e44" stroke-width="1.3" /><text x="234.0" y="79" text-anchor="middle" font-size="12" fill="#fff" font-weight="400">1</text><rect x="250" y="62" width="96" height="24" fill="#eaf6ef" stroke="#1a6e44" stroke-width="1.3" /><text x="298.0" y="79" text-anchor="middle" font-size="12" fill="#1c232b" font-weight="400">i=4</text><rect x="346" y="62" width="32" height="24" fill="#1a6e44" stroke="#1a6e44" stroke-width="1.3" /><text x="362.0" y="79" text-anchor="middle" font-size="12" fill="#fff" font-weight="400">4</text><rect x="90" y="94" width="96" height="24" fill="#fff4e6" stroke="#9a4a00" stroke-width="1.3" /><text x="138.0" y="111" text-anchor="middle" font-size="12" fill="#1c232b" font-weight="400">i=2</text><rect x="186" y="94" width="64" height="24" fill="#fff" stroke="#c3cbd4" stroke-width="1.3" stroke-dasharray="4 3"/><text x="218.0" y="111" text-anchor="middle" font-size="12" fill="#5a6570" font-weight="400">wait</text><rect x="250" y="94" width="32" height="24" fill="#9a4a00" stroke="#9a4a00" stroke-width="1.3" /><text x="266.0" y="111" text-anchor="middle" font-size="12" fill="#fff" font-weight="400">2</text><rect x="282" y="94" width="96" height="24" fill="#fff4e6" stroke="#9a4a00" stroke-width="1.3" /><text x="330.0" y="111" text-anchor="middle" font-size="12" fill="#1c232b" font-weight="400">i=5</text><rect x="378" y="94" width="32" height="24" fill="#9a4a00" stroke="#9a4a00" stroke-width="1.3" /><text x="394.0" y="111" text-anchor="middle" font-size="12" fill="#fff" font-weight="400">5</text><line x1="410" y1="26" x2="410" y2="126" stroke="#a3361f" stroke-width="2"/><text x="416" y="18" text-anchor="start" font-size="12" fill="#a3361f" font-weight="700">ends at 10</text><text x="20" y="160" text-anchor="start" font-size="13" fill="#1c232b" font-weight="700">schedule(static)</text><text x="78" y="188" text-anchor="end" font-size="13" fill="#1f4e8c" font-weight="700">T0</text><line x1="90" y1="196" x2="666" y2="196" stroke="#d8dee5"/><text x="78" y="220" text-anchor="end" font-size="13" fill="#1a6e44" font-weight="700">T1</text><line x1="90" y1="228" x2="666" y2="228" stroke="#d8dee5"/><text x="78" y="252" text-anchor="end" font-size="13" fill="#9a4a00" font-weight="700">T2</text><line x1="90" y1="260" x2="666" y2="260" stroke="#d8dee5"/><rect x="90" y="170" width="96" height="24" fill="#edf3fb" stroke="#1f4e8c" stroke-width="1.3" /><text x="138.0" y="187" text-anchor="middle" font-size="12" fill="#1c232b" font-weight="400">i=0</text><rect x="186" y="170" width="32" height="24" fill="#1f4e8c" stroke="#1f4e8c" stroke-width="1.3" /><text x="202.0" y="187" text-anchor="middle" font-size="12" fill="#fff" font-weight="400">0</text><rect x="218" y="170" width="96" height="24" fill="#edf3fb" stroke="#1f4e8c" stroke-width="1.3" /><text x="266.0" y="187" text-anchor="middle" font-size="12" fill="#1c232b" font-weight="400">i=1</text><rect x="314" y="170" width="32" height="24" fill="#1f4e8c" stroke="#1f4e8c" stroke-width="1.3" /><text x="330.0" y="187" text-anchor="middle" font-size="12" fill="#fff" font-weight="400">1</text><rect x="90" y="202" width="96" height="24" fill="#eaf6ef" stroke="#1a6e44" stroke-width="1.3" /><text x="138.0" y="219" text-anchor="middle" font-size="12" fill="#1c232b" font-weight="400">i=2</text><rect x="186" y="202" width="160" height="24" fill="#fff" stroke="#c3cbd4" stroke-width="1.3" stroke-dasharray="4 3"/><text x="266.0" y="219" text-anchor="middle" font-size="12" fill="#5a6570" font-weight="400">wait</text><rect x="346" y="202" width="32" height="24" fill="#1a6e44" stroke="#1a6e44" stroke-width="1.3" /><text x="362.0" y="219" text-anchor="middle" font-size="12" fill="#fff" font-weight="400">2</text><rect x="378" y="202" width="96" height="24" fill="#eaf6ef" stroke="#1a6e44" stroke-width="1.3" /><text x="426.0" y="219" text-anchor="middle" font-size="12" fill="#1c232b" font-weight="400">i=3</text><rect x="474" y="202" width="32" height="24" fill="#1a6e44" stroke="#1a6e44" stroke-width="1.3" /><text x="490.0" y="219" text-anchor="middle" font-size="12" fill="#fff" font-weight="400">3</text><rect x="90" y="234" width="96" height="24" fill="#fff4e6" stroke="#9a4a00" stroke-width="1.3" /><text x="138.0" y="251" text-anchor="middle" font-size="12" fill="#1c232b" font-weight="400">i=4</text><rect x="186" y="234" width="320" height="24" fill="#fff" stroke="#c3cbd4" stroke-width="1.3" stroke-dasharray="4 3"/><text x="346.0" y="251" text-anchor="middle" font-size="12" fill="#5a6570" font-weight="400">wait</text><rect x="506" y="234" width="32" height="24" fill="#9a4a00" stroke="#9a4a00" stroke-width="1.3" /><text x="522.0" y="251" text-anchor="middle" font-size="12" fill="#fff" font-weight="400">4</text><rect x="538" y="234" width="96" height="24" fill="#fff4e6" stroke="#9a4a00" stroke-width="1.3" /><text x="586.0" y="251" text-anchor="middle" font-size="12" fill="#1c232b" font-weight="400">i=5</text><rect x="634" y="234" width="32" height="24" fill="#9a4a00" stroke="#9a4a00" stroke-width="1.3" /><text x="650.0" y="251" text-anchor="middle" font-size="12" fill="#fff" font-weight="400">5</text><line x1="666" y1="166" x2="666" y2="266" stroke="#a3361f" stroke-width="2"/><text x="660" y="158" text-anchor="end" font-size="12" fill="#a3361f" font-weight="700">ends at 18</text><text x="90" y="290" text-anchor="middle" font-size="12" fill="#5a6570" font-weight="400">0</text><text x="154" y="290" text-anchor="middle" font-size="12" fill="#5a6570" font-weight="400">2</text><text x="218" y="290" text-anchor="middle" font-size="12" fill="#5a6570" font-weight="400">4</text><text x="282" y="290" text-anchor="middle" font-size="12" fill="#5a6570" font-weight="400">6</text><text x="346" y="290" text-anchor="middle" font-size="12" fill="#5a6570" font-weight="400">8</text><text x="410" y="290" text-anchor="middle" font-size="12" fill="#5a6570" font-weight="400">10</text><text x="474" y="290" text-anchor="middle" font-size="12" fill="#5a6570" font-weight="400">12</text><text x="538" y="290" text-anchor="middle" font-size="12" fill="#5a6570" font-weight="400">14</text><text x="602" y="290" text-anchor="middle" font-size="12" fill="#5a6570" font-weight="400">16</text><text x="666" y="290" text-anchor="middle" font-size="12" fill="#5a6570" font-weight="400">18</text></svg><figcaption>Light boxes: compute part (3 units). Dark boxes: ordered part (1 unit), labelled with i. Dashed boxes: waiting for the turn.</figcaption></figure>
+<p>With <code>static,1</code> neighbouring iterations are on different threads, so their compute parts overlap. With plain <code>static</code> (T0: 0, 1; T1: 2, 3; T2: 4, 5), T1 must wait until T0 has finished iteration 1, and T2 waits for T1. Most of the parallelism is lost. The serial time is 6 × 4 = 24.</p>
+<div class="ans" style="break-inside:avoid"><h4>Exam answer</h4><p>(a) The output is always the same:</p>
+<pre class="out" style="background:#1f2730">i=0 sq=0 T0
+i=1 sq=1 T1
+i=2 sq=4 T2
+i=3 sq=9 T0
+i=4 sq=16 T1
+i=5 sq=25 T2</pre>
+<p>(b) <code>static,1</code>: 10 units, speedup 24/10 = 2.4. Plain <code>static</code>: 18 units, speedup 24/18 = 1.33. Use a small chunk with <code>ordered</code>.</p></div>
+</article>
+
+<article class="q gen" id="q6-17"><div class="qh"><span class="badge g">GENERAL</span><span class="ref">Created for practice, not from a past paper</span><h3><span class="num">Q6.17</span>Locks: a deadlock from lock order, and the fix</h3></div>
+<div class="ask" style="break-inside:avoid"><h4>Question [8 marks]</h4><p>Two threads run these sections. (a) Explain how the program can hang. (b) Write a function <code>transfer(from, to, amt)</code> for bank accounts with one lock per account that cannot deadlock. (c) Why not use one <code>critical</code> for all transfers?</p>
+<pre>#pragma omp section                    #pragma omp section
+{ omp_set_lock(&amp;A);                    { omp_set_lock(&amp;B);
+  omp_set_lock(&amp;B);                      omp_set_lock(&amp;A);
+  /* use both */                         /* use both */
+  omp_unset_lock(&amp;B);                    omp_unset_lock(&amp;A);
+  omp_unset_lock(&amp;A); }                  omp_unset_lock(&amp;B); }</pre></div>
+<h4>Explanation</h4>
+<p>A lock is a variable that one thread can hold at a time. <code>omp_set_lock</code> waits until the lock is free, <code>omp_unset_lock</code> frees it. Every lock needs <code>omp_init_lock</code> before use and <code>omp_destroy_lock</code> at the end.</p>
+<table>
+<tr><th>Time</th><th>Thread 0</th><th>Thread 1</th></tr>
+<tr><td class="c">1</td><td>gets A</td><td>gets B</td></tr>
+<tr><td class="c">2</td><td>wants B, waits for thread 1</td><td>wants A, waits for thread 0</td></tr>
+<tr><td class="c">3</td><td colspan="2" class="c hl">each waits for the other forever: deadlock</td></tr>
+</table>
+<p>With a short sleep between the two lock calls, this program hung in a test run and had to be stopped. Without the sleep it may work many times and hang only sometimes, which makes the bug hard to find.</p>
+<p>A deadlock needs a <b>circular wait</b>. If every thread takes locks in the same global order (for example the smaller account number first), a circle is impossible.</p>
+<pre class="long">#include &lt;stdio.h&gt;
+#include &lt;omp.h&gt;
+#define ACC 4
+int bal[ACC] = {1000, 1000, 1000, 1000};
+omp_lock_t lk[ACC];
+
+void transfer(int from, int to, int amt) {
+    if (from == to) return;                    /* same lock twice would hang */
+    int lo = from &lt; to ? from : to;
+    int hi = from &lt; to ? to : from;
+    omp_set_lock(&amp;lk[lo]);                     /* always the smaller index first */
+    omp_set_lock(&amp;lk[hi]);
+    bal[from] -= amt;
+    bal[to]   += amt;
+    omp_unset_lock(&amp;lk[hi]);
+    omp_unset_lock(&amp;lk[lo]);
+}
+int main() {
+    for (int i = 0; i &lt; ACC; i++) omp_init_lock(&amp;lk[i]);
+    #pragma omp parallel for num_threads(4)
+    for (int t = 0; t &lt; 100000; t++)
+        transfer(t % ACC, (t * 7 + 3) % ACC, 1);
+    int total = 0;
+    for (int i = 0; i &lt; ACC; i++) { total += bal[i]; omp_destroy_lock(&amp;lk[i]); }
+    printf("total = %d\n", total);
+}</pre>
+<pre class="out" style="background:#1f2730">total = 4000</pre>
+<div class="ans" style="break-inside:avoid"><h4>Exam answer</h4><p>(a) Thread 0 holds A and waits for B while thread 1 holds B and waits for A. Neither can continue. (b) The <code>transfer</code> function above: lock the account with the smaller index first, then the larger, update both, unlock both. If from == to, return at once, because setting the same simple lock twice in one thread also hangs. (c) One <code>critical</code> is correct, but only one transfer can run at a time. With one lock per account, transfers on different accounts run in parallel.</p></div>
+</article>
+
+<h2 class="st">Parallelizing loops</h2>
+
+<article class="q past" id="q6-18"><div class="qh"><span class="badge">PAST PAPER</span><span class="ref">Lahore Final 2024 · Q6(a) · 4 marks</span><h3><span class="num">Q6.18</span>Parallel sum of 1 to 1000 with exactly four threads</h3></div>
+<div class="ask" style="break-inside:avoid"><h4>Question</h4><p>Parallelize the following code using OpenMP pragmas. Your parallel team must contain exactly four threads. There is no restriction on pragmas. (Instruction for all of Q6: some problems may require re-arranging the code to break the dependencies. Explicitly mention private and shared variables, reduction, and scheduling type through proper clauses. Do not take things implicitly.)</p>
+<pre>int sum=0, n=1000;
+for (int i = 1; i &lt;= n; ++i)
+{
+    sum += i;
+}
+printf("sum is: %d\n", sum);</pre></div>
+<h4>Explanation</h4>
+<p>Decide the role of each variable:</p>
+<ul>
+<li><b>i</b> is the loop counter, so each thread needs its own: <code>private(i)</code>. To name it in a clause, it must be declared before the pragma.</li>
+<li><b>n</b> is only read: <code>shared(n)</code>.</li>
+<li><b>sum</b> is updated by every iteration. If shared, it is a race. If only private, the partial sums are lost. It needs <code>reduction(+:sum)</code>.</li>
+<li><b>Schedule:</b> every iteration costs the same, so <code>schedule(static)</code> gives 250 iterations to each thread with the least overhead.</li>
+<li><b>num_threads(4)</b> asks for four threads. <code>default(none)</code> makes the compiler reject any variable that we forgot to list.</li>
+</ul>
+<table>
+<tr><th>Thread</th><th class="c">0</th><th class="c">1</th><th class="c">2</th><th class="c">3</th><th class="c">Total</th></tr>
+<tr><td>Iterations</td><td class="c">1-250</td><td class="c">251-500</td><td class="c">501-750</td><td class="c">751-1000</td><td class="c">1000</td></tr>
+<tr><td>Partial sum</td><td class="c">31375</td><td class="c">93875</td><td class="c">156375</td><td class="c">218875</td><td class="c hl">500500</td></tr>
+</table>
+<div class="ans" style="break-inside:avoid"><h4>Exam answer</h4>
+<pre>#include &lt;stdio.h&gt;
+#include &lt;omp.h&gt;
+int main() {
+    int i, sum = 0, n = 1000;
+    #pragma omp parallel for num_threads(4) default(none) \
+            private(i) shared(n) reduction(+:sum) schedule(static)
+    for (i = 1; i &lt;= n; ++i) {
+        sum += i;
+    }
+    printf("sum is: %d\n", sum);
+}</pre>
+<pre class="out" style="background:#1f2730">sum is: 500500</pre></div>
+<div class="trap"><h4>Common mistake</h4><p>Listing sum in both <code>shared</code> and <code>reduction</code>. A variable can appear in only one of them, and the compiler gives an error.</p></div>
+</article>
+
+<article class="q past" id="q6-19"><div class="qh"><span class="badge">PAST PAPER</span><span class="ref">Lahore Final 2022 · Section B Q3 · 10 marks, and Lahore Final 2024 · Q6(b) · 4 marks</span><h3><span class="num">Q6.19</span>Break the dependence in brr[i] = brr[i-1] + 1</h3></div>
+<div class="ask" style="break-inside:avoid"><h4>Question</h4><p>Parallelize the following piece of code using OpenMP with a team of 8 threads. (2022 hint: sometimes the parallelism is not inherent in the original formulation. 2024: explicitly mention private and shared variables, reduction, and scheduling type through proper clauses.)</p>
+<pre>int brr[1000];
+int i;
+brr[0]=5;
+for (i = 1; i &lt; 1000; ++i)
+{
+    brr[i]=brr[i-1]+1;
+}
+printf("Sum at last index=%d\n", brr[999]);</pre></div>
+<h4>Explanation</h4>
+<ol>
+<li><b>Find the problem.</b> Iteration i reads brr[i-1], which iteration i-1 writes. This is a <b>loop-carried flow dependence</b> (read after write) of distance 1. If we only add <code>parallel for</code>, thread 1 starts at brr[125] and reads brr[124] before thread 0 has computed it. The result is garbage.</li>
+<li><b>Find a formula.</b> Write out the first values: brr[0] = 5, brr[1] = 6, brr[2] = 7, brr[3] = 8. Each step adds 1, so after i steps <b>brr[i] = 5 + i</b>.</li>
+<li><b>Use it.</b> Now each iteration needs only its own i. The dependence is gone and any schedule is correct.</li>
+<li><b>Clauses.</b> i private, brr shared (each thread writes different elements), static schedule: 1000 / 8 = 125 iterations per thread. No reduction is needed, because no variable collects a result from all iterations.</li>
+</ol>
+<div class="ans" style="break-inside:avoid"><h4>Exam answer</h4><p>The loop has a flow dependence of distance 1, so it cannot be parallelized as written. Since brr[0] = 5 and each element is 1 more than the previous one, brr[i] = 5 + i.</p>
+<pre>#include &lt;stdio.h&gt;
+#include &lt;omp.h&gt;
+int main() {
+    int brr[1000];
+    int i;
+    #pragma omp parallel for num_threads(8) default(none) \
+            private(i) shared(brr) schedule(static)
+    for (i = 0; i &lt; 1000; ++i) {
+        brr[i] = 5 + i;          /* no brr[i-1] any more */
+    }
+    printf("Sum at last index=%d\n", brr[999]);
+}</pre>
+<pre class="out" style="background:#1f2730">Sum at last index=1004</pre>
+<p>Check: brr[999] = 5 + 999 = 1004, the same as the serial code. For the 2024 version also write: "reduction is not needed here".</p></div>
+<div class="trap"><h4>Common mistake</h4><p>Putting <code>critical</code> or <code>ordered</code> around the statement. <code>critical</code> does not fix the order, so the result is still wrong. <code>ordered</code> gives the right result, but the loop then runs serially.</p></div>
+</article>
+
+<article class="q past" id="q6-20"><div class="qh"><span class="badge">PAST PAPER</span><span class="ref">Islamabad Final 2025 · Q3.1(a-e) · 2 marks each, 10 marks</span><h3><span class="num">Q6.20</span>Is each loop suitable for parallelization?</h3></div>
+<div class="ask" style="break-inside:avoid"><h4>Question</h4><p>For each of the following code segments (parts a to e), indicate whether it is suitable for parallelization. Provide a brief justification for your answer in each case.</p>
+<pre>/* a */
+#pragma omp parallel for
+for (i = 0; i &lt; n; i++) {
+    a[i] = foo(i);
+    if (a[i] &lt; b[i]) break;
+}
+
+/* b */
+dotp = 0;
+#pragma omp parallel for
+for (i = 0; i &lt; n; i++)
+    dotp += a[i] * b[i];</pre>
+<pre>/* c */
+#pragma omp parallel for
+for (i = 0; i &lt; n; i++) {
+    a[i] = foo(i);
+    if (a[i] &lt; b[i]) a[i] = b[i];
+}
+
+/* d */
+flag = 0;
+#pragma omp parallel for
+for (i = 0; (i &lt; n) &amp;&amp; (!flag); i++) {
+    a[i] = 2.3 * i;
+    if (a[i] &lt; b[i])
+        flag = 1;
+}
+
+/* e */
+#pragma omp parallel for
+for (i = k; i &lt; n; i++)
+    a[i] = b * a[i - k];</pre></div>
+<h4>Explanation</h4>
+<p>Two tests. (1) <b>Canonical form:</b> OpenMP must know the number of iterations before the loop starts. So the condition must be a simple test such as <code>i &lt; n</code>, and there can be no <code>break</code>. (2) <b>Independence:</b> no iteration may use data that another iteration writes.</p>
+<ul>
+<li><b>a.</b> <code>break</code> leaves the loop early. The number of iterations is not known, and the threads working on later iterations cannot be stopped. The compiler rejects it.</li>
+<li><b>b.</b> <code>dotp</code> is shared and all threads update it: a race. The operation is a sum, so <code>reduction(+:dotp)</code> makes it correct.</li>
+<li><b>c.</b> Iteration i touches only a[i] and b[i], and the <code>if</code> has no jump out of the loop. This is safe if <code>foo</code> has no side effects, meaning it does not change shared data.</li>
+<li><b>d.</b> The loop condition uses <code>flag</code>, which changes inside the loop, so the loop is not in canonical form and does not compile. It also has the same early-exit idea as a, and a race on <code>flag</code>.</li>
+<li><b>e.</b> Iteration i reads a[i-k], which iteration i-k writes. This is a flow dependence of distance k. If k = 0, each iteration uses only its own a[i], so it is safe.</li>
+</ul>
+<div class="ans" style="break-inside:avoid"><h4>Exam answer</h4><table>
+<tr><th>Part</th><th>Suitable?</th><th>Justification</th></tr>
+<tr><td class="c">a</td><td class="no">No</td><td><code>break</code> is not allowed in an <code>omp for</code> loop: the iteration count must be known in advance.</td></tr>
+<tr><td class="c">b</td><td class="no">Not as written</td><td>Race on shared <code>dotp</code>. Suitable after adding <code>reduction(+:dotp)</code>.</td></tr>
+<tr><td class="c">c</td><td class="yes">Yes</td><td>Each iteration uses only a[i] and b[i], assuming <code>foo</code> has no side effects.</td></tr>
+<tr><td class="c">d</td><td class="no">No</td><td>The condition depends on <code>flag</code>, so the loop is not in canonical form. <code>flag</code> is also shared and written by any thread.</td></tr>
+<tr><td class="c">e</td><td>Depends on k</td><td>k = 0: suitable. k &gt; 0: flow dependence of distance k, so in general not suitable.</td></tr>
+</table></div>
+<h4>Extra detail for part e</h4>
+<p>The printed key says only "k = 0 suitable, k &gt; 0 not suitable". There is one more safe case. The loop writes a[k .. n-1] and reads a[0 .. n-1-k]. If n-1-k &lt; k, that is <b>n ≤ 2k</b>, the two ranges do not overlap, and no iteration reads a value that the loop writes. In a test with n = 1000, 200 runs each on 4 threads, k = 1 was wrong every time, while k = 0 and k = 500 were always correct. For full marks write the key's answer, and add this case as a remark.</p>
+</article>
+
+<article class="q past" id="q6-21"><div class="qh"><span class="badge">PAST PAPER</span><span class="ref">Islamabad Final 2025 · Q3.2 · 5 marks</span><h3><span class="num">Q6.21</span>Remove the dependence in a[i] = a[i-1] + i</h3></div>
+<div class="ask" style="break-inside:avoid"><h4>Question</h4><p>The loop below performs a sequential computation where each iteration depends on the result of the previous one. Since the value of a[i] is derived from a[i-1], there is a loop-carried dependency that prevents straightforward parallelization.</p>
+<pre>a[0] = 0;
+for (i = 1; i &lt; n; i++){
+    a[i] = a[i-1] + i;
+    printf("Iteration %d:= %d\n", i, a[i]);
+}</pre>
+<p>How can you modify this loop with the aim of parallelizing it using the OpenMP pragma parallel for, without changing the meaning of the program? Hint: note that this loop is initializing an array.</p></div>
+<h4>Explanation</h4>
+<p>Expand the recurrence until a[i-1] disappears:</p>
+<p>a[i] = a[i-1] + i = a[i-2] + (i-1) + i = ... = a[0] + 1 + 2 + ... + i = <b>i(i+1)/2</b></p>
+<table>
+<tr><th>i</th><th class="c">0</th><th class="c">1</th><th class="c">2</th><th class="c">3</th><th class="c">4</th><th class="c">5</th></tr>
+<tr><td>Serial a[i-1] + i</td><td class="c">0</td><td class="c">1</td><td class="c">3</td><td class="c">6</td><td class="c">10</td><td class="c">15</td></tr>
+<tr><td>i(i+1)/2</td><td class="c">0</td><td class="c">1</td><td class="c">3</td><td class="c">6</td><td class="c">10</td><td class="c">15</td></tr>
+</table>
+<p>Each element now depends only on i. The <code>printf</code> is a second problem: inside the parallel loop the lines would come out in a mixed order, so the output would differ from the original program. Print in a separate serial loop. The printed key gives only the first loop and leaves the printing out.</p>
+<div class="ans" style="break-inside:avoid"><h4>Exam answer</h4>
+<pre>#pragma omp parallel for
+for (int i = 0; i &lt; n; i++)
+    a[i] = i * (i + 1) / 2;        /* closed form, no a[i-1] */
+
+for (int i = 1; i &lt; n; i++)        /* serial: keeps the print order */
+    printf("Iteration %d:= %d\n", i, a[i]);</pre>
+<p>With n = 8 this prints 1, 3, 6, 10, 15, 21, 28 for iterations 1 to 7, the same as the serial loop.</p></div>
+</article>
+<article class="q gen" id="q6-22"><div class="qh"><span class="badge g">GENERAL</span><span class="ref">Created for practice, not from a past paper</span><h3><span class="num">Q6.22</span>Remove three kinds of dependence</h3></div>
+<div class="ask" style="break-inside:avoid"><h4>Question [9 marks]</h4><p>Name the problem that prevents each loop from running in parallel, and rewrite it so that <code>parallel for</code> is correct.</p>
+<pre>/* a */  k = 0;
+         for (i = 0; i &lt; n; i++) { k = k + 2; y[k] = x[i]; }
+
+/* b */  for (i = 0; i &lt; n; i++) a[i] = a[i+1] + b[i];
+
+/* c */  for (i = 0; i &lt; n; i++) { t = p[i]; p[i] = q[i]; q[i] = t; }</pre></div>
+<h4>Explanation</h4>
+<ul>
+<li><b>a. Induction variable.</b> k grows by a fixed step in every iteration, so each k depends on the previous one. But its value can be computed from i: after iteration i, k = 2(i+1). Replace it. If k is used after the loop, set k = 2n.</li>
+<li><b>b. Anti-dependence</b> (write after read). Iteration i needs the <b>old</b> a[i+1], and iteration i+1 overwrites it. With n = 8 and 4 threads, T0 has i = 0, 1 and needs the old a[2], but T1 may already have changed a[2]. No value is passed from one iteration to the next, so a copy of the old array removes the problem.</li>
+<li><b>c. Temporary scalar.</b> t is shared, so one thread can overwrite t between another thread's write and read. t is only a temporary inside one iteration, so make it private.</li>
+</ul>
+<table>
+<tr><th>Dependence</th><th>Meaning</th><th>Can it be removed?</th></tr>
+<tr><td>Flow (read after write)</td><td>an iteration needs a value computed by an earlier one</td><td>only by changing the algorithm: closed form, reduction, prefix sum</td></tr>
+<tr><td>Anti (write after read)</td><td>an iteration overwrites a value that an earlier one still has to read</td><td>yes: read from a copy</td></tr>
+<tr><td>Output (write after write)</td><td>two iterations write the same place</td><td>yes: private, or lastprivate if the final value is needed</td></tr>
+</table>
+<div class="ans" style="break-inside:avoid"><h4>Exam answer</h4>
+<pre>/* a: replace k by a formula in i */
+#pragma omp parallel for
+for (i = 0; i &lt; n; i++) y[2*(i+1)] = x[i];
+k = 2 * n;
+
+/* b: read from a copy of the old values */
+#pragma omp parallel
+{
+    #pragma omp for
+    for (i = 0; i &lt;= n; i++) old[i] = a[i];
+    #pragma omp for                    /* the barrier above is needed */
+    for (i = 0; i &lt; n; i++) a[i] = old[i+1] + b[i];
+}
+
+/* c: private temporary */
+#pragma omp parallel for private(t)
+for (i = 0; i &lt; n; i++) { t = p[i]; p[i] = q[i]; q[i] = t; }</pre>
+<p>Test for (b) with a = 1..9 and all b = 10: the result is 12 13 14 15 16 17 18 19 9, the same as the serial loop.</p></div>
+</article>
+
+<article class="q gen" id="q6-23"><div class="qh"><span class="badge g">GENERAL</span><span class="ref">Created for practice, not from a past paper</span><h3><span class="num">Q6.23</span>Maximum of an array and its index</h3></div>
+<div class="ask" style="break-inside:avoid"><h4>Question [7 marks]</h4><p>Write an OpenMP program that finds the maximum of an array <b>and the index</b> where it occurs (the smallest index if it occurs more than once). Use a = {12, 7, 45, 3, 45, 20, 8, 31}. Why is <code>reduction(max:max)</code> not enough, and what is wrong with this version?</p>
+<pre>#pragma omp parallel for
+for (i = 1; i &lt; n; i++)
+    if (a[i] &gt; max) { max = a[i]; idx = i; }</pre></div>
+<h4>Explanation</h4>
+<ul>
+<li><b>The given version has a race.</b> The test and the two writes are separate steps. Suppose max = 12. T0 tests 45 &gt; 12 and T1 tests 20 &gt; 12, both true. T0 writes 45, then T1 writes 20. The maximum is lost. max and idx can even come from different threads.</li>
+<li><code>reduction(max:max)</code> gives the correct value, but the index does not take part in the reduction.</li>
+<li>A <code>critical</code> around the whole <code>if</code> is correct, but every iteration waits for the lock, so there is no speedup.</li>
+<li><b>Good method:</b> each thread finds its own local maximum without any lock. Then each thread enters <code>critical</code> once to compare its result with the global one.</li>
+</ul>
+<table>
+<tr><th>Thread (example split)</th><th>Iterations</th><th>Local max, index</th></tr>
+<tr><td class="c">T0</td><td>1, 2</td><td>45 at 2</td></tr>
+<tr><td class="c">T1</td><td>3, 4</td><td>45 at 4</td></tr>
+<tr><td class="c">T2</td><td>5, 6</td><td>20 at 5</td></tr>
+<tr><td class="c">T3</td><td>7</td><td>31 at 7</td></tr>
+</table>
+<p>The threads can enter <code>critical</code> in any order. If T1 comes first, idx is 4, and when T0 comes the values are equal, so the test <code>lidx &lt; idx</code> changes it to 2.</p>
+<div class="ans" style="break-inside:avoid"><h4>Exam answer</h4>
+<pre>#include &lt;stdio.h&gt;
+#include &lt;omp.h&gt;
+int main() {
+    int a[8] = {12, 7, 45, 3, 45, 20, 8, 31}, n = 8;
+    int max = a[0], idx = 0;
+
+    #pragma omp parallel num_threads(4) shared(a, n, max, idx)
+    {
+        int lmax = a[0], lidx = 0;            /* private to each thread */
+
+        #pragma omp for nowait
+        for (int i = 1; i &lt; n; i++)
+            if (a[i] &gt; lmax) { lmax = a[i]; lidx = i; }
+
+        #pragma omp critical                  /* once per thread */
+        if (lmax &gt; max || (lmax == max &amp;&amp; lidx &lt; idx)) {
+            max = lmax; idx = lidx;
+        }
+    }
+    printf("max=%d at index %d\n", max, idx);
+}</pre>
+<pre class="out" style="background:#1f2730">max=45 at index 2</pre>
+<p><code>nowait</code> is safe, because each thread merges only its own local result. The barrier at the end of the parallel region makes max and idx final before the printf.</p></div>
+</article>
+
+<article class="q gen" id="q6-24"><div class="qh"><span class="badge g">GENERAL</span><span class="ref">Created for practice, not from a past paper</span><h3><span class="num">Q6.24</span>Matrix multiplication: find the bug, then use collapse(2)</h3></div>
+<div class="ask" style="break-inside:avoid"><h4>Question [8 marks]</h4><p>(a) This program gives wrong answers. Find the bug and fix it. (b) A is 2 × 1000, B is 1000 × 1000 and there are 8 threads. Why is the speedup at most 2, and how does <code>collapse(2)</code> help? (c) Can we write <code>collapse(3)</code>?</p>
+<pre>int i, j, k;
+#pragma omp parallel for num_threads(8)
+for (i = 0; i &lt; n; i++)
+    for (j = 0; j &lt; m; j++) {
+        c[i][j] = 0;
+        for (k = 0; k &lt; r; k++)
+            c[i][j] += a[i][k] * b[k][j];
+    }</pre></div>
+<h4>Explanation</h4>
+<p><b>(a)</b> Only the variable of the loop directly under the pragma (<code>i</code>) becomes private automatically. In C, <code>j</code> and <code>k</code> are declared outside, so they are <b>shared</b>. All threads increase the same j and k, and cells are skipped or mixed. In a test with 100 × 100 matrices and 4 threads:</p>
+<pre class="out" style="background:#1f2730">shared j,k : 8522 wrong cells of 10000
+private j,k: 0 wrong cells
+collapse(2): 0 wrong cells</pre>
+<p>The number of wrong cells changes in each run. <code>c</code> itself is safe as shared, because each (i, j) is written by one thread.</p>
+<p><b>(b)</b> <code>parallel for</code> divides only the i loop. With n = 2 rows there are 2 iterations, so 2 threads work and 6 are idle. <code>collapse(2)</code> joins the i and j loops into one loop of 2 × 1000 = 2000 iterations, which gives 250 per thread.</p>
+<p><b>(c)</b> No. <code>collapse</code> needs perfectly nested loops, and <code>c[i][j] = 0</code> stands between the j and k loops. Also, different k would update the same c[i][j] in different threads, which is a race.</p>
+<div class="ans" style="break-inside:avoid"><h4>Exam answer</h4><p>(a) j and k are shared: a race. Declare them private. (b) Only 2 iterations of i exist, so at most 2 threads have work. <code>collapse(2)</code> gives 2000 iterations. (c) No: the loops are not perfectly nested, and there would be a race on c[i][j].</p>
+<pre>#pragma omp parallel for num_threads(8) collapse(2) private(k) shared(a,b,c)
+for (i = 0; i &lt; n; i++)
+    for (j = 0; j &lt; m; j++) {
+        c[i][j] = 0;
+        for (k = 0; k &lt; r; k++)
+            c[i][j] += a[i][k] * b[k][j];
+    }</pre>
+<p>With <code>collapse(2)</code> both i and j are private automatically. Without collapse, write <code>private(j, k)</code>.</p></div>
+</article>
+
+<article class="q gen" id="q6-25"><div class="qh"><span class="badge g">GENERAL</span><span class="ref">Created for practice, not from a past paper</span><h3><span class="num">Q6.25</span>Pi by integration, timing, speedup and efficiency</h3></div>
+<div class="ask" style="break-inside:avoid"><h4>Question [10 marks]</h4><p>π is the area under 4 / (1 + x<sup>2</sup>) from x = 0 to 1. (a) Write an OpenMP program that computes it with n rectangles and measures the time. (b) The measured times are below. Calculate speedup, efficiency and the Karp-Flatt metric, and comment.</p>
+<table><tr><th>Threads p</th><td class="c">1</td><td class="c">2</td><td class="c">4</td><td class="c">8</td></tr><tr><th>Time (s)</th><td class="c">8.0</td><td class="c">4.2</td><td class="c">2.4</td><td class="c">1.6</td></tr></table></div>
+<h4>Explanation, part (a)</h4>
+<p>Divide [0, 1] into n strips of width h = 1/n. The middle of strip i is x = (i + 0.5)h. The area is h × (sum of all heights). The strips are independent, and the only shared result is the sum, so use a reduction. x must be private, so declare it inside the loop. <code>omp_get_wtime()</code> returns the real (wall clock) time in seconds. Do not use <code>clock()</code>: it adds the CPU time of all threads, so the parallel version looks as slow as the serial one.</p>
+<pre>#include &lt;stdio.h&gt;
+#include &lt;omp.h&gt;
+int main() {
+    long n = 200000000;
+    double h = 1.0 / n;
+    for (int p = 1; p &lt;= 4; p *= 2) {
+        double sum = 0.0, start = omp_get_wtime();
+        #pragma omp parallel for num_threads(p) reduction(+:sum) schedule(static)
+        for (long i = 0; i &lt; n; i++) {
+            double x = (i + 0.5) * h;         /* private: declared inside */
+            sum += 4.0 / (1.0 + x * x);
+        }
+        double pi = h * sum;
+        printf("p=%d pi=%.10f time=%.2f s\n", p, pi, omp_get_wtime() - start);
+    }
+}</pre>
+<p>Sample run on a 4-core laptop (times depend on the machine):</p>
+<pre class="out" style="background:#1f2730">p=1 pi=3.1415926536 time=2.54 s
+p=2 pi=3.1415926536 time=1.26 s
+p=4 pi=3.1415926536 time=0.65 s</pre>
+<h4>Explanation, part (b)</h4>
+<p>Speedup S = T<sub>1</sub> / T<sub>p</sub>. Efficiency E = S / p. Karp-Flatt e = (1/S - 1/p) / (1 - 1/p), the serial fraction found from measurements.</p>
+<table>
+<tr><th>p</th><th>S</th><th>E</th><th>e</th></tr>
+<tr><td class="c">2</td><td>8.0 / 4.2 = 1.90</td><td>0.95</td><td>(0.525 - 0.5) / 0.5 = 0.050</td></tr>
+<tr><td class="c">4</td><td>8.0 / 2.4 = 3.33</td><td>0.83</td><td>(0.3 - 0.25) / 0.75 = 0.067</td></tr>
+<tr><td class="c">8</td><td>8.0 / 1.6 = 5.00</td><td>0.63</td><td>(0.2 - 0.125) / 0.875 = 0.086</td></tr>
+</table>
+<div class="ans" style="break-inside:avoid"><h4>Exam answer</h4><p>(a) The program above. The key line is <code>#pragma omp parallel for reduction(+:sum)</code>, with x declared inside the loop. (b) S = 1.90, 3.33, 5.00 and E = 95%, 83%, 63%. Efficiency falls as p grows. e also grows (0.050, 0.067, 0.086). If the only problem were a fixed serial part, e would stay constant, so the loss also comes from parallel overhead: creating threads, synchronization and memory traffic.</p></div>
+</article>
+
+<article class="q gen" id="q6-26"><div class="qh"><span class="badge g">GENERAL</span><span class="ref">Created for practice, not from a past paper</span><h3><span class="num">Q6.26</span>Parallel prefix sum by blocks (two passes)</h3></div>
+<div class="ask" style="break-inside:avoid"><h4>Question [10 marks]</h4><p>The loop <code>s[i] = s[i-1] + a[i]</code> computes prefix sums. The array a holds arbitrary input, so there is no closed form. Write an OpenMP program for it, trace it on a = {3, 1, 4, 1, 5, 9, 2, 6} with 4 threads, and give the time complexity.</p></div>
+<h4>Explanation</h4>
+<p>The formula trick of the brr question does not work here, because a[i] is not a function of i. A <code>reduction</code> gives only the final total, not all the partial sums. The method is:</p>
+<ol>
+<li><b>Pass 1 (parallel).</b> Each thread computes the prefix sums of its own block, as if the block started from 0. It stores its block total.</li>
+<li><b>Offsets (one thread).</b> The offset of thread t is the sum of the totals of threads 0 to t-1.</li>
+<li><b>Pass 2 (parallel).</b> Each thread adds its offset to all elements of its block.</li>
+</ol>
+<figure><svg viewBox="0 0 670 254"><defs><marker id="t06-ps0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#1f4e8c"/></marker><marker id="t06-ps1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#1a6e44"/></marker><marker id="t06-ps2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#9a4a00"/></marker><marker id="t06-ps3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#a3361f"/></marker></defs><text x="192" y="18" text-anchor="middle" font-size="13" fill="#1f4e8c" font-weight="700">thread 0</text><text x="322" y="18" text-anchor="middle" font-size="13" fill="#1a6e44" font-weight="700">thread 1</text><text x="452" y="18" text-anchor="middle" font-size="13" fill="#9a4a00" font-weight="700">thread 2</text><text x="582" y="18" text-anchor="middle" font-size="13" fill="#a3361f" font-weight="700">thread 3</text><text x="120" y="50" text-anchor="end" font-size="13" fill="#1c232b" font-weight="700">input a</text><rect x="134" y="28" width="58" height="34" fill="#edf3fb" stroke="#1f4e8c" stroke-width="1.3" /><text x="163" y="51" text-anchor="middle" font-size="14" fill="#1c232b" font-weight="400">3</text><rect x="192" y="28" width="58" height="34" fill="#edf3fb" stroke="#1f4e8c" stroke-width="1.3" /><text x="221" y="51" text-anchor="middle" font-size="14" fill="#1c232b" font-weight="400">1</text><rect x="264" y="28" width="58" height="34" fill="#eaf6ef" stroke="#1a6e44" stroke-width="1.3" /><text x="293" y="51" text-anchor="middle" font-size="14" fill="#1c232b" font-weight="400">4</text><rect x="322" y="28" width="58" height="34" fill="#eaf6ef" stroke="#1a6e44" stroke-width="1.3" /><text x="351" y="51" text-anchor="middle" font-size="14" fill="#1c232b" font-weight="400">1</text><rect x="394" y="28" width="58" height="34" fill="#fff4e6" stroke="#9a4a00" stroke-width="1.3" /><text x="423" y="51" text-anchor="middle" font-size="14" fill="#1c232b" font-weight="400">5</text><rect x="452" y="28" width="58" height="34" fill="#fff4e6" stroke="#9a4a00" stroke-width="1.3" /><text x="481" y="51" text-anchor="middle" font-size="14" fill="#1c232b" font-weight="400">9</text><rect x="524" y="28" width="58" height="34" fill="#fcefeb" stroke="#a3361f" stroke-width="1.3" /><text x="553" y="51" text-anchor="middle" font-size="14" fill="#1c232b" font-weight="400">2</text><rect x="582" y="28" width="58" height="34" fill="#fcefeb" stroke="#a3361f" stroke-width="1.3" /><text x="611" y="51" text-anchor="middle" font-size="14" fill="#1c232b" font-weight="400">6</text><text x="120" y="120" text-anchor="end" font-size="13" fill="#1c232b" font-weight="700">after pass 1</text><rect x="134" y="98" width="58" height="34" fill="#edf3fb" stroke="#1f4e8c" stroke-width="1.3" /><text x="163" y="121" text-anchor="middle" font-size="14" fill="#1c232b" font-weight="400">3</text><rect x="192" y="98" width="58" height="34" fill="#edf3fb" stroke="#1f4e8c" stroke-width="1.3" /><text x="221" y="121" text-anchor="middle" font-size="14" fill="#1c232b" font-weight="400">4</text><rect x="264" y="98" width="58" height="34" fill="#eaf6ef" stroke="#1a6e44" stroke-width="1.3" /><text x="293" y="121" text-anchor="middle" font-size="14" fill="#1c232b" font-weight="400">4</text><rect x="322" y="98" width="58" height="34" fill="#eaf6ef" stroke="#1a6e44" stroke-width="1.3" /><text x="351" y="121" text-anchor="middle" font-size="14" fill="#1c232b" font-weight="400">5</text><rect x="394" y="98" width="58" height="34" fill="#fff4e6" stroke="#9a4a00" stroke-width="1.3" /><text x="423" y="121" text-anchor="middle" font-size="14" fill="#1c232b" font-weight="400">5</text><rect x="452" y="98" width="58" height="34" fill="#fff4e6" stroke="#9a4a00" stroke-width="1.3" /><text x="481" y="121" text-anchor="middle" font-size="14" fill="#1c232b" font-weight="400">14</text><rect x="524" y="98" width="58" height="34" fill="#fcefeb" stroke="#a3361f" stroke-width="1.3" /><text x="553" y="121" text-anchor="middle" font-size="14" fill="#1c232b" font-weight="400">2</text><rect x="582" y="98" width="58" height="34" fill="#fcefeb" stroke="#a3361f" stroke-width="1.3" /><text x="611" y="121" text-anchor="middle" font-size="14" fill="#1c232b" font-weight="400">8</text><text x="120" y="232" text-anchor="end" font-size="13" fill="#1c232b" font-weight="700">after pass 2</text><rect x="134" y="210" width="58" height="34" fill="#edf3fb" stroke="#1f4e8c" stroke-width="1.3" /><text x="163" y="233" text-anchor="middle" font-size="14" fill="#1c232b" font-weight="700">3</text><rect x="192" y="210" width="58" height="34" fill="#edf3fb" stroke="#1f4e8c" stroke-width="1.3" /><text x="221" y="233" text-anchor="middle" font-size="14" fill="#1c232b" font-weight="700">4</text><rect x="264" y="210" width="58" height="34" fill="#eaf6ef" stroke="#1a6e44" stroke-width="1.3" /><text x="293" y="233" text-anchor="middle" font-size="14" fill="#1c232b" font-weight="700">8</text><rect x="322" y="210" width="58" height="34" fill="#eaf6ef" stroke="#1a6e44" stroke-width="1.3" /><text x="351" y="233" text-anchor="middle" font-size="14" fill="#1c232b" font-weight="700">9</text><rect x="394" y="210" width="58" height="34" fill="#fff4e6" stroke="#9a4a00" stroke-width="1.3" /><text x="423" y="233" text-anchor="middle" font-size="14" fill="#1c232b" font-weight="700">14</text><rect x="452" y="210" width="58" height="34" fill="#fff4e6" stroke="#9a4a00" stroke-width="1.3" /><text x="481" y="233" text-anchor="middle" font-size="14" fill="#1c232b" font-weight="700">23</text><rect x="524" y="210" width="58" height="34" fill="#fcefeb" stroke="#a3361f" stroke-width="1.3" /><text x="553" y="233" text-anchor="middle" font-size="14" fill="#1c232b" font-weight="700">25</text><rect x="582" y="210" width="58" height="34" fill="#fcefeb" stroke="#a3361f" stroke-width="1.3" /><text x="611" y="233" text-anchor="middle" font-size="14" fill="#1c232b" font-weight="700">31</text><text x="192" y="86" text-anchor="middle" font-size="12" fill="#5a6570" font-weight="400">local prefix sum</text><text x="192" y="160" text-anchor="middle" font-size="13" fill="#1f4e8c" font-weight="400">total 4</text><text x="192" y="184" text-anchor="middle" font-size="13" fill="#1f4e8c" font-weight="700">offset 0</text><line x1="192" y1="189" x2="192" y2="206" stroke="#1f4e8c" stroke-width="1.5" marker-end="url(#t06-ps0)"/><text x="322" y="86" text-anchor="middle" font-size="12" fill="#5a6570" font-weight="400">local prefix sum</text><text x="322" y="160" text-anchor="middle" font-size="13" fill="#1a6e44" font-weight="400">total 5</text><text x="322" y="184" text-anchor="middle" font-size="13" fill="#1a6e44" font-weight="700">offset 4</text><line x1="322" y1="189" x2="322" y2="206" stroke="#1a6e44" stroke-width="1.5" marker-end="url(#t06-ps1)"/><text x="452" y="86" text-anchor="middle" font-size="12" fill="#5a6570" font-weight="400">local prefix sum</text><text x="452" y="160" text-anchor="middle" font-size="13" fill="#9a4a00" font-weight="400">total 14</text><text x="452" y="184" text-anchor="middle" font-size="13" fill="#9a4a00" font-weight="700">offset 9</text><line x1="452" y1="189" x2="452" y2="206" stroke="#9a4a00" stroke-width="1.5" marker-end="url(#t06-ps2)"/><text x="582" y="86" text-anchor="middle" font-size="12" fill="#5a6570" font-weight="400">local prefix sum</text><text x="582" y="160" text-anchor="middle" font-size="13" fill="#a3361f" font-weight="400">total 8</text><text x="582" y="184" text-anchor="middle" font-size="13" fill="#a3361f" font-weight="700">offset 23</text><line x1="582" y1="189" x2="582" y2="206" stroke="#a3361f" stroke-width="1.5" marker-end="url(#t06-ps3)"/></svg><figcaption>The offset of a thread is the sum of the totals of all threads before it: 0, 4, 4+5 = 9, 4+5+14 = 23.</figcaption></figure>
+<div class="ans" style="break-inside:avoid"><h4>Exam answer</h4>
+<pre class="long">#include &lt;stdio.h&gt;
+#include &lt;omp.h&gt;
+int main() {
+    int a[8] = {3, 1, 4, 1, 5, 9, 2, 6}, s[8], n = 8;
+    int off[5] = {0};                         /* off[t+1] = total of block t */
+
+    #pragma omp parallel num_threads(4)
+    {
+        int t = omp_get_thread_num(), p = omp_get_num_threads();
+        int lo = t * n / p, hi = (t + 1) * n / p, sum = 0;
+
+        for (int i = lo; i &lt; hi; i++) {       /* pass 1: local prefix sums */
+            sum += a[i];
+            s[i] = sum;
+        }
+        off[t + 1] = sum;
+        #pragma omp barrier                   /* all totals must be ready  */
+
+        #pragma omp single                    /* prefix sum of the totals  */
+        for (int k = 1; k &lt;= p; k++) off[k] += off[k - 1];
+                                              /* implicit barrier here     */
+        for (int i = lo; i &lt; hi; i++)         /* pass 2: add the offset    */
+            s[i] += off[t];
+    }
+    for (int i = 0; i &lt; n; i++) printf("%d ", s[i]);
+    printf("\n");
+}</pre>
+<pre class="out" style="background:#1f2730">3 4 8 9 14 23 25 31</pre>
+<p><b>Time:</b> pass 1 is n/p, the offsets take p, pass 2 is n/p, so T<sub>p</sub> = Θ(n/p + p). The array is processed twice, so the speedup is at most about p/2: with 4 threads, about 2.</p></div>
+<div class="trap"><h4>Common mistake</h4><p>Forgetting the barrier after pass 1. <code>single</code> has a barrier at its end but not at its start, so the thread that enters it could read totals that other threads have not written yet.</p></div>
+</article>
+
+<h2 class="st">Advanced topics</h2>
+
+<article class="q gen" id="q6-27"><div class="qh"><span class="badge g">GENERAL</span><span class="ref">Created for practice, not from a past paper</span><h3><span class="num">Q6.27</span>Tasks: recursive Fibonacci</h3></div>
+<div class="ask" style="break-inside:avoid"><h4>Question [8 marks]</h4>
+<pre>#include &lt;stdio.h&gt;
+#include &lt;omp.h&gt;
+int fib(int n) {
+    int x, y;
+    if (n &lt; 2) return n;
+    #pragma omp task shared(x)
+    x = fib(n - 1);
+    #pragma omp task shared(y)
+    y = fib(n - 2);
+    #pragma omp taskwait
+    return x + y;
+}
+int main() {
+    #pragma omp parallel num_threads(4)
+    {
+        #pragma omp single
+        printf("fib(10) = %d\n", fib(10));
+    }
+}</pre>
+<p>(a) Why is <code>single</code> needed? What is printed without it? (b) Why is <code>taskwait</code> needed? (c) Why <code>shared(x)</code>? (d) How many tasks are created for fib(4)? (e) This version is slower than serial code. How do you improve it?</p></div>
+<h4>Explanation</h4>
+<p>A <b>task</b> is a piece of work that is put in a pool. Any free thread of the team can execute it, now or later. Tasks fit recursion and linked lists, where there is no counted loop for <code>omp for</code>.</p>
+<p>One thread enters <code>single</code> and starts the recursion. The other three wait at the barrier at the end of <code>single</code>, and while they wait they execute tasks from the pool. This is how the work becomes parallel.</p>
+<p>Number of calls: C(n) = 1 + C(n-1) + C(n-2) with C(0) = C(1) = 1. So C(2) = 3, C(3) = 5, C(4) = 9. Every call except the first is a task: 9 - 1 = 8 tasks.</p>
+<figure><svg viewBox="0 0 700 244"><line x1="350" y1="43" x2="210" y2="77" stroke="#5a6570" stroke-width="1.4"/><line x1="350" y1="43" x2="500" y2="77" stroke="#5a6570" stroke-width="1.4"/><line x1="210" y1="107" x2="120" y2="141" stroke="#5a6570" stroke-width="1.4"/><line x1="210" y1="107" x2="290" y2="141" stroke="#5a6570" stroke-width="1.4"/><line x1="500" y1="107" x2="440" y2="141" stroke="#5a6570" stroke-width="1.4"/><line x1="500" y1="107" x2="560" y2="141" stroke="#5a6570" stroke-width="1.4"/><line x1="120" y1="171" x2="70" y2="205" stroke="#5a6570" stroke-width="1.4"/><line x1="120" y1="171" x2="170" y2="205" stroke="#5a6570" stroke-width="1.4"/><rect x="316" y="13" width="68" height="30" rx="6" fill="#edf3fb" stroke="#1f4e8c" stroke-width="1.3"/><text x="350" y="33" text-anchor="middle" font-size="13" fill="#1f4e8c" font-weight="700">fib(4)</text><rect x="176" y="77" width="68" height="30" rx="6" fill="#edf3fb" stroke="#1f4e8c" stroke-width="1.3"/><text x="210" y="97" text-anchor="middle" font-size="13" fill="#1f4e8c" font-weight="700">fib(3)</text><rect x="466" y="77" width="68" height="30" rx="6" fill="#edf3fb" stroke="#1f4e8c" stroke-width="1.3"/><text x="500" y="97" text-anchor="middle" font-size="13" fill="#1f4e8c" font-weight="700">fib(2)</text><rect x="86" y="141" width="68" height="30" rx="6" fill="#edf3fb" stroke="#1f4e8c" stroke-width="1.3"/><text x="120" y="161" text-anchor="middle" font-size="13" fill="#1f4e8c" font-weight="700">fib(2)</text><rect x="256" y="141" width="68" height="30" rx="6" fill="#eaf6ef" stroke="#1a6e44" stroke-width="1.3"/><text x="290" y="161" text-anchor="middle" font-size="13" fill="#1a6e44" font-weight="700">fib(1)</text><rect x="406" y="141" width="68" height="30" rx="6" fill="#eaf6ef" stroke="#1a6e44" stroke-width="1.3"/><text x="440" y="161" text-anchor="middle" font-size="13" fill="#1a6e44" font-weight="700">fib(1)</text><rect x="526" y="141" width="68" height="30" rx="6" fill="#eaf6ef" stroke="#1a6e44" stroke-width="1.3"/><text x="560" y="161" text-anchor="middle" font-size="13" fill="#1a6e44" font-weight="700">fib(0)</text><rect x="36" y="205" width="68" height="30" rx="6" fill="#eaf6ef" stroke="#1a6e44" stroke-width="1.3"/><text x="70" y="225" text-anchor="middle" font-size="13" fill="#1a6e44" font-weight="700">fib(1)</text><rect x="136" y="205" width="68" height="30" rx="6" fill="#eaf6ef" stroke="#1a6e44" stroke-width="1.3"/><text x="170" y="225" text-anchor="middle" font-size="13" fill="#1a6e44" font-weight="700">fib(0)</text><text x="392" y="33" text-anchor="start" font-size="12" fill="#5a6570" font-weight="400">called by the single thread, not a task</text><text x="600" y="161" text-anchor="start" font-size="12" fill="#5a6570" font-weight="400">returns 0</text></svg><figcaption>All 9 calls for fib(4). The root is a plain call, each of the other 8 calls is one task. Green calls return n directly.</figcaption></figure>
+<div class="ans" style="break-inside:avoid"><h4>Exam answer</h4><ol type="a">
+<li>Without <code>single</code>, all 4 threads execute the call. The whole calculation is done 4 times and <code>fib(10) = 55</code> is printed 4 times. With <code>single</code> it is printed once.</li>
+<li>The parent must wait until its two child tasks have written x and y. Without <code>taskwait</code> it can return x + y while x and y are still garbage. The function's local variables also disappear on return, while the children still write to them.</li>
+<li>In a task, a local variable such as x is <code>firstprivate</code> by default. The task would write its own copy and the result would be lost. <code>shared(x)</code> makes it write the parent's x.</li>
+<li>8 tasks (9 calls minus the first one).</li>
+<li>Creating a task costs more than one addition. Use a cutoff: <code>if (n &lt; 20) return serial_fib(n);</code>, so that only large subproblems become tasks.</li></ol></div>
+</article>
+
+<article class="q gen" id="q6-28"><div class="qh"><span class="badge g">GENERAL</span><span class="ref">Created for practice, not from a past paper</span><h3><span class="num">Q6.28</span>False sharing and how to avoid it</h3></div>
+<div class="ask" style="break-inside:avoid"><h4>Question [7 marks]</h4><p>Four threads count the multiples of 3. Each thread uses its own counter, so there is no race, but the program does not scale well. Explain why, with the help of a cache line of 64 bytes, and give two fixes.</p>
+<pre>int cnt[4] = {0};
+#pragma omp parallel num_threads(4)
+{
+    int id = omp_get_thread_num();
+    #pragma omp for
+    for (int i = 0; i &lt; N; i++)
+        if (i % 3 == 0) cnt[id]++;
+}
+total = cnt[0] + cnt[1] + cnt[2] + cnt[3];</pre></div>
+<h4>Explanation</h4>
+<p>Caches move data in whole <b>lines</b>, usually 64 bytes. An int has 4 bytes, so one line holds 16 ints, and cnt[0] to cnt[3] (16 bytes) normally sit in the same line. When core 0 writes cnt[0], the coherence protocol makes the copies of this <b>line</b> in the other cores invalid. Core 1 must then fetch the line again to write cnt[1], and this takes it away from core 0. The threads do not share a variable, only a line. This is <b>false sharing</b>. The result is correct, but slow.</p>
+<figure><svg viewBox="0 0 700 312"><defs><marker id="t06-fs0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#1f4e8c"/></marker><marker id="t06-fs1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#1a6e44"/></marker><marker id="t06-fs2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#9a4a00"/></marker><marker id="t06-fs3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#a3361f"/></marker></defs><text x="350" y="18" text-anchor="middle" font-size="13" fill="#1c232b" font-weight="700">One cache line (64 bytes) holding cnt[0] to cnt[3]</text><rect x="190" y="30" width="80" height="34" fill="#edf3fb" stroke="#1f4e8c" stroke-width="1.3" /><text x="230" y="52" text-anchor="middle" font-size="13" fill="#1f4e8c" font-weight="700">cnt[0]</text><line x1="230" y1="104" x2="230" y2="68" stroke="#1f4e8c" stroke-width="1.6" marker-end="url(#t06-fs0)"/><rect x="196" y="106" width="68" height="28" fill="#fff" stroke="#1f4e8c" stroke-width="1.3" /><text x="230" y="125" text-anchor="middle" font-size="13" fill="#1f4e8c" font-weight="400">core 0</text><rect x="270" y="30" width="80" height="34" fill="#eaf6ef" stroke="#1a6e44" stroke-width="1.3" /><text x="310" y="52" text-anchor="middle" font-size="13" fill="#1a6e44" font-weight="700">cnt[1]</text><line x1="310" y1="104" x2="310" y2="68" stroke="#1a6e44" stroke-width="1.6" marker-end="url(#t06-fs1)"/><rect x="276" y="106" width="68" height="28" fill="#fff" stroke="#1a6e44" stroke-width="1.3" /><text x="310" y="125" text-anchor="middle" font-size="13" fill="#1a6e44" font-weight="400">core 1</text><rect x="350" y="30" width="80" height="34" fill="#fff4e6" stroke="#9a4a00" stroke-width="1.3" /><text x="390" y="52" text-anchor="middle" font-size="13" fill="#9a4a00" font-weight="700">cnt[2]</text><line x1="390" y1="104" x2="390" y2="68" stroke="#9a4a00" stroke-width="1.6" marker-end="url(#t06-fs2)"/><rect x="356" y="106" width="68" height="28" fill="#fff" stroke="#9a4a00" stroke-width="1.3" /><text x="390" y="125" text-anchor="middle" font-size="13" fill="#9a4a00" font-weight="400">core 2</text><rect x="430" y="30" width="80" height="34" fill="#fcefeb" stroke="#a3361f" stroke-width="1.3" /><text x="470" y="52" text-anchor="middle" font-size="13" fill="#a3361f" font-weight="700">cnt[3]</text><line x1="470" y1="104" x2="470" y2="68" stroke="#a3361f" stroke-width="1.6" marker-end="url(#t06-fs3)"/><rect x="436" y="106" width="68" height="28" fill="#fff" stroke="#a3361f" stroke-width="1.3" /><text x="470" y="125" text-anchor="middle" font-size="13" fill="#a3361f" font-weight="400">core 3</text><text x="350" y="156" text-anchor="middle" font-size="13" fill="#5a6570" font-weight="400">Every write takes the whole line away from the other three cores</text><text x="350" y="192" text-anchor="middle" font-size="13" fill="#1c232b" font-weight="700">After padding: pad[t][16], one line per thread</text><rect x="24" y="204" width="40" height="34" fill="#edf3fb" stroke="#1f4e8c" stroke-width="1.3" /><text x="44" y="226" text-anchor="middle" font-size="13" fill="#1f4e8c" font-weight="700">T0</text><rect x="64" y="204" width="114" height="34" fill="#f4f6f9" stroke="#c3cbd4" stroke-width="1.3" /><text x="121" y="226" text-anchor="middle" font-size="12" fill="#5a6570" font-weight="400">15 unused ints</text><line x1="44" y1="276" x2="44" y2="242" stroke="#1f4e8c" stroke-width="1.6" marker-end="url(#t06-fs0)"/><rect x="24" y="278" width="68" height="28" fill="#fff" stroke="#1f4e8c" stroke-width="1.3" /><text x="58" y="297" text-anchor="middle" font-size="13" fill="#1f4e8c" font-weight="400">core 0</text><rect x="190" y="204" width="40" height="34" fill="#eaf6ef" stroke="#1a6e44" stroke-width="1.3" /><text x="210" y="226" text-anchor="middle" font-size="13" fill="#1a6e44" font-weight="700">T1</text><rect x="230" y="204" width="114" height="34" fill="#f4f6f9" stroke="#c3cbd4" stroke-width="1.3" /><text x="287" y="226" text-anchor="middle" font-size="12" fill="#5a6570" font-weight="400">15 unused ints</text><line x1="210" y1="276" x2="210" y2="242" stroke="#1a6e44" stroke-width="1.6" marker-end="url(#t06-fs1)"/><rect x="190" y="278" width="68" height="28" fill="#fff" stroke="#1a6e44" stroke-width="1.3" /><text x="224" y="297" text-anchor="middle" font-size="13" fill="#1a6e44" font-weight="400">core 1</text><rect x="356" y="204" width="40" height="34" fill="#fff4e6" stroke="#9a4a00" stroke-width="1.3" /><text x="376" y="226" text-anchor="middle" font-size="13" fill="#9a4a00" font-weight="700">T2</text><rect x="396" y="204" width="114" height="34" fill="#f4f6f9" stroke="#c3cbd4" stroke-width="1.3" /><text x="453" y="226" text-anchor="middle" font-size="12" fill="#5a6570" font-weight="400">15 unused ints</text><line x1="376" y1="276" x2="376" y2="242" stroke="#9a4a00" stroke-width="1.6" marker-end="url(#t06-fs2)"/><rect x="356" y="278" width="68" height="28" fill="#fff" stroke="#9a4a00" stroke-width="1.3" /><text x="390" y="297" text-anchor="middle" font-size="13" fill="#9a4a00" font-weight="400">core 2</text><rect x="522" y="204" width="40" height="34" fill="#fcefeb" stroke="#a3361f" stroke-width="1.3" /><text x="542" y="226" text-anchor="middle" font-size="13" fill="#a3361f" font-weight="700">T3</text><rect x="562" y="204" width="114" height="34" fill="#f4f6f9" stroke="#c3cbd4" stroke-width="1.3" /><text x="619" y="226" text-anchor="middle" font-size="12" fill="#5a6570" font-weight="400">15 unused ints</text><line x1="542" y1="276" x2="542" y2="242" stroke="#a3361f" stroke-width="1.6" marker-end="url(#t06-fs3)"/><rect x="522" y="278" width="68" height="28" fill="#fff" stroke="#a3361f" stroke-width="1.3" /><text x="556" y="297" text-anchor="middle" font-size="13" fill="#a3361f" font-weight="400">core 3</text></svg><figcaption>Top: four counters share a line, so the line bounces between the cores. Bottom: each counter has its own line and stays in its own core.</figcaption></figure>
+<p>Sample run with N = 100,000,000 and 4 threads (times vary between runs):</p>
+<pre class="out" style="background:#1f2730">adjacent  33333334  0.22 s
+padded    33333334  0.05 s
+reduction 33333334  0.05 s</pre>
+<div class="ans" style="break-inside:avoid"><h4>Exam answer</h4><p>All four counters lie in one 64-byte line. Each write by one core invalidates the line in the other cores, so the line keeps moving between caches and the threads slow each other down. Fixes:</p>
+<pre>/* 1. Best: private copies */
+#pragma omp parallel for num_threads(4) reduction(+:total)
+for (int i = 0; i &lt; N; i++)
+    if (i % 3 == 0) total++;
+
+/* 2. Padding: 16 ints = 64 bytes for each thread */
+int cnt[4][16] = {{0}};
+...  cnt[id][0]++;</pre>
+<p>A local variable in the region, added to the shared total once at the end, also works. It is the same idea as the reduction.</p></div>
+<div class="trap"><h4>Common mistake</h4><p>Calling it a race condition. In a race the result can be wrong. In false sharing the result is right and only the speed is bad. For the same reason, <code>critical</code> does not fix it.</p></div>
+</article>
+
+<article class="q gen" id="q6-29"><div class="qh"><span class="badge g">GENERAL</span><span class="ref">Created for practice, not from a past paper</span><h3><span class="num">Q6.29</span>How many threads? Precedence and nested parallelism</h3></div>
+<div class="ask" style="break-inside:avoid"><h4>Question [8 marks]</h4><p>(a) The program is started with <code>OMP_NUM_THREADS=8</code>. How many times is each word printed?</p>
+<pre>#include &lt;stdio.h&gt;
+#include &lt;omp.h&gt;
+int main() {
+    #pragma omp parallel
+    printf("one\n");
+
+    omp_set_num_threads(4);
+    #pragma omp parallel
+    printf("two\n");
+
+    #pragma omp parallel num_threads(3)
+    printf("three\n");
+
+    #pragma omp parallel if(0)
+    printf("four\n");
+
+    #pragma omp parallel
+    printf("five\n");
+}</pre>
+<p>(b) How many times are "outer" and "hello" printed when nested parallelism is off, and when it is on?</p>
+<pre>#pragma omp parallel num_threads(2)
+{
+    printf("outer\n");
+    #pragma omp parallel num_threads(3)
+    printf("hello\n");
+}</pre></div>
+<h4>Explanation</h4>
+<p>The number of threads is decided in this order, from strongest to weakest:</p>
+<ol>
+<li><code>if(expression)</code> is false: 1 thread.</li>
+<li><code>num_threads(n)</code> clause: only for this region.</li>
+<li><code>omp_set_num_threads(n)</code>: for all later regions.</li>
+<li><code>OMP_NUM_THREADS</code> environment variable: set before the program starts.</li>
+<li>Default of the implementation, usually the number of cores (logical processors).</li>
+</ol>
+<table>
+<tr><th>Word</th><th>Rule used</th><th>Count</th></tr>
+<tr><td>one</td><td>only the environment variable is set</td><td class="c hl">8</td></tr>
+<tr><td>two</td><td><code>omp_set_num_threads(4)</code> replaces the 8</td><td class="c hl">4</td></tr>
+<tr><td>three</td><td>the clause wins for this region</td><td class="c hl">3</td></tr>
+<tr><td>four</td><td><code>if(0)</code>: the region runs with one thread</td><td class="c hl">1</td></tr>
+<tr><td>five</td><td>the clause is no longer active, back to 4</td><td class="c hl">4</td></tr>
+</table>
+<p><b>Nested:</b> each of the 2 outer threads meets the inner directive. If nesting is off, each creates a team of only 1 thread. If it is on, each becomes the master of a new team of 3. It is turned on with <code>OMP_NESTED=TRUE</code> or <code>omp_set_nested(1)</code>, or in newer versions with <code>omp_set_max_active_levels(2)</code>.</p>
+<div class="ans" style="break-inside:avoid"><h4>Exam answer</h4><p>(a) one 8, two 4, three 3, four 1, five 4. Order of strength: <code>if</code>, <code>num_threads</code> clause, <code>omp_set_num_threads()</code>, <code>OMP_NUM_THREADS</code>, default. (b) "outer" is printed 2 times in both cases. "hello" is printed 2 × 1 = 2 times with nesting off and 2 × 3 = 6 times with nesting on. This assumes the system can supply the requested threads.</p></div>
+</article>
+
+<h2 class="st">Quick revision</h2>
+
+<article class="q gen" id="q6-30"><div class="qh"><span class="badge g">GENERAL</span><span class="ref">Created for practice, not from a past paper</span><h3><span class="num">Q6.30</span>True or false: ten quick checks</h3></div>
+<div class="ask" style="break-inside:avoid"><h4>Question [10 marks]</h4><p>Mark each statement true or false and give a reason. The full list is in the table. Then write the output of this program:</p>
+<pre>#include &lt;stdio.h&gt;
+#include &lt;omp.h&gt;
+int tp = 5;
+#pragma omp threadprivate(tp)
+int main() {
+    int v, sum = 0;
+    omp_set_num_threads(3);
+    #pragma omp parallel copyin(tp)           /* every copy starts at 5 */
+    tp += omp_get_thread_num();               /* copies: 5 6 7 */
+
+    #pragma omp parallel private(v) reduction(+:sum)
+    {
+        #pragma omp single copyprivate(v)
+        v = 100;                              /* one thread sets it, all get it */
+        sum = v + tp;                         /* 105, 106, 107 */
+    }
+    printf("master tp=%d sum=%d\n", tp, sum);
+}</pre></div>
+<table class="long">
+<thead><tr><th style="width:4%">#</th><th style="width:40%">Statement</th><th style="width:9%">Answer</th><th>Reason</th></tr></thead><tbody>
+<tr><td class="c">1</td><td><code>default(none)</code> makes all variables private.</td><td class="no">False</td><td>It removes the default. Every outside variable used in the region must be listed in a clause, otherwise the program does not compile. It helps to find forgotten variables.</td></tr>
+<tr><td class="c">2</td><td>A <code>threadprivate</code> variable keeps its value from one parallel region to the next.</td><td class="yes">True</td><td>Each thread has a permanent copy of a global or static variable. A <code>private</code> copy lives only in one region. (It holds when both regions have the same number of threads and dynamic adjustment of threads is off.)</td></tr>
+<tr><td class="c">3</td><td><code>copyprivate(v)</code> on <code>single</code> sends v from one thread to the private v of all the others.</td><td class="yes">True</td><td>It is a broadcast at the end of <code>single</code>. Typical use: one thread reads the input.</td></tr>
+<tr><td class="c">4</td><td><code>copyin</code> and <code>firstprivate</code> are the same.</td><td class="no">False</td><td><code>copyin</code> copies the master's value into <code>threadprivate</code> variables. <code>firstprivate</code> creates new private copies set to the original value.</td></tr>
+<tr><td class="c">5</td><td><code>nowait</code> can remove the barrier at the end of <code>parallel</code>.</td><td class="no">False</td><td>It works on <code>for</code>, <code>sections</code> and <code>single</code>. The join at the end of <code>parallel</code> always happens.</td></tr>
+<tr><td class="c">6</td><td>Two different <code>critical</code> blocks without names cannot run at the same time.</td><td class="yes">True</td><td>All unnamed critical blocks share one lock. Give them different names, such as <code>critical(sum)</code> and <code>critical(log)</code>, to let them run together.</td></tr>
+<tr><td class="c">7</td><td><code>atomic</code> can protect a block of several statements.</td><td class="no">False</td><td>It protects one update of one memory location. For a block use <code>critical</code> or a lock.</td></tr>
+<tr><td class="c">8</td><td>In <code>reduction(*:p)</code> each private p starts at 1.</td><td class="yes">True</td><td>1 is the identity of multiplication. Starting at 0 would make every product 0.</td></tr>
+<tr><td class="c">9</td><td>A <code>static</code> variable declared inside a parallel region is private.</td><td class="no">False</td><td>It has one place in memory, so it is shared. Ordinary local variables are private.</td></tr>
+<tr><td class="c">10</td><td><code>#pragma omp barrier</code> is not allowed inside the body of an <code>omp for</code> loop.</td><td class="yes">True</td><td>Threads can have different numbers of iterations, so they would not reach the barrier the same number of times. The compiler rejects it.</td></tr></tbody>
+</table>
+<h4>Explanation of the program</h4>
+<ol>
+<li><code>copyin(tp)</code> sets all three copies of tp to 5. Then each thread adds its number: the copies are 5, 6, 7.</li>
+<li>In the second region the copies still have these values, because tp is <code>threadprivate</code>.</li>
+<li>One thread sets v = 100, and <code>copyprivate(v)</code> gives 100 to every thread's v.</li>
+<li>The private sums are 105, 106 and 107. The reduction adds them to 0: 318.</li>
+<li>Outside the region, tp means the master's copy: 5.</li>
+</ol>
+<div class="ans" style="break-inside:avoid"><h4>Exam answer</h4><p>1 F, 2 T, 3 T, 4 F, 5 F, 6 T, 7 F, 8 T, 9 F, 10 T. Program output:</p>
+<pre class="out" style="background:#1f2730">master tp=5 sum=318</pre></div>
+</article>
+</section>
+
+</body></html>

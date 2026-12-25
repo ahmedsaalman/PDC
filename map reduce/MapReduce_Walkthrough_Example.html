@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MapReduce walkthrough: word count, step by step</title>
+<style>
+  @page { size: A4; margin: 14mm; }
+  :root {
+    --ink:#1d232b; --muted:#5b6672; --line:#d9dee4; --soft:#f4f6f9; --accent:#1f4e8c;
+    --r0:#1f63b5; --r0bg:#e8f0fb; --r1:#c25e0a; --r1bg:#fdf0e4;
+    --ok:#1d7a4a; --okbg:#e9f6ef; --warn:#a3361f; --warnbg:#fcefeb;
+  }
+  * { box-sizing:border-box; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  body { margin:0; color:var(--ink); background:#fff; font:11pt/1.55 Charter, "Iowan Old Style", Georgia, serif; }
+  h1,h2,h3,.sans,button,nav,.chip,.box,.tag { font-family:"Helvetica Neue", Helvetica, Arial, sans-serif; }
+  .wrap { max-width:900px; margin:0 auto; padding:26px 22px 60px; }
+  h1 { font-size:24pt; line-height:1.15; margin:0 0 6px; letter-spacing:-.3px; }
+  .sub { color:var(--muted); margin:0 0 14px; }
+  h2 { font-size:16pt; color:var(--accent); margin:0 0 4px; }
+  h3 { font-size:12pt; margin:20px 0 8px; }
+  p { margin:0 0 9px; } ul,ol { margin:0 0 9px; padding-left:22px; } li { margin-bottom:3px; }
+  code, .mono { font-family:Menlo, "SF Mono", Consolas, monospace; font-size:9.6pt; }
+  code { background:var(--soft); padding:0 4px; border-radius:3px; }
+  pre { font-family:Menlo, "SF Mono", Consolas, monospace; font-size:9.6pt; background:var(--soft);
+        border:1px solid var(--line); border-radius:6px; padding:10px 12px; margin:6px 0 12px; white-space:pre-wrap; }
+
+  /* pipeline nav = overview diagram */
+  nav.pipe { position:sticky; top:0; z-index:5; background:#fff; padding:10px 0 12px; border-bottom:1px solid var(--line);
+             display:flex; align-items:stretch; gap:4px; flex-wrap:wrap; }
+  nav.pipe button { flex:1 1 0; min-width:96px; border:1.5px solid var(--line); background:#fff; border-radius:8px;
+             padding:7px 6px; cursor:pointer; text-align:center; color:var(--ink); }
+  nav.pipe button .n { display:block; font-size:8.5pt; color:var(--muted); font-weight:700; letter-spacing:.5px; }
+  nav.pipe button .t { display:block; font-weight:700; font-size:10.5pt; }
+  nav.pipe button .f { display:block; font-family:Menlo, monospace; font-size:8pt; color:var(--muted); margin-top:2px; }
+  nav.pipe button.on { border-color:var(--accent); background:#eef3fa; box-shadow:inset 0 0 0 1px var(--accent); }
+  nav.pipe button.done { border-color:#a9b8cc; }
+  nav.pipe .arr { align-self:center; color:var(--muted); font-size:14pt; }
+
+  .legend { font-size:9.5pt; color:var(--muted); margin:10px 0 0; }
+  .controls { display:flex; gap:8px; align-items:center; margin:18px 0 0; font-size:10pt; }
+  .controls button { border:1px solid var(--accent); background:var(--accent); color:#fff; border-radius:6px; padding:7px 14px; cursor:pointer; font-size:10pt; }
+  .controls button.ghost { background:#fff; color:var(--accent); }
+  .controls button:disabled { opacity:.35; cursor:default; }
+  .controls .count { color:var(--muted); margin-left:auto; }
+  .controls label { color:var(--muted); cursor:pointer; }
+
+  section.stage { display:none; border:1px solid var(--line); border-radius:10px; padding:18px 20px; margin-top:18px; }
+  section.stage.show { display:block; }
+  body.all section.stage { display:block; }
+  .stage-head .tag { font-size:8.5pt; font-weight:700; letter-spacing:.6px; text-transform:uppercase; color:var(--muted); }
+
+  .note { border:1px solid var(--line); border-left:4px solid var(--accent); background:var(--soft); border-radius:0 6px 6px 0;
+          padding:8px 12px; margin:10px 0 12px; }
+  .note .tag, .key .tag, .pit .tag { display:block; font-size:8.5pt; font-weight:700; letter-spacing:.5px; text-transform:uppercase; color:var(--accent); margin-bottom:2px; }
+  .key { border:1.5px solid var(--ok); background:var(--okbg); border-radius:6px; padding:8px 12px; margin:10px 0; }
+  .key .tag { color:var(--ok); }
+  .pit { border-left:4px solid var(--warn); background:var(--warnbg); border-radius:0 6px 6px 0; padding:8px 12px; margin:10px 0; }
+  .pit .tag { color:var(--warn); }
+  details.q { border:1px solid var(--ok); background:var(--okbg); border-radius:6px; padding:7px 12px; margin:10px 0; }
+  details.q summary { cursor:pointer; font-family:"Helvetica Neue", Arial, sans-serif; font-weight:700; font-size:10pt; color:var(--ok); }
+  details.q[open] summary { margin-bottom:6px; }
+
+  /* diagram building blocks */
+  .diagram { background:#fbfcfd; border:1px solid var(--line); border-radius:8px; padding:14px; margin:10px 0 12px; overflow-x:auto; }
+  .flow { display:grid; align-items:center; gap:10px 12px; }
+  .flow.c3 { grid-template-columns: minmax(150px,1fr) 28px minmax(260px,1.6fr); }
+  .flow.c5 { grid-template-columns: minmax(150px,1fr) 24px 92px 24px minmax(200px,1.5fr); }
+  .arrow { text-align:center; color:var(--muted); font-size:16pt; line-height:1; }
+  .box { border:1.5px solid #9aa5b1; background:#fff; border-radius:8px; padding:8px 10px; font-size:10pt; }
+  .box .h { font-weight:700; font-size:10pt; }
+  .box .s { color:var(--muted); font-size:8.8pt; }
+  .box.fn { text-align:center; border-color:var(--accent); background:#eef3fa; font-weight:700; color:var(--accent); }
+  .box.r0 { border-color:var(--r0); background:var(--r0bg); }
+  .box.r1 { border-color:var(--r1); background:var(--r1bg); }
+  .box.file { font-family:Menlo, monospace; font-size:10pt; line-height:1.7; }
+  .off { color:#98a2ad; display:inline-block; width:44px; }
+  .chip { display:inline-block; font-family:Menlo, monospace; font-size:9.4pt; border:1.4px solid #9aa5b1; background:#fff;
+          border-radius:5px; padding:1px 6px; margin:2px 3px 2px 0; white-space:nowrap; }
+  .chip.r0 { border-color:var(--r0); background:var(--r0bg); }
+  .chip.r1 { border-color:var(--r1); background:var(--r1bg); }
+  .chip.big { font-weight:700; }
+  .cols2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .cols3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; }
+  .lbl { font-family:"Helvetica Neue", Arial, sans-serif; font-size:8.6pt; font-weight:700; color:var(--muted); letter-spacing:.4px; text-transform:uppercase; margin-bottom:6px; }
+  .region { border:1.5px dashed; border-radius:6px; padding:5px 7px; margin-top:6px; font-size:9pt; }
+  .region.r0 { border-color:var(--r0); } .region.r1 { border-color:var(--r1); }
+  .region .rl { font-family:"Helvetica Neue", Arial, sans-serif; font-size:8.4pt; font-weight:700; }
+  .region.r0 .rl { color:var(--r0); } .region.r1 .rl { color:var(--r1); }
+  .group-line { font-family:Menlo, monospace; font-size:9.8pt; margin:3px 0; }
+  .countstrip { display:flex; flex-wrap:wrap; gap:6px; align-items:center; font-family:"Helvetica Neue", Arial, sans-serif; font-size:10pt; }
+  .countstrip .c { border:1.5px solid var(--line); border-radius:8px; padding:6px 10px; text-align:center; background:#fff; }
+  .countstrip .c b { display:block; font-size:15pt; }
+  .countstrip .c.shrink { border-color:var(--ok); background:var(--okbg); }
+  table { border-collapse:collapse; width:100%; font-family:"Helvetica Neue", Arial, sans-serif; font-size:9.6pt; margin:6px 0 12px; }
+  th, td { border:1px solid var(--line); padding:5px 8px; text-align:left; vertical-align:top; }
+  th { background:var(--soft); }
+  svg { display:block; width:100%; height:auto; }
+
+  @media (max-width:640px) {
+    .flow.c3, .flow.c5, .cols2, .cols3 { grid-template-columns:1fr; }
+    .arrow { transform:rotate(90deg); }
+  }
+  @media print {
+    nav.pipe, .controls { display:none; }
+    section.stage { display:block !important; break-inside:auto; }
+    details.q { display:block; }
+    .diagram, .note, .key, .pit, table { break-inside:avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>MapReduce, one example from start to finish</h1>
+<p class="sub">Word count on one small file, with <b>M = 3</b> map tasks and <b>R = 2</b> reduce tasks. Click a stage, use <b>Back / Next</b>, or press the <b>← →</b> arrow keys.</p>
+
+<nav class="pipe" id="pipe">
+  <button data-go="0"><span class="n">STAGE 0</span><span class="t">Input</span><span class="f">one file</span></button>
+  <span class="arr">→</span>
+  <button data-go="1"><span class="n">STAGE 1</span><span class="t">Split</span><span class="f">(k1, v1)</span></button>
+  <span class="arr">→</span>
+  <button data-go="2"><span class="n">STAGE 2</span><span class="t">Map</span><span class="f">list(k2, v2)</span></button>
+  <span class="arr">→</span>
+  <button data-go="3"><span class="n">STAGE 3</span><span class="t">Shuffle</span><span class="f">(k2, list(v2))</span></button>
+  <span class="arr">→</span>
+  <button data-go="4"><span class="n">STAGE 4</span><span class="t">Reduce</span><span class="f">(k2, v2)</span></button>
+  <span class="arr">→</span>
+  <button data-go="5"><span class="n">STAGE 5</span><span class="t">Output</span><span class="f">R files</span></button>
+</nav>
+
+<div class="note" style="margin-top:14px">
+  <span class="tag">The notation used on every page</span>
+  <pre style="margin:4px 0 6px">map(k1, v1)          → list(k2, v2)
+reduce(k2, list(v2)) → list(v2)
+partition:  reducer = hash(k2) mod R</pre>
+  <b>k1, v1</b> = input key and value (byte offset, line of text) · <b>k2, v2</b> = intermediate key and value (word, 1) ·
+  <b>M</b> = number of splits = number of map tasks · <b>R</b> = number of reduce tasks.
+  <div class="legend">Colour key: <span class="chip r0">blue</span> = goes to reducer R0 · <span class="chip r1">orange</span> = goes to reducer R1 · grey = not routed yet. Colours appear from Stage 3, when the routing is decided.</div>
+</div>
+
+<!-- ============ STAGE 0 ============ -->
+<section class="stage" data-step="0">
+  <div class="stage-head"><span class="tag">Stage 0 · nothing has run yet</span><h2>Input: one file</h2></div>
+  <p>Everything starts as one ordinary text file stored in the distributed file system (GFS at Google, HDFS in Hadoop). Our goal: <b>count how many times each word appears.</b></p>
+  <div class="diagram">
+    <div class="lbl">input.txt (in GFS / HDFS)</div>
+    <div class="box file" style="max-width:360px">
+      the cat sat<br>on the mat<br>the dog sat
+    </div>
+  </div>
+  <ul>
+    <li>3 lines, <b>9 words</b> in total.</li>
+    <li>6 distinct words: the, cat, sat, on, mat, dog.</li>
+    <li>In real life this file would be terabytes; the steps are exactly the same.</li>
+  </ul>
+  <details class="q"><summary>Check yourself: before any code runs, what answer do we expect?</summary>
+    the 3, sat 2, cat 1, on 1, mat 1, dog 1. Keep this in mind; at the end, the output must match it.
+  </details>
+</section>
+
+<!-- ============ STAGE 1 ============ -->
+<section class="stage" data-step="1">
+  <div class="stage-head"><span class="tag">Stage 1 · done by the framework</span><h2>Split: one file → M = 3 splits</h2></div>
+  <p>The framework cuts the input into <b>M</b> pieces called <b>splits</b>. Each split becomes one <b>map task</b>. Inside a split, every record is turned into a pair <b>(k1, v1) = (byte offset, line)</b>.</p>
+  <div class="diagram">
+    <div class="flow c3">
+      <div class="box file">
+        <span class="off">0</span>the cat sat<br>
+        <span class="off">12</span>on the mat<br>
+        <span class="off">23</span>the dog sat
+        <div class="s" style="font-family:Helvetica Neue,Arial,sans-serif;margin-top:4px">grey numbers = byte offset where each line starts</div>
+      </div>
+      <div class="arrow">→</div>
+      <div>
+        <div class="box" style="margin-bottom:8px"><div class="h">Split 0 → map task M0</div><span class="mono">(k1, v1) = (0, "the cat sat")</span></div>
+        <div class="box" style="margin-bottom:8px"><div class="h">Split 1 → map task M1</div><span class="mono">(k1, v1) = (12, "on the mat")</span></div>
+        <div class="box"><div class="h">Split 2 → map task M2</div><span class="mono">(k1, v1) = (23, "the dog sat")</span></div>
+      </div>
+    </div>
+  </div>
+  <h3>Where do 12 and 23 come from?</h3>
+  <ul>
+    <li><code>the cat sat</code> = 11 characters + 1 newline = <b>12</b> bytes, so line 2 starts at byte 12.</li>
+    <li><code>on the mat</code> = 10 characters + 1 newline = 11 bytes, so line 3 starts at 12 + 11 = <b>23</b>.</li>
+  </ul>
+  <div class="pit"><span class="tag">Don't confuse</span>
+    M is a <b>setting</b> (how many pieces), not the number of machines. Real splits are 16 to 64 MB each, not one line; we use one line per split only to keep the picture small.</div>
+  <details class="q"><summary>Check yourself: why is the input key k1 a byte offset and not, say, the line's first word?</summary>
+    The framework doesn't know what your data means. For a plain text file, the only generic way to identify a record is its position in the file. Your map function decides what the meaningful key is (Stage 2).
+  </details>
+</section>
+
+<!-- ============ STAGE 2 ============ -->
+<section class="stage" data-step="2">
+  <div class="stage-head"><span class="tag">Stage 2 · your code</span><h2>Map: <span class="mono" style="font-size:13pt">map(k1, v1) → list(k2, v2)</span></h2></div>
+  <pre>map(offset, line):
+    for each word w in line:
+        emit(w, 1)</pre>
+  <p>Each map task runs on its own split, independently and in parallel. It emits one <b>(word, 1)</b> pair per word.</p>
+  <div class="diagram">
+    <div class="flow c5">
+      <div class="box"><div class="h">M0</div><span class="mono">(0, "the cat sat")</span></div>
+      <div class="arrow">→</div><div class="box fn">map()</div><div class="arrow">→</div>
+      <div><span class="chip">(the,1)</span><span class="chip">(cat,1)</span><span class="chip">(sat,1)</span></div>
+
+      <div class="box"><div class="h">M1</div><span class="mono">(12, "on the mat")</span></div>
+      <div class="arrow">→</div><div class="box fn">map()</div><div class="arrow">→</div>
+      <div><span class="chip">(on,1)</span><span class="chip">(the,1)</span><span class="chip">(mat,1)</span></div>
+
+      <div class="box"><div class="h">M2</div><span class="mono">(23, "the dog sat")</span></div>
+      <div class="arrow">→</div><div class="box fn">map()</div><div class="arrow">→</div>
+      <div><span class="chip">(the,1)</span><span class="chip">(dog,1)</span><span class="chip">(sat,1)</span></div>
+    </div>
+  </div>
+  <ul>
+    <li><b>k1 is thrown away.</b> The offset was only a way to identify the record; we don't need it.</li>
+    <li><b>Map re-keys the data.</b> The input was keyed by position; the output is keyed by <b>word</b>, because the question asks for a count <i>for each word</i>. That's how k2 is chosen.</li>
+    <li>9 words in, <b>9 pairs</b> out. Nothing is counted yet.</li>
+    <li>The output is written to each mapper's <b>local disk</b>, not to GFS.</li>
+  </ul>
+  <details class="q"><summary>Check yourself: why doesn't M0 just output (the, 3)?</summary>
+    M0 only sees its own split, "the cat sat", where "the" appears once. The other two occurrences are in splits M1 and M2, on other machines. No single mapper can know the global count; only after the shuffle does one place see every "the".
+  </details>
+</section>
+
+<!-- ============ STAGE 3 ============ -->
+<section class="stage" data-step="3">
+  <div class="stage-head"><span class="tag">Stage 3 · done by the framework (no user code)</span><h2>Shuffle: partition → transfer → sort and group</h2></div>
+  <p>The shuffle <b>moves and groups</b> the pairs so that every pair with the same key ends up at the same reducer. It never looks at or changes the values. It has three parts.</p>
+
+  <h3>3a · Partition: decide which reducer gets each key</h3>
+  <p>Each mapper applies <code>reducer = hash(k2) mod R</code> with R = 2. The hash values below are made up for the example; the point is that the <b>same word always gives the same reducer</b>.</p>
+  <div class="diagram">
+    <div class="cols2">
+      <div class="box r0"><div class="h" style="color:var(--r0)">hash(k2) mod 2 = 0 → R0</div><span class="chip r0">cat</span><span class="chip r0">dog</span><span class="chip r0">mat</span></div>
+      <div class="box r1"><div class="h" style="color:var(--r1)">hash(k2) mod 2 = 1 → R1</div><span class="chip r1">on</span><span class="chip r1">sat</span><span class="chip r1">the</span></div>
+    </div>
+    <div class="lbl" style="margin-top:14px">Each mapper cuts its output into R = 2 regions on its local disk</div>
+    <div class="cols3">
+      <div class="box"><div class="h">M0 local disk</div>
+        <div class="region r0"><span class="rl">region 0 → R0</span><br><span class="chip r0">(cat,1)</span></div>
+        <div class="region r1"><span class="rl">region 1 → R1</span><br><span class="chip r1">(the,1)</span><span class="chip r1">(sat,1)</span></div></div>
+      <div class="box"><div class="h">M1 local disk</div>
+        <div class="region r0"><span class="rl">region 0 → R0</span><br><span class="chip r0">(mat,1)</span></div>
+        <div class="region r1"><span class="rl">region 1 → R1</span><br><span class="chip r1">(on,1)</span><span class="chip r1">(the,1)</span></div></div>
+      <div class="box"><div class="h">M2 local disk</div>
+        <div class="region r0"><span class="rl">region 0 → R0</span><br><span class="chip r0">(dog,1)</span></div>
+        <div class="region r1"><span class="rl">region 1 → R1</span><br><span class="chip r1">(the,1)</span><span class="chip r1">(sat,1)</span></div></div>
+    </div>
+  </div>
+  <p><b>M × R = 3 × 2 = 6 regions</b> in total (one per mapper, per reducer).</p>
+
+  <h3>3b · Transfer: every reducer pulls its region from every mapper</h3>
+  <div class="diagram">
+    <svg viewBox="0 0 660 270" role="img" aria-label="Every mapper sends region 0 to R0 and region 1 to R1" font-family="Helvetica Neue, Arial, sans-serif">
+      <defs>
+        <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f63b5"/></marker>
+        <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c25e0a"/></marker>
+      </defs>
+      <rect x="230" y="30" width="200" height="226" rx="10" fill="#f1f3f6"/>
+      <text x="330" y="22" text-anchor="middle" font-size="12" fill="#5b6672">over the network (all-to-all)</text>
+      <g font-size="13" font-weight="700" fill="#1d232b">
+        <rect x="30" y="40" width="130" height="50" rx="8" fill="#fff" stroke="#9aa5b1" stroke-width="1.5"/><text x="95" y="62" text-anchor="middle">M0</text>
+        <rect x="30" y="118" width="130" height="50" rx="8" fill="#fff" stroke="#9aa5b1" stroke-width="1.5"/><text x="95" y="140" text-anchor="middle">M1</text>
+        <rect x="30" y="196" width="130" height="50" rx="8" fill="#fff" stroke="#9aa5b1" stroke-width="1.5"/><text x="95" y="218" text-anchor="middle">M2</text>
+        <rect x="500" y="70" width="130" height="56" rx="8" fill="#e8f0fb" stroke="#1f63b5" stroke-width="2"/><text x="565" y="94" text-anchor="middle">R0</text>
+        <rect x="500" y="160" width="130" height="56" rx="8" fill="#fdf0e4" stroke="#c25e0a" stroke-width="2"/><text x="565" y="184" text-anchor="middle">R1</text>
+      </g>
+      <g font-size="10.5" fill="#5b6672" text-anchor="middle">
+        <text x="95" y="80">local disk</text><text x="95" y="158">local disk</text><text x="95" y="236">local disk</text>
+        <text x="565" y="112">pulls region 0</text><text x="565" y="202">pulls region 1</text>
+      </g>
+      <g stroke="#1f63b5" stroke-width="2" fill="none" marker-end="url(#ab)">
+        <path d="M160 58 L498 88"/><path d="M160 136 L498 98"/><path d="M160 214 L498 108"/>
+      </g>
+      <g stroke="#c25e0a" stroke-width="2" fill="none" marker-end="url(#ao)">
+        <path d="M160 72 L498 178"/><path d="M160 150 L498 188"/><path d="M160 228 L498 198"/>
+      </g>
+    </svg>
+  </div>
+  <ul>
+    <li>The master tells each reducer <b>where</b> its regions are; the data itself goes directly from mapper to reducer (the master never touches it).</li>
+    <li>This is the only step that sends map output across the network, which is why the shuffle is usually the bottleneck.</li>
+  </ul>
+
+  <h3>3c · Sort and group: equal keys side by side</h3>
+  <p>Each reducer receives its pairs mixed up, from three different mappers. It sorts them by key, so equal keys sit together, and groups each key's values into a list: <b>(k2, list(v2))</b>.</p>
+  <div class="diagram">
+    <div class="cols2">
+      <div>
+        <div class="lbl" style="color:var(--r0)">R0 receives (unsorted)</div>
+        <span class="chip r0">(cat,1)</span><span class="chip r0">(mat,1)</span><span class="chip r0">(dog,1)</span>
+        <div class="arrow" style="text-align:left;margin:6px 0">↓ sort + group</div>
+        <div class="group-line">cat → [1]</div><div class="group-line">dog → [1]</div><div class="group-line">mat → [1]</div>
+      </div>
+      <div>
+        <div class="lbl" style="color:var(--r1)">R1 receives (unsorted)</div>
+        <span class="chip r1">(the,1)</span><span class="chip r1">(sat,1)</span><span class="chip r1">(on,1)</span><span class="chip r1">(the,1)</span><span class="chip r1">(the,1)</span><span class="chip r1">(sat,1)</span>
+        <div class="arrow" style="text-align:left;margin:6px 0">↓ sort + group</div>
+        <div class="group-line">on &nbsp;→ [1]</div><div class="group-line">sat → [1, 1]</div><div class="group-line">the → [1, 1, 1]</div>
+      </div>
+    </div>
+  </div>
+  <div class="key"><span class="tag">The test that separates shuffle from reduce</span>
+    Count the values: still <b>9 ones</b> (3 at R0 + 6 at R1). The shuffle only <b>moved and grouped</b> them. Nothing has been added up. If the problem changed from "sum" to "max", this whole stage would be exactly the same.</div>
+  <details class="q"><summary>Check yourself: why must all three "the" pairs reach the same reducer?</summary>
+    The answer for "the" needs every occurrence. If one (the,1) went to R0 and two went to R1, R0 would output (the,1) and R1 (the,2): two wrong partial answers. hash(k2) mod R guarantees the same word always goes to the same reducer.
+  </details>
+</section>
+
+<!-- ============ STAGE 4 ============ -->
+<section class="stage" data-step="4">
+  <div class="stage-head"><span class="tag">Stage 4 · your code</span><h2>Reduce: <span class="mono" style="font-size:13pt">reduce(k2, list(v2)) → list(v2)</span></h2></div>
+  <pre>reduce(word, counts):
+    emit(word, sum(counts))</pre>
+  <p>Reduce is called <b>once per distinct key</b>, with that key's full list of values. This is where the real computing happens and the data finally shrinks.</p>
+  <div class="diagram">
+    <div class="lbl" style="color:var(--r0)">Reducer R0</div>
+    <div class="flow c5" style="margin-bottom:14px">
+      <div class="box r0 mono">cat → [1]</div><div class="arrow">→</div><div class="box fn">sum</div><div class="arrow">→</div><div><span class="chip r0 big">(cat, 1)</span></div>
+      <div class="box r0 mono">dog → [1]</div><div class="arrow">→</div><div class="box fn">sum</div><div class="arrow">→</div><div><span class="chip r0 big">(dog, 1)</span></div>
+      <div class="box r0 mono">mat → [1]</div><div class="arrow">→</div><div class="box fn">sum</div><div class="arrow">→</div><div><span class="chip r0 big">(mat, 1)</span></div>
+    </div>
+    <div class="lbl" style="color:var(--r1)">Reducer R1</div>
+    <div class="flow c5">
+      <div class="box r1 mono">on → [1]</div><div class="arrow">→</div><div class="box fn">sum</div><div class="arrow">→</div><div><span class="chip r1 big">(on, 1)</span></div>
+      <div class="box r1 mono">sat → [1, 1]</div><div class="arrow">→</div><div class="box fn">sum</div><div class="arrow">→</div><div><span class="chip r1 big">(sat, 2)</span></div>
+      <div class="box r1 mono">the → [1, 1, 1]</div><div class="arrow">→</div><div class="box fn">sum</div><div class="arrow">→</div><div><span class="chip r1 big">(the, 3)</span></div>
+    </div>
+  </div>
+  <ul>
+    <li>6 distinct words → <b>6 reduce calls</b>: 3 on R0, 3 on R1, running in parallel.</li>
+    <li>Each reducer only ever sees its own keys. R0 knows nothing about "the".</li>
+    <li>Swap <code>sum</code> for <code>max</code>, <code>min</code> or "make a list" and you have a different program; every other stage stays the same.</li>
+  </ul>
+  <details class="q"><summary>Check yourself: could a combiner (a mini-reduce on each mapper) help here?</summary>
+    Yes. Sum is commutative and associative, so each mapper could pre-add its own pairs before the shuffle. Here no mapper has a repeated word, so it saves nothing in this tiny example. But on a real 64 MB split, "the" might appear 10,000 times: a combiner would send (the, 10000) once instead of 10,000 pairs over the network.
+  </details>
+</section>
+
+<!-- ============ STAGE 5 ============ -->
+<section class="stage" data-step="5">
+  <div class="stage-head"><span class="tag">Stage 5 · written by the reducers</span><h2>Output: R = 2 files in GFS / HDFS</h2></div>
+  <div class="diagram">
+    <div class="cols2">
+      <div class="box r0 file"><div class="h" style="font-family:Helvetica Neue,Arial,sans-serif;color:var(--r0)">part-0 (from R0)</div>cat 1<br>dog 1<br>mat 1</div>
+      <div class="box r1 file"><div class="h" style="font-family:Helvetica Neue,Arial,sans-serif;color:var(--r1)">part-1 (from R1)</div>on &nbsp;1<br>sat 2<br>the 3</div>
+    </div>
+  </div>
+  <ul>
+    <li><b>One file per reducer</b>, so R = 2 files. M has no effect on the number of output files.</li>
+    <li>Each file is <b>sorted within itself</b>, but the two files are not one sorted list. Which file a word lands in depends on its hash, not its spelling, so with real hashing the keys in part-0 and part-1 interleave alphabetically. To get one fully sorted result you need a <b>merge step</b> (or a range partitioner); you can't just glue the files together.</li>
+    <li>Output goes to <b>GFS / HDFS</b> (replicated), unlike map output, which stayed on local disk. That's why a finished reduce task never has to be re-run if its machine later dies.</li>
+    <li>It matches the answer we predicted in Stage 0.</li>
+  </ul>
+
+  <h3>Count check: only reduce shrinks the data</h3>
+  <div class="diagram">
+    <div class="countstrip">
+      <div class="c">words in input<b>9</b></div><span class="arrow">→</span>
+      <div class="c">pairs after map<b>9</b></div><span class="arrow">→</span>
+      <div class="c">values after shuffle<b>9</b></div><span class="arrow">→</span>
+      <div class="c shrink">results after reduce<b>6</b></div>
+    </div>
+  </div>
+
+  <h3>The whole job on one page</h3>
+  <table>
+    <tr><th>Stage</th><th>Who does it</th><th>Data looks like</th><th>In this example</th></tr>
+    <tr><td>0 Input</td><td>—</td><td>one file</td><td>3 lines, 9 words</td></tr>
+    <tr><td>1 Split</td><td>framework</td><td><code>(k1, v1)</code></td><td>(0,"the cat sat") (12,"on the mat") (23,"the dog sat")</td></tr>
+    <tr><td>2 Map</td><td><b>you</b></td><td><code>list(k2, v2)</code></td><td>9 pairs like (the,1)</td></tr>
+    <tr><td>3 Shuffle</td><td>framework</td><td><code>(k2, list(v2))</code></td><td>the → [1,1,1], sat → [1,1] …</td></tr>
+    <tr><td>4 Reduce</td><td><b>you</b></td><td><code>(k2, v2)</code></td><td>(the,3) (sat,2) …</td></tr>
+    <tr><td>5 Output</td><td>framework</td><td>R files</td><td>part-0, part-1</td></tr>
+  </table>
+  <pre>input → [split] → M × (k1, v1) → [map] → (k2, v2) → [partition: hash(k2) mod R]
+      → [shuffle: transfer + sort] → (k2, list(v2)) → [reduce] → (k2, v2) → R output files</pre>
+
+  <details class="q"><summary>Check yourself: if we used R = 3 instead of 2, what changes and what stays the same?</summary>
+    <b>Changes:</b> 3 output files instead of 2; M × R = 9 regions instead of 6; the words are spread over 3 reducers. <b>Same:</b> the splits, the map output (9 pairs) and the final counts. R only changes how the work and output are divided, never the answer.
+  </details>
+  <details class="q"><summary>Check yourself: a worker that ran map task M1 crashes after Stage 3a but before R1 has fetched its region. What happens?</summary>
+    M1's output was on that worker's <b>local disk</b>, so it's gone. The master resets M1 to idle and re-runs it on another worker (from split 1, which is safe in GFS), then tells the reducers the new location. Map and reduce are deterministic, so the re-run produces the same pairs and the final output is unchanged.
+  </details>
+</section>
+
+<div class="controls">
+  <button class="ghost" id="back">← Back</button>
+  <button id="next">Next →</button>
+  <label><input type="checkbox" id="all"> show all stages on one page</label>
+  <span class="count" id="count"></span>
+</div>
+
+</div>
+<script>
+  const stages = [...document.querySelectorAll('section.stage')];
+  const navBtns = [...document.querySelectorAll('nav.pipe button')];
+  const back = document.getElementById('back'), next = document.getElementById('next');
+  const count = document.getElementById('count'), all = document.getElementById('all');
+  let cur = 0;
+  function show(i) {
+    cur = Math.max(0, Math.min(stages.length - 1, i));
+    stages.forEach((s, k) => s.classList.toggle('show', k === cur));
+    navBtns.forEach((b, k) => { b.classList.toggle('on', k === cur); b.classList.toggle('done', k < cur); });
+    back.disabled = cur === 0; next.disabled = cur === stages.length - 1;
+    count.textContent = 'Stage ' + cur + ' of ' + (stages.length - 1);
+    if (!document.body.classList.contains('all')) window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  navBtns.forEach(b => b.addEventListener('click', () => {
+    const i = +b.dataset.go;
+    if (document.body.classList.contains('all')) { stages[i].scrollIntoView({ behavior: 'smooth' }); navBtns.forEach((x, k) => x.classList.toggle('on', k === i)); }
+    else show(i);
+  }));
+  back.addEventListener('click', () => show(cur - 1));
+  next.addEventListener('click', () => show(cur + 1));
+  all.addEventListener('change', () => { document.body.classList.toggle('all', all.checked); back.disabled = next.disabled = all.checked; });
+  document.addEventListener('keydown', e => {
+    if (document.body.classList.contains('all')) return;
+    if (e.key === 'ArrowRight') show(cur + 1);
+    if (e.key === 'ArrowLeft') show(cur - 1);
+  });
+  window.addEventListener('beforeprint', () => document.querySelectorAll('details.q').forEach(d => d.open = true));
+  show(0);
+</script>
+</body>
+</html>

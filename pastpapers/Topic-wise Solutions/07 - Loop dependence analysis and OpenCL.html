@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PDC - Loop dependence analysis and OpenCL</title><style>
+@page{size:A4;margin:15mm 14mm 16mm;@bottom-center{content:"PDC past papers, solved topic-wise  ·  page " counter(page);font:8pt "Helvetica Neue",Arial,sans-serif;color:#7a838d}}
+:root{--ink:#1c232b;--muted:#5a6570;--line:#d8dee5;--soft:#f4f6f9;--past:#1f4e8c;--gen:#9a4a00;--genbg:#fff4e6;--ok:#1a6e44;--okbg:#eaf6ef;--warn:#a3361f;--warnbg:#fcefeb;--sans:"Helvetica Neue",Helvetica,Arial,sans-serif;--mono:Menlo,"SF Mono",Consolas,monospace}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html{background:#fff}body{margin:0;color:var(--ink);background:#fff;font:10.2pt/1.5 Charter,"Iowan Old Style",Georgia,serif}
+h1,h2,h3,h4{font-family:var(--sans);line-height:1.2;break-after:avoid}
+h1{font-size:23pt;margin:0 0 6px;letter-spacing:-.3px}
+p{margin:0 0 8px}ul,ol{margin:0 0 8px;padding-left:20px}li{margin-bottom:3px}
+a{color:var(--past)}
+code{font-family:var(--mono);font-size:.86em;background:var(--soft);padding:0 3px;border-radius:3px}
+pre{font:8.3pt/1.45 var(--mono);background:var(--soft);border:1px solid var(--line);border-radius:5px;padding:8px 11px;margin:6px 0 10px;white-space:pre-wrap;overflow-wrap:anywhere;break-inside:avoid}
+pre.long{break-inside:auto}pre code{background:none;padding:0;font-size:1em}pre.out{background:#1f2730;color:#e8edf2;border-color:#1f2730}
+table{border-collapse:collapse;width:100%;margin:6px 0 12px;font-size:9.2pt;break-inside:avoid}table.long{break-inside:auto}tr{break-inside:avoid}
+th,td{border:1px solid var(--line);padding:4px 7px;text-align:left;vertical-align:top}th{background:var(--soft);font:700 8.6pt var(--sans);color:var(--muted)}
+td.c,th.c{text-align:center}td.hl{background:#fff4c2;font-weight:700}.yes{color:var(--ok);font-weight:700}.no{color:var(--warn);font-weight:700}
+figure{margin:10px 0 12px;break-inside:avoid}figure svg{width:100%;height:auto;display:block}figcaption{font:8.8pt var(--sans);color:var(--muted);margin-top:4px}svg text{font-family:var(--sans)}
+.topic{break-before:page}.th{font-size:20pt;border-bottom:2px solid var(--ink);padding-bottom:6px;margin-bottom:10px}.th .n{display:block;font-size:10pt;color:var(--muted);font-weight:600;margin-bottom:3px}
+.st{font-size:14pt;margin:24px 0 8px}
+.recap{border:1px solid var(--line);border-radius:6px;padding:9px 13px;margin:10px 0 14px}.recap h4{margin-top:0}
+.q{margin:20px 0 26px}.qh{border-top:3px solid var(--past);padding-top:7px;margin-bottom:8px;break-inside:avoid;break-after:avoid}.gen .qh{border-top-color:var(--gen)}
+.qh h3{font-size:12.5pt;margin:3px 0 0}.qh .num{color:var(--past);margin-right:6px}.gen .qh .num{color:var(--gen)}
+.badge{display:inline-block;font:700 8pt var(--sans);padding:2px 8px;border-radius:4px;color:#fff;background:var(--past)}.badge.g{background:var(--gen)}.ref{font:9pt var(--sans);color:var(--muted);margin-left:8px}
+h4{font-size:9.8pt;margin:12px 0 4px;color:var(--ink)}
+.ask{background:#edf3fb;border-radius:5px;padding:9px 12px;margin:0 0 10px}.gen .ask{background:var(--genbg)}.ask pre{background:#fff}
+.ans{border:1.5px solid var(--ok);background:var(--okbg);border-radius:6px;padding:8px 12px;margin:10px 0}.ans h4,.trap h4,.key h4,.ask h4{margin-top:0}.ans h4{color:var(--ok)}.ans pre,.ans table{background:#fff}
+.ask pre.out,.ans pre.out,.key pre.out,.trap pre.out{background:#1f2730}
+.trap{background:var(--warnbg);border-radius:6px;padding:8px 12px;margin:10px 0;break-inside:avoid}.trap h4{color:var(--warn)}
+.key{border:1.5px dashed var(--warn);border-radius:6px;padding:8px 12px;margin:10px 0;break-inside:avoid}.key h4{color:var(--warn)}
+.ask>:last-child,.ans>:last-child,.trap>:last-child,.key>:last-child,.recap>:last-child{margin-bottom:0}
+.sub{color:var(--muted);font-size:11pt;margin-bottom:14px}.toc{font-size:9.4pt;columns:2;column-gap:24px}.toc section{break-inside:auto;margin-bottom:10px}.toc h4{margin:0 0 3px}.toc ol{list-style:none;padding:0}.toc li{break-inside:avoid;margin-bottom:2px}.toc a{color:inherit;text-decoration:none}.dot{display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--past);margin-right:5px}.dot.g{background:var(--gen)}
+@media screen{html{background:#e9edf1}body{max-width:880px;margin:24px auto;padding:34px 42px 60px;font-size:11.5pt;border-radius:8px}figure svg{max-width:760px;margin:0 auto}}
+@media screen and (max-width:700px){body{margin:0;padding:18px 14px 40px;border-radius:0}.toc{columns:1}table{display:block;overflow-x:auto}}
+</style></head><body>
+<section class="topic" style="break-before:auto" id="t7"><h1 class="th"><span class="n">Topic 7</span>Loop dependence analysis and OpenCL</h1><p class="ref" style="margin:0 0 8px"><span class="badge">PAST PAPER</span> from a real final &nbsp; All questions in this topic are from past papers.</p>
+<p>This topic covers how to find the dependences in a loop, what they say about parallelizing it, two loop transformations (normalization and distribution), and one OpenCL kernel. All questions come from the Islamabad 2025 final, where they were worth 50 marks in total: 20 for dependences, 15 for loop transformations and 15 for OpenCL.</p>
+
+<div class="recap"><h4>What you need to know</h4>
+<p>A <b>data dependence</b> exists when two statement executions touch the same memory location and at least one of them writes it. The one that runs first is the <b>source</b>. The one that runs later is the <b>sink</b>. We write source → sink.</p>
+<table>
+<tr><th>Type</th><th>Also called</th><th>First access, then second</th><th>Example</th></tr>
+<tr><td><b>Flow</b></td><td>True, RAW (read after write)</td><td>write, then read</td><td><code>x = 1; y = x;</code></td></tr>
+<tr><td><b>Anti</b></td><td>WAR (write after read)</td><td>read, then write</td><td><code>y = x; x = 1;</code></td></tr>
+<tr><td><b>Output</b></td><td>WAW (write after write)</td><td>write, then write</td><td><code>x = 1; x = 2;</code></td></tr>
+</table>
+<ul>
+<li><b>Loop-independent</b>: source and sink are in the same iteration. <b>Loop-carried</b>: they are in different iterations.</li>
+<li><b>Distance vector</b> = (sink iteration) − (source iteration), one number per loop, outer loop first.</li>
+<li><b>Direction vector</b> = the sign of each distance: positive gives <b>&lt;</b>, zero gives <b>=</b>, negative gives <b>&gt;</b>. The symbol &lt; means "source iteration is before sink iteration".</li>
+<li>The loop that <b>carries</b> the dependence is the first one (from the left) whose entry is not "=". A loop that carries a dependence cannot simply be run in parallel.</li>
+</ul></div>
+
+<h2 class="st">Loop dependence analysis</h2>
+
+<article class="q past" id="q7-1"><div class="qh"><span class="badge">PAST PAPER</span><span class="ref">Islamabad Final 2025 · Q6a · 6 marks</span><h3><span class="num">Q7.1</span>Find every data dependence in a nested loop</h3></div>
+<div class="ask"><h4>Question</h4>
+<p>Consider the following nested loop operating on a 2D array A. Identify all types of data dependences present in the loop. For each dependence, specify the source and sink statements, and the variables involved.</p>
+<ul><li>True dependence (Read after Write)</li><li>Anti-dependence (Write after Read)</li><li>Output dependence (Write after Write)</li></ul>
+<pre>for (i = 1; i &lt; N; i++) {
+    for (j = 1; j &lt; N; j++) {
+        A[i][j] = A[i-1][j];               // S1
+        A[i][j] = A[i][j] + A[i][j-1];     // S2
+        A[i][j] = A[i][j] + A[i][j];       // S3
+    }
+}</pre>
+<p>The paper does not print the labels S1, S2, S3, but its answer key uses them. Write them on your copy first.</p></div>
+
+<h4>Explanation</h4>
+<p><b>Step 1. List what each statement reads and writes.</b> Do this before you think about types.</p>
+<table>
+<tr><th>Statement</th><th>Reads (right side, happens first)</th><th>Writes (left side, happens last)</th></tr>
+<tr><td>S1</td><td>A[i-1][j]</td><td>A[i][j]</td></tr>
+<tr><td>S2</td><td>A[i][j], A[i][j-1]</td><td>A[i][j]</td></tr>
+<tr><td>S3</td><td>A[i][j] (twice)</td><td>A[i][j]</td></tr>
+</table>
+<p>All three statements write the same cell, A[i][j]. No other iteration writes this cell, because each pair (i, j) has its own cell.</p>
+<p><b>Step 2. Flow dependences (RAW).</b> For each read, ask: who wrote this cell last?</p>
+<ul>
+<li>S2 reads A[i][j]. S1 wrote it just before. So S1 → S2.</li>
+<li>S3 reads A[i][j]. S2 wrote it just before. So S2 → S3.</li>
+<li>S1 reads A[i-1][j]. That cell belongs to iteration (i-1, j), one row earlier. In that iteration S1, S2 and S3 all wrote it, and S3 was last. So the value comes from S3: S3 → S1.</li>
+<li>S2 reads A[i][j-1]. That cell belongs to iteration (i, j-1), one column earlier. Again S3 wrote it last: S3 → S2.</li>
+</ul>
+<figure><svg viewBox="0 0 700 235"><defs><marker id="t07-a1b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f4e8c"/></marker><marker id="t07-a1r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#a3361f"/></marker><marker id="t07-a1g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a6e44"/></marker></defs><rect x="215" y="20" width="270" height="195" rx="6" fill="#f4f6f9" stroke="#d8dee5" stroke-width="1.5"/><text x="350" y="42" font-size="13" fill="#5a6570" text-anchor="middle" font-weight="700">iteration (i, j)</text><rect x="230" y="55" width="240" height="34" rx="6" fill="#ffffff" stroke="#5a6570" stroke-width="1.5"/><text x="350" y="77" font-size="13" fill="#1c232b" text-anchor="middle" font-weight="400">S1: A[i][j] = A[i-1][j]</text><rect x="230" y="108" width="240" height="34" rx="6" fill="#ffffff" stroke="#5a6570" stroke-width="1.5"/><text x="350" y="130" font-size="13" fill="#1c232b" text-anchor="middle" font-weight="400">S2: A[i][j] = A[i][j] + A[i][j-1]</text><rect x="230" y="161" width="240" height="34" rx="6" fill="#ffffff" stroke="#5a6570" stroke-width="1.5"/><text x="350" y="183" font-size="13" fill="#1c232b" text-anchor="middle" font-weight="400">S3: A[i][j] = A[i][j] + A[i][j]</text><line x1="350" y1="89" x2="350" y2="106" stroke="#1a6e44" stroke-width="2" marker-end="url(#t07-a1g)"/><line x1="350" y1="142" x2="350" y2="159" stroke="#1a6e44" stroke-width="2" marker-end="url(#t07-a1g)"/><rect x="15" y="46" width="140" height="52" rx="6" fill="#fcefeb" stroke="#a3361f" stroke-width="1.5"/><text x="85" y="68" font-size="13" fill="#a3361f" text-anchor="middle" font-weight="700">S3 of (i-1, j)</text><text x="85" y="86" font-size="12" fill="#a3361f" text-anchor="middle" font-weight="400">wrote A[i-1][j]</text><rect x="15" y="116" width="140" height="52" rx="6" fill="#edf3fb" stroke="#1f4e8c" stroke-width="1.5"/><text x="85" y="138" font-size="13" fill="#1f4e8c" text-anchor="middle" font-weight="700">S3 of (i, j-1)</text><text x="85" y="156" font-size="12" fill="#1f4e8c" text-anchor="middle" font-weight="400">wrote A[i][j-1]</text><line x1="155" y1="72" x2="228" y2="72" stroke="#a3361f" stroke-width="2" marker-end="url(#t07-a1r)"/><line x1="155" y1="136" x2="228" y2="126" stroke="#1f4e8c" stroke-width="2" marker-end="url(#t07-a1b)"/><rect x="545" y="140" width="142" height="76" rx="6" fill="#eaf6ef" stroke="#1a6e44" stroke-width="1.5"/><text x="616" y="162" font-size="12" fill="#1a6e44" text-anchor="middle" font-weight="400">final A[i][j] goes to</text><text x="616" y="181" font-size="13" fill="#1a6e44" text-anchor="middle" font-weight="700">S1 of (i+1, j)</text><text x="616" y="200" font-size="13" fill="#1a6e44" text-anchor="middle" font-weight="700">S2 of (i, j+1)</text><line x1="470" y1="178" x2="543" y2="178" stroke="#1a6e44" stroke-width="2" marker-end="url(#t07-a1g)"/></svg><figcaption>Where the values come from. S1 and S2 read cells finished by S3 in earlier iterations. The result of S3 is then used by two later iterations.</figcaption></figure>
+<p><b>Step 3. Anti-dependences (WAR).</b> For each read, ask: does a later statement overwrite this cell?</p>
+<ul>
+<li>S2 reads A[i][j] and S3 writes A[i][j] later in the same iteration. So S2 → S3.</li>
+<li>A[i-1][j] and A[i][j-1] were finished in earlier iterations. Nobody writes them again, so these reads give no anti-dependence.</li>
+</ul>
+<p>S2 and S3 also read and then write A[i][j] inside a single statement. A statement always reads its right side before it writes, so this order can never break and is normally not listed.</p>
+<p><b>Step 4. Output dependences (WAW).</b> S1, S2 and S3 write A[i][j] in this order. So S1 → S2 and S2 → S3, and also S1 → S3.</p>
+<p><b>Check.</b> A short Python script ran the loop for N = 5, logged every read and write, and searched the log for pairs. It first lists pairs with no other write to the cell in between, then the remaining pairs.</p>
+<pre class="out">Direct dependences (nothing written in between):
+  RAW flow    S1 -&gt; S2  distance (0, 0)
+  RAW flow    S2 -&gt; S3  distance (0, 0)
+  RAW flow    S3 -&gt; S1  distance (1, 0)
+  RAW flow    S3 -&gt; S2  distance (0, 1)
+  WAW output  S1 -&gt; S2  distance (0, 0)
+  WAW output  S2 -&gt; S3  distance (0, 0)
+Extra pairs if hidden ones are counted too:
+  RAW flow    S1 -&gt; S1  distance (1, 0)
+  RAW flow    S1 -&gt; S2  distance (0, 1)
+  RAW flow    S1 -&gt; S3  distance (0, 0)
+  RAW flow    S2 -&gt; S1  distance (1, 0)
+  RAW flow    S2 -&gt; S2  distance (0, 1)
+  WAR anti    S2 -&gt; S3  distance (0, 0)
+  WAW output  S1 -&gt; S3  distance (0, 0)</pre>
+<p>A pair is "hidden" when a third access overwrites the cell in between. For example, S1 → S1 is hidden because S2 and S3 overwrite the value of S1 before the next row reads it. The basic definition (same cell, at least one write) still counts these pairs. The anti-dependence S2 → S3 is in the second group because S2 itself writes the cell before S3 does. List it anyway: it fits the definition, and the question asks for this type by name.</p>
+
+<div class="ans"><h4>Exam answer</h4>
+<table>
+<tr><th>Type</th><th>Source → sink</th><th>Variable</th><th>Reason</th></tr>
+<tr><td>RAW (true)</td><td>S1 → S2</td><td>A[i][j]</td><td>S2 reads the value S1 wrote in the same iteration</td></tr>
+<tr><td>RAW (true)</td><td>S2 → S3</td><td>A[i][j]</td><td>S3 reads the value S2 wrote in the same iteration</td></tr>
+<tr><td>RAW (true)</td><td>S3 → S1<br>(S1 and S2 also write this cell)</td><td style="white-space:nowrap">A[i-1][j]</td><td>S1 reads the cell written in iteration (i-1, j). S3 is its last writer</td></tr>
+<tr><td>RAW (true)</td><td>S3 → S2<br>(S1 and S2 also write this cell)</td><td style="white-space:nowrap">A[i][j-1]</td><td>S2 reads the cell written in iteration (i, j-1). S3 is its last writer</td></tr>
+<tr><td>WAR (anti)</td><td>S2 → S3</td><td>A[i][j]</td><td>S2 reads the cell, then S3 overwrites it</td></tr>
+<tr><td>WAW (output)</td><td>S1 → S2, S2 → S3 (and S1 → S3)</td><td>A[i][j]</td><td>All three write the same cell in the same iteration</td></tr>
+</table></div>
+
+<div class="key"><h4>The printed answer key differs here</h4>
+<p><b>Sources of the carried dependences.</b> The key writes S1 → S1 for A[i-1][j] and S2 → S2 for A[i][j-1]. These pairs do touch the same cell, so they are dependences by the basic definition. But they are not where the value comes from. S3 is the last writer in every iteration, so S3 → S1 and S3 → S2 carry the value. The type, the loop and the vectors are the same in both versions.</p>
+<p><b>Missing anti-dependence.</b> The question asks for WAR, but the key gives none and does not say that there is none. S2 → S3 on A[i][j] fits the definition.</p>
+<p><b>What to write.</b> The marker probably has the key's version. Write the source as in the table above: "S3 → S1; S1 and S2 also write this cell, so S1 → S1 and S2 → S1 exist too". This is correct and also contains what the key looks for. Do the same for S2 → S2.</p></div>
+</article>
+
+<article class="q past" id="q7-2"><div class="qh"><span class="badge">PAST PAPER</span><span class="ref">Islamabad Final 2025 · Q6b · 6 marks</span><h3><span class="num">Q7.2</span>Loop-carried or loop-independent, and which loop carries it</h3></div>
+<div class="ask"><h4>Question</h4>
+<p>For each dependence identified in part a (same loop, repeated here):</p>
+<ol type="I"><li>Determine whether it is loop-carried or loop-independent.</li><li>Indicate which loop (i or j) carries the dependence (if applicable).</li></ol>
+<pre>for (i = 1; i &lt; N; i++) {
+    for (j = 1; j &lt; N; j++) {
+        A[i][j] = A[i-1][j];               // S1
+        A[i][j] = A[i][j] + A[i][j-1];     // S2
+        A[i][j] = A[i][j] + A[i][j];       // S3
+    }
+}</pre></div>
+<h4>Explanation</h4>
+<p>Compare the iteration of the source with the iteration of the sink.</p>
+<ul>
+<li><b>Subscripts are the same</b>, A[i][j] and A[i][j]: both accesses are in the same iteration. The dependence is loop-independent and no loop carries it.</li>
+<li><b>A[i-1][j] is read</b>: it was written when the outer index was one smaller. j is the same. You must go to the next i to meet this dependence, so loop <b>i</b> carries it.</li>
+<li><b>A[i][j-1] is read</b>: it was written when the inner index was one smaller. i is the same. Loop <b>j</b> carries it.</li>
+</ul>
+<p>The <b>iteration space</b> shows this well. Draw one point for each iteration (i, j) and one arrow for each carried dependence. Loop-independent dependences stay inside one point, so they have no arrow.</p>
+<figure><svg viewBox="0 0 700 370"><defs><marker id="t07-br" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#a3361f"/></marker><marker id="t07-bb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f4e8c"/></marker><marker id="t07-bk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5a6570"/></marker></defs><line x1="160" y1="35" x2="530" y2="35" stroke="#5a6570" stroke-width="1.5" marker-end="url(#t07-bk)"/><text x="545" y="40" font-size="15" fill="#5a6570" text-anchor="start" font-weight="700">j</text><line x1="110" y1="60" x2="110" y2="325" stroke="#5a6570" stroke-width="1.5" marker-end="url(#t07-bk)"/><text x="110" y="345" font-size="15" fill="#5a6570" text-anchor="middle" font-weight="700">i</text><text x="190" y="27" font-size="12" fill="#5a6570" text-anchor="middle" font-weight="400">j = 1</text><text x="100" y="89" font-size="12" fill="#5a6570" text-anchor="end" font-weight="400">i = 1</text><text x="290" y="27" font-size="12" fill="#5a6570" text-anchor="middle" font-weight="400">j = 2</text><text x="100" y="159" font-size="12" fill="#5a6570" text-anchor="end" font-weight="400">i = 2</text><text x="390" y="27" font-size="12" fill="#5a6570" text-anchor="middle" font-weight="400">j = 3</text><text x="100" y="229" font-size="12" fill="#5a6570" text-anchor="end" font-weight="400">i = 3</text><text x="490" y="27" font-size="12" fill="#5a6570" text-anchor="middle" font-weight="400">j = 4</text><text x="100" y="299" font-size="12" fill="#5a6570" text-anchor="end" font-weight="400">i = 4</text><line x1="212" y1="85" x2="267" y2="85" stroke="#1f4e8c" stroke-width="2" marker-end="url(#t07-bb)"/><line x1="190" y1="107" x2="190" y2="132" stroke="#a3361f" stroke-width="2" marker-end="url(#t07-br)"/><circle cx="190" cy="85" r="21" fill="#ffffff" stroke="#1c232b" stroke-width="1.8"/><text x="190" y="90" font-size="13" fill="#1c232b" text-anchor="middle" font-weight="400">1,1</text><line x1="312" y1="85" x2="367" y2="85" stroke="#1f4e8c" stroke-width="2" marker-end="url(#t07-bb)"/><line x1="290" y1="107" x2="290" y2="132" stroke="#a3361f" stroke-width="2" marker-end="url(#t07-br)"/><circle cx="290" cy="85" r="21" fill="#ffffff" stroke="#1c232b" stroke-width="1.8"/><text x="290" y="90" font-size="13" fill="#1c232b" text-anchor="middle" font-weight="400">1,2</text><line x1="412" y1="85" x2="467" y2="85" stroke="#1f4e8c" stroke-width="2" marker-end="url(#t07-bb)"/><line x1="390" y1="107" x2="390" y2="132" stroke="#a3361f" stroke-width="2" marker-end="url(#t07-br)"/><circle cx="390" cy="85" r="21" fill="#ffffff" stroke="#1c232b" stroke-width="1.8"/><text x="390" y="90" font-size="13" fill="#1c232b" text-anchor="middle" font-weight="400">1,3</text><line x1="490" y1="107" x2="490" y2="132" stroke="#a3361f" stroke-width="2" marker-end="url(#t07-br)"/><circle cx="490" cy="85" r="21" fill="#ffffff" stroke="#1c232b" stroke-width="1.8"/><text x="490" y="90" font-size="13" fill="#1c232b" text-anchor="middle" font-weight="400">1,4</text><line x1="212" y1="155" x2="267" y2="155" stroke="#1f4e8c" stroke-width="2" marker-end="url(#t07-bb)"/><line x1="190" y1="177" x2="190" y2="202" stroke="#a3361f" stroke-width="2" marker-end="url(#t07-br)"/><circle cx="190" cy="155" r="21" fill="#ffffff" stroke="#1c232b" stroke-width="1.8"/><text x="190" y="160" font-size="13" fill="#1c232b" text-anchor="middle" font-weight="400">2,1</text><line x1="312" y1="155" x2="367" y2="155" stroke="#1f4e8c" stroke-width="2" marker-end="url(#t07-bb)"/><line x1="290" y1="177" x2="290" y2="202" stroke="#a3361f" stroke-width="2" marker-end="url(#t07-br)"/><circle cx="290" cy="155" r="21" fill="#ffffff" stroke="#1c232b" stroke-width="1.8"/><text x="290" y="160" font-size="13" fill="#1c232b" text-anchor="middle" font-weight="400">2,2</text><line x1="412" y1="155" x2="467" y2="155" stroke="#1f4e8c" stroke-width="2" marker-end="url(#t07-bb)"/><line x1="390" y1="177" x2="390" y2="202" stroke="#a3361f" stroke-width="2" marker-end="url(#t07-br)"/><circle cx="390" cy="155" r="21" fill="#ffffff" stroke="#1c232b" stroke-width="1.8"/><text x="390" y="160" font-size="13" fill="#1c232b" text-anchor="middle" font-weight="400">2,3</text><line x1="490" y1="177" x2="490" y2="202" stroke="#a3361f" stroke-width="2" marker-end="url(#t07-br)"/><circle cx="490" cy="155" r="21" fill="#ffffff" stroke="#1c232b" stroke-width="1.8"/><text x="490" y="160" font-size="13" fill="#1c232b" text-anchor="middle" font-weight="400">2,4</text><line x1="212" y1="225" x2="267" y2="225" stroke="#1f4e8c" stroke-width="2" marker-end="url(#t07-bb)"/><line x1="190" y1="247" x2="190" y2="272" stroke="#a3361f" stroke-width="2" marker-end="url(#t07-br)"/><circle cx="190" cy="225" r="21" fill="#ffffff" stroke="#1c232b" stroke-width="1.8"/><text x="190" y="230" font-size="13" fill="#1c232b" text-anchor="middle" font-weight="400">3,1</text><line x1="312" y1="225" x2="367" y2="225" stroke="#1f4e8c" stroke-width="2" marker-end="url(#t07-bb)"/><line x1="290" y1="247" x2="290" y2="272" stroke="#a3361f" stroke-width="2" marker-end="url(#t07-br)"/><circle cx="290" cy="225" r="21" fill="#ffffff" stroke="#1c232b" stroke-width="1.8"/><text x="290" y="230" font-size="13" fill="#1c232b" text-anchor="middle" font-weight="400">3,2</text><line x1="412" y1="225" x2="467" y2="225" stroke="#1f4e8c" stroke-width="2" marker-end="url(#t07-bb)"/><line x1="390" y1="247" x2="390" y2="272" stroke="#a3361f" stroke-width="2" marker-end="url(#t07-br)"/><circle cx="390" cy="225" r="21" fill="#ffffff" stroke="#1c232b" stroke-width="1.8"/><text x="390" y="230" font-size="13" fill="#1c232b" text-anchor="middle" font-weight="400">3,3</text><line x1="490" y1="247" x2="490" y2="272" stroke="#a3361f" stroke-width="2" marker-end="url(#t07-br)"/><circle cx="490" cy="225" r="21" fill="#ffffff" stroke="#1c232b" stroke-width="1.8"/><text x="490" y="230" font-size="13" fill="#1c232b" text-anchor="middle" font-weight="400">3,4</text><line x1="212" y1="295" x2="267" y2="295" stroke="#1f4e8c" stroke-width="2" marker-end="url(#t07-bb)"/><circle cx="190" cy="295" r="21" fill="#ffffff" stroke="#1c232b" stroke-width="1.8"/><text x="190" y="300" font-size="13" fill="#1c232b" text-anchor="middle" font-weight="400">4,1</text><line x1="312" y1="295" x2="367" y2="295" stroke="#1f4e8c" stroke-width="2" marker-end="url(#t07-bb)"/><circle cx="290" cy="295" r="21" fill="#ffffff" stroke="#1c232b" stroke-width="1.8"/><text x="290" y="300" font-size="13" fill="#1c232b" text-anchor="middle" font-weight="400">4,2</text><line x1="412" y1="295" x2="467" y2="295" stroke="#1f4e8c" stroke-width="2" marker-end="url(#t07-bb)"/><circle cx="390" cy="295" r="21" fill="#ffffff" stroke="#1c232b" stroke-width="1.8"/><text x="390" y="300" font-size="13" fill="#1c232b" text-anchor="middle" font-weight="400">4,3</text><circle cx="490" cy="295" r="21" fill="#ffffff" stroke="#1c232b" stroke-width="1.8"/><text x="490" y="300" font-size="13" fill="#1c232b" text-anchor="middle" font-weight="400">4,4</text><line x1="565" y1="120" x2="610" y2="120" stroke="#1f4e8c" stroke-width="2" marker-end="url(#t07-bb)"/><text x="565" y="142" font-size="13" fill="#1f4e8c" text-anchor="start" font-weight="700">distance (0, 1)</text><text x="565" y="160" font-size="13" fill="#1f4e8c" text-anchor="start" font-weight="400">carried by j</text><line x1="575" y1="195" x2="575" y2="232" stroke="#a3361f" stroke-width="2" marker-end="url(#t07-br)"/><text x="565" y="256" font-size="13" fill="#a3361f" text-anchor="start" font-weight="700">distance (1, 0)</text><text x="565" y="274" font-size="13" fill="#a3361f" text-anchor="start" font-weight="400">carried by i</text><text x="340" y="355" font-size="13" fill="#1c232b" text-anchor="middle" font-weight="400">Circle r,c = the iteration i = r, j = c. An arrow points from source to sink.</text></svg><figcaption>Iteration space for N = 5. Each iteration needs the finished result from the row above (red) and from the column on the left (blue).</figcaption></figure>
+<div class="ans"><h4>Exam answer</h4>
+<table>
+<tr><th>Dependence</th><th>Type</th><th>Carried?</th><th>Loop</th></tr>
+<tr><td>S1 → S2 on A[i][j]</td><td>RAW and WAW</td><td>Loop-independent</td><td>none</td></tr>
+<tr><td>S2 → S3 on A[i][j]</td><td>RAW, WAR and WAW</td><td>Loop-independent</td><td>none</td></tr>
+<tr><td>S1 → S3 on A[i][j]</td><td>WAW</td><td>Loop-independent</td><td>none</td></tr>
+<tr><td>S3 → S1 on A[i-1][j] (also S1 → S1)</td><td>RAW</td><td><b>Loop-carried</b></td><td><b>i</b> (outer)</td></tr>
+<tr><td>S3 → S2 on A[i][j-1] (also S2 → S2)</td><td>RAW</td><td><b>Loop-carried</b></td><td><b>j</b> (inner)</td></tr>
+</table>
+<p>The pairs marked "also" are the ones in the printed key (see part a). There is no carried WAR or WAW, because each cell is written in one iteration only and is read by later iterations only after that.</p></div>
+</article>
+
+<article class="q past" id="q7-3"><div class="qh"><span class="badge">PAST PAPER</span><span class="ref">Islamabad Final 2025 · Q6c · 8 marks</span><h3><span class="num">Q7.3</span>Distance and direction vectors, and what they allow</h3></div>
+<div class="ask"><h4>Question</h4>
+<p>Calculate the direction vectors and distance vectors for each dependence (same loop as parts a and b).</p>
+<pre>for (i = 1; i &lt; N; i++) {
+    for (j = 1; j &lt; N; j++) {
+        A[i][j] = A[i-1][j];               // S1
+        A[i][j] = A[i][j] + A[i][j-1];     // S2
+        A[i][j] = A[i][j] + A[i][j];       // S3
+    }
+}</pre></div>
+<h4>Explanation</h4>
+<p><b>Distance.</b> Take the sink iteration and subtract the source iteration. The order inside the vector is (i, j), outer loop first.</p>
+<table>
+<tr><th>Read</th><th>Sink iteration</th><th>Source iteration</th><th>Distance = sink − source</th><th>Direction</th></tr>
+<tr><td>A[i][j]</td><td>(i, j)</td><td>(i, j)</td><td>(i − i, j − j) = (0, 0)</td><td>(=, =)</td></tr>
+<tr><td>A[i-1][j]</td><td>(i, j)</td><td>(i-1, j)</td><td>(i − (i-1), j − j) = (1, 0)</td><td>(&lt;, =)</td></tr>
+<tr><td>A[i][j-1]</td><td>(i, j)</td><td>(i, j-1)</td><td>(i − i, j − (j-1)) = (0, 1)</td><td>(=, &lt;)</td></tr>
+</table>
+<p>Example with numbers: iteration (3, 2) reads A[2][2]. Iteration (2, 2) wrote it. Distance = (3, 2) − (2, 2) = (1, 0). The source has the smaller i, so the first direction is &lt;.</p>
+<p><b>Quick check.</b> The first entry that is not zero must be positive. A negative first entry would mean that the sink runs before the source, which is impossible. It also tells you the carrying loop: (1, 0) is carried by i and (0, 1) is carried by j. This agrees with part b.</p>
+<div class="ans"><h4>Exam answer</h4>
+<table>
+<tr><th>Source → sink</th><th>Type</th><th>Iterations</th><th>Distance</th><th>Direction</th></tr>
+<tr><td>S1(i, j) → S2(i, j)</td><td>RAW, WAW</td><td>same</td><td class="c">(0, 0)</td><td class="c">(=, =)</td></tr>
+<tr><td>S2(i, j) → S3(i, j)</td><td>RAW, WAR, WAW</td><td>same</td><td class="c">(0, 0)</td><td class="c">(=, =)</td></tr>
+<tr><td>S1(i, j) → S3(i, j)</td><td>WAW</td><td>same</td><td class="c">(0, 0)</td><td class="c">(=, =)</td></tr>
+<tr><td>S3(i-1, j) → S1(i, j)<br>(also S1(i-1, j) → S1(i, j))</td><td>RAW</td><td>across i</td><td class="c hl">(1, 0)</td><td class="c hl">(&lt;, =)</td></tr>
+<tr><td>S3(i, j-1) → S2(i, j)<br>(also S2(i, j-1) → S2(i, j))</td><td>RAW</td><td>across j</td><td class="c hl">(0, 1)</td><td class="c hl">(=, &lt;)</td></tr>
+</table></div>
+<div class="trap"><h4>Common mistake</h4>
+<p>Copying the subscript offset as the distance. A[i-1][j] has offset −1, but the distance is <b>+1</b>, because the sink comes one iteration <b>after</b> the source.</p></div>
+
+<h4>What this means for parallelization</h4>
+<p>The question does not ask for this, but it is the reason we compute the vectors.</p>
+<ul>
+<li><b>Parallel for on i</b> is wrong: distance (1, 0) says row i needs row i-1 to be finished.</li>
+<li><b>Parallel for on j</b> is wrong: distance (0, 1) says column j needs column j-1 of the same row to be finished.</li>
+<li><b>Anti-diagonals work.</b> Both distances increase i + j by exactly 1. So two iterations with the same i + j never depend on each other. Run the diagonals one after another, and run all cells of one diagonal in parallel. This is called a <b>wavefront</b>.</li>
+</ul>
+<figure><svg viewBox="0 0 700 395"><defs><marker id="t07-cr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#a3361f"/></marker><marker id="t07-cb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f4e8c"/></marker><marker id="t07-ck" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5a6570"/></marker></defs><line x1="160" y1="35" x2="530" y2="35" stroke="#5a6570" stroke-width="1.5" marker-end="url(#t07-ck)"/><text x="545" y="40" font-size="15" fill="#5a6570" text-anchor="start" font-weight="700">j</text><line x1="110" y1="60" x2="110" y2="325" stroke="#5a6570" stroke-width="1.5" marker-end="url(#t07-ck)"/><text x="110" y="345" font-size="15" fill="#5a6570" text-anchor="middle" font-weight="700">i</text><text x="190" y="27" font-size="12" fill="#5a6570" text-anchor="middle" font-weight="400">j = 1</text><text x="100" y="89" font-size="12" fill="#5a6570" text-anchor="end" font-weight="400">i = 1</text><text x="290" y="27" font-size="12" fill="#5a6570" text-anchor="middle" font-weight="400">j = 2</text><text x="100" y="159" font-size="12" fill="#5a6570" text-anchor="end" font-weight="400">i = 2</text><text x="390" y="27" font-size="12" fill="#5a6570" text-anchor="middle" font-weight="400">j = 3</text><text x="100" y="229" font-size="12" fill="#5a6570" text-anchor="end" font-weight="400">i = 3</text><text x="490" y="27" font-size="12" fill="#5a6570" text-anchor="middle" font-weight="400">j = 4</text><text x="100" y="299" font-size="12" fill="#5a6570" text-anchor="end" font-weight="400">i = 4</text><line x1="212" y1="85" x2="267" y2="85" stroke="#1f4e8c" stroke-width="1.3" marker-end="url(#t07-cb)"/><line x1="190" y1="107" x2="190" y2="132" stroke="#a3361f" stroke-width="1.3" marker-end="url(#t07-cr)"/><circle cx="190" cy="85" r="21" fill="#edf3fb" stroke="#1f4e8c" stroke-width="1.8"/><text x="190" y="90" font-size="15" fill="#1f4e8c" text-anchor="middle" font-weight="700">1</text><line x1="312" y1="85" x2="367" y2="85" stroke="#1f4e8c" stroke-width="1.3" marker-end="url(#t07-cb)"/><line x1="290" y1="107" x2="290" y2="132" stroke="#a3361f" stroke-width="1.3" marker-end="url(#t07-cr)"/><circle cx="290" cy="85" r="21" fill="#fff4e6" stroke="#9a4a00" stroke-width="1.8"/><text x="290" y="90" font-size="15" fill="#9a4a00" text-anchor="middle" font-weight="700">2</text><line x1="412" y1="85" x2="467" y2="85" stroke="#1f4e8c" stroke-width="1.3" marker-end="url(#t07-cb)"/><line x1="390" y1="107" x2="390" y2="132" stroke="#a3361f" stroke-width="1.3" marker-end="url(#t07-cr)"/><circle cx="390" cy="85" r="21" fill="#eaf6ef" stroke="#1a6e44" stroke-width="1.8"/><text x="390" y="90" font-size="15" fill="#1a6e44" text-anchor="middle" font-weight="700">3</text><line x1="490" y1="107" x2="490" y2="132" stroke="#a3361f" stroke-width="1.3" marker-end="url(#t07-cr)"/><circle cx="490" cy="85" r="21" fill="#fcefeb" stroke="#a3361f" stroke-width="1.8"/><text x="490" y="90" font-size="15" fill="#a3361f" text-anchor="middle" font-weight="700">4</text><line x1="212" y1="155" x2="267" y2="155" stroke="#1f4e8c" stroke-width="1.3" marker-end="url(#t07-cb)"/><line x1="190" y1="177" x2="190" y2="202" stroke="#a3361f" stroke-width="1.3" marker-end="url(#t07-cr)"/><circle cx="190" cy="155" r="21" fill="#fff4e6" stroke="#9a4a00" stroke-width="1.8"/><text x="190" y="160" font-size="15" fill="#9a4a00" text-anchor="middle" font-weight="700">2</text><line x1="312" y1="155" x2="367" y2="155" stroke="#1f4e8c" stroke-width="1.3" marker-end="url(#t07-cb)"/><line x1="290" y1="177" x2="290" y2="202" stroke="#a3361f" stroke-width="1.3" marker-end="url(#t07-cr)"/><circle cx="290" cy="155" r="21" fill="#eaf6ef" stroke="#1a6e44" stroke-width="1.8"/><text x="290" y="160" font-size="15" fill="#1a6e44" text-anchor="middle" font-weight="700">3</text><line x1="412" y1="155" x2="467" y2="155" stroke="#1f4e8c" stroke-width="1.3" marker-end="url(#t07-cb)"/><line x1="390" y1="177" x2="390" y2="202" stroke="#a3361f" stroke-width="1.3" marker-end="url(#t07-cr)"/><circle cx="390" cy="155" r="21" fill="#fcefeb" stroke="#a3361f" stroke-width="1.8"/><text x="390" y="160" font-size="15" fill="#a3361f" text-anchor="middle" font-weight="700">4</text><line x1="490" y1="177" x2="490" y2="202" stroke="#a3361f" stroke-width="1.3" marker-end="url(#t07-cr)"/><circle cx="490" cy="155" r="21" fill="#edf3fb" stroke="#1f4e8c" stroke-width="1.8"/><text x="490" y="160" font-size="15" fill="#1f4e8c" text-anchor="middle" font-weight="700">5</text><line x1="212" y1="225" x2="267" y2="225" stroke="#1f4e8c" stroke-width="1.3" marker-end="url(#t07-cb)"/><line x1="190" y1="247" x2="190" y2="272" stroke="#a3361f" stroke-width="1.3" marker-end="url(#t07-cr)"/><circle cx="190" cy="225" r="21" fill="#eaf6ef" stroke="#1a6e44" stroke-width="1.8"/><text x="190" y="230" font-size="15" fill="#1a6e44" text-anchor="middle" font-weight="700">3</text><line x1="312" y1="225" x2="367" y2="225" stroke="#1f4e8c" stroke-width="1.3" marker-end="url(#t07-cb)"/><line x1="290" y1="247" x2="290" y2="272" stroke="#a3361f" stroke-width="1.3" marker-end="url(#t07-cr)"/><circle cx="290" cy="225" r="21" fill="#fcefeb" stroke="#a3361f" stroke-width="1.8"/><text x="290" y="230" font-size="15" fill="#a3361f" text-anchor="middle" font-weight="700">4</text><line x1="412" y1="225" x2="467" y2="225" stroke="#1f4e8c" stroke-width="1.3" marker-end="url(#t07-cb)"/><line x1="390" y1="247" x2="390" y2="272" stroke="#a3361f" stroke-width="1.3" marker-end="url(#t07-cr)"/><circle cx="390" cy="225" r="21" fill="#edf3fb" stroke="#1f4e8c" stroke-width="1.8"/><text x="390" y="230" font-size="15" fill="#1f4e8c" text-anchor="middle" font-weight="700">5</text><line x1="490" y1="247" x2="490" y2="272" stroke="#a3361f" stroke-width="1.3" marker-end="url(#t07-cr)"/><circle cx="490" cy="225" r="21" fill="#fff4e6" stroke="#9a4a00" stroke-width="1.8"/><text x="490" y="230" font-size="15" fill="#9a4a00" text-anchor="middle" font-weight="700">6</text><line x1="212" y1="295" x2="267" y2="295" stroke="#1f4e8c" stroke-width="1.3" marker-end="url(#t07-cb)"/><circle cx="190" cy="295" r="21" fill="#fcefeb" stroke="#a3361f" stroke-width="1.8"/><text x="190" y="300" font-size="15" fill="#a3361f" text-anchor="middle" font-weight="700">4</text><line x1="312" y1="295" x2="367" y2="295" stroke="#1f4e8c" stroke-width="1.3" marker-end="url(#t07-cb)"/><circle cx="290" cy="295" r="21" fill="#edf3fb" stroke="#1f4e8c" stroke-width="1.8"/><text x="290" y="300" font-size="15" fill="#1f4e8c" text-anchor="middle" font-weight="700">5</text><line x1="412" y1="295" x2="467" y2="295" stroke="#1f4e8c" stroke-width="1.3" marker-end="url(#t07-cb)"/><circle cx="390" cy="295" r="21" fill="#fff4e6" stroke="#9a4a00" stroke-width="1.8"/><text x="390" y="300" font-size="15" fill="#9a4a00" text-anchor="middle" font-weight="700">6</text><circle cx="490" cy="295" r="21" fill="#eaf6ef" stroke="#1a6e44" stroke-width="1.8"/><text x="490" y="300" font-size="15" fill="#1a6e44" text-anchor="middle" font-weight="700">7</text><text x="560" y="150" font-size="13" fill="#1c232b" text-anchor="start" font-weight="400">Number = step in</text><text x="560" y="168" font-size="13" fill="#1c232b" text-anchor="start" font-weight="400">which the cell runs.</text><text x="560" y="200" font-size="13" fill="#1c232b" text-anchor="start" font-weight="400">Same number:</text><text x="560" y="218" font-size="13" fill="#1c232b" text-anchor="start" font-weight="400">run in parallel.</text><text x="340" y="350" font-size="13" fill="#1c232b" text-anchor="middle" font-weight="400">Every arrow goes from step s to step s + 1, never inside one step.</text><text x="340" y="374" font-size="13" fill="#5a6570" text-anchor="middle" font-weight="400">16 iterations finish in 7 steps instead of 16.</text></svg><figcaption>Wavefront order for N = 5. In general the (N-1)<sup>2</sup> iterations need 2N-3 steps.</figcaption></figure>
+<pre>for (int d = 2; d &lt;= 2*(N-1); d++) {           // d = i + j, one diagonal at a time
+    int lo = d-(N-1) &gt; 1 ? d-(N-1) : 1;        // smallest i on this diagonal
+    int hi = d-1 &lt; N-1 ? d-1 : N-1;            // largest i on this diagonal
+    #pragma omp parallel for
+    for (int i = lo; i &lt;= hi; i++) {
+        int j = d - i;
+        A[i][j] = A[i-1][j];
+        A[i][j] = A[i][j] + A[i][j-1];
+        A[i][j] = A[i][j] + A[i][j];
+    }                                          // barrier: the diagonal is complete
+}</pre>
+<p>All three versions were run with N = 1000 and 4 threads and compared with the serial result:</p>
+<pre class="out">wavefront:           0 wrong cells
+parallel for on i:   WRONG result
+parallel for on j:   WRONG result</pre>
+<p>The two wrong versions have a race, so the wrong cells can change from run to run. The wavefront is always correct, but the first and last diagonals are short, so some threads have no work there.</p>
+</article>
+
+<h2 class="st">Loop normalization and distribution</h2>
+
+<article class="q past" id="q7-4"><div class="qh"><span class="badge">PAST PAPER</span><span class="ref">Islamabad Final 2025 · Q7 a, b, c · 5+5+5 marks</span><h3><span class="num">Q7.4</span>Normalize a loop with step 2, then distribute it</h3></div>
+<div class="ask"><h4>Question</h4>
+<p>Consider the following code.</p>
+<pre>for (i = 2; i &lt;= 1000000; i += 2) {
+    A[i] = B[i] + C[i];
+    D[i] = A[i] * 2;
+    E[i] = D[i] - C[i];
+}</pre>
+<ol type="a">
+<li>Show the normalized loop and explain how you adjusted the indexing of array accesses.</li>
+<li>Apply loop distribution to split the normalized loop into separate loops, each containing a single statement.</li>
+<li>Explain one potential advantage and one potential disadvantage of loop distribution in this case.</li>
+</ol></div>
+<h4>Explanation: part a, normalization</h4>
+<p>A <b>normalized loop</b> starts at 0 (some books use 1) and has step 1. Compilers and dependence tests prefer this form because the loop counter is then also the iteration number. It takes two steps.</p>
+<p><b>1. Count the iterations.</b> With lower bound L, upper bound U (included) and step s:</p>
+<p>count = ⌊(U − L) ÷ s⌋ + 1 = ⌊(1000000 − 2) ÷ 2⌋ + 1 = 499999 + 1 = <b>500000</b></p>
+<p><b>2. Write the old index in terms of the new one.</b> i = L + s × i1 = <b>2 × i1 + 2</b>. Replace i by this everywhere in the body.</p>
+<table>
+<tr><th>i1 (new)</th><td class="c">0</td><td class="c">1</td><td class="c">2</td><td class="c">…</td><td class="c">499999</td></tr>
+<tr><th>i = 2 × i1 + 2 (old)</th><td class="c">2</td><td class="c">4</td><td class="c">6</td><td class="c">…</td><td class="c">1000000</td></tr>
+</table>
+<p>Always check the first and last value like this. If you start from 1, use i1 = 1 to 500000 and i = 2 × i1. Both forms are correct.</p>
+
+<h4>Explanation: part b, distribution</h4>
+<p><b>Loop distribution</b> (also called loop fission) splits one loop with several statements into several loops. After the split, <b>all</b> iterations of S1 run before <b>any</b> iteration of S2. This is allowed only if no dependence is turned around. Call the statements S1, S2, S3, and assume that A to E are different arrays that do not overlap.</p>
+<table>
+<tr><th>Dependence</th><th>Type</th><th>Distance</th><th>After the split</th></tr>
+<tr><td>S1 → S2 on A[i]</td><td>RAW</td><td class="c">0</td><td>Loop 1 has written every A[i] before loop 2 reads it: safe</td></tr>
+<tr><td>S2 → S3 on D[i]</td><td>RAW</td><td class="c">0</td><td>Loop 2 has written every D[i] before loop 3 reads it: safe</td></tr>
+<tr><td>C[i] in S1 and S3</td><td>none</td><td class="c">–</td><td>Both only read C, so there is no dependence</td></tr>
+</table>
+<p>Both dependences are loop-independent and go <b>forward</b>, from an earlier statement to a later one. Therefore the split is legal, as long as the three loops keep the order S1, S2, S3.</p>
+<p>When would it be illegal? Suppose S1 were <code>A[i] = B[i] + D[i-2]</code>. Then S1 would need the D value that S2 wrote in the previous iteration. S1 needs S2 and S2 needs S1: a cycle. Loop 1 would read old values of D, so S1 and S2 would have to stay in one loop.</p>
+
+<h4>Explanation: part c</h4>
+<p>Compare the work of the two versions. In the original loop, one iteration loads B[i] and C[i] from memory. The new A[i], the new D[i] and C[i] are still in registers when the next statement needs them. After the split, loop 2 must load A[i] again, and loop 3 must load D[i] and C[i] again. That is 5 loads instead of 2 for each i. With 4-byte integers each array is about 4 MB, so the first elements of A have probably left the small L1 and L2 caches before loop 2 starts.</p>
+<p>On the other side, each new loop is very simple. It has one statement and uses only two or three arrays. This is easier to vectorize (one instruction works on several elements), needs fewer registers, and lets each loop be scheduled on its own. Note that the original loop also has no loop-carried dependence, so it could already run in parallel. Distribution helps most when only one of the statements prevents parallel execution. The key prints no answer for part c.</p>
+
+<div class="ans"><h4>Exam answer</h4>
+<p><b>(a)</b> The loop has ⌊(1000000 − 2) ÷ 2⌋ + 1 = 500000 iterations. The new counter i1 goes from 0 to 499999 with step 1, and i = 2 × i1 + 2. Every subscript [i] becomes [2*i1 + 2], so the same even elements 2, 4, …, 1000000 are used in the same order.</p>
+<pre>for (i1 = 0; i1 &lt; 500000; i1++) {
+    int i = 2*i1 + 2;
+    A[i] = B[i] + C[i];      // that is, A[2*i1+2] = B[2*i1+2] + C[2*i1+2]
+    D[i] = A[i] * 2;
+    E[i] = D[i] - C[i];
+}</pre>
+<p><b>(b)</b></p>
+<pre>for (i1 = 0; i1 &lt; 500000; i1++)
+    A[2*i1+2] = B[2*i1+2] + C[2*i1+2];
+for (i1 = 0; i1 &lt; 500000; i1++)
+    D[2*i1+2] = A[2*i1+2] * 2;
+for (i1 = 0; i1 &lt; 500000; i1++)
+    E[2*i1+2] = D[2*i1+2] - C[2*i1+2];</pre>
+<p>This is legal because the only dependences, S1 → S2 on A and S2 → S3 on D, are loop-independent and go forward. All of A is ready before loop 2, and all of D is ready before loop 3.</p>
+<p><b>(c)</b> <b>Advantage:</b> each loop has one simple statement without loop-carried dependences, so each one can be vectorized or parallelized separately, and it uses fewer arrays at a time. <b>Disadvantage:</b> the loop overhead (counter, test, branch) is paid three times, and temporal locality is lost: A, D and C must be loaded again from cache or memory. If each loop is an OpenMP parallel for, there are also three barriers instead of one.</p></div>
+
+<div class="key"><h4>The printed answer key is wrong in part a</h4>
+<p>The key's normalized loop says <code>i1 &lt; 5</code>. The correct bound is <code>i1 &lt; 500000</code>, and the key itself uses 500000 in part b, so this is a typing mistake. With bound 5 the loop would only handle i = 2, 4, 6, 8, 10. The index formula i = 2 × i1 + 2 in the key is correct. A C program compared all versions with the original loop:</p>
+<pre class="out">original iterations: 500000
+normalized, i1 &lt; 500000: same as original
+distributed:             same as original
+normalized, i1 &lt; 5:      DIFFERENT</pre></div>
+</article>
+
+<h2 class="st">OpenCL</h2>
+
+<article class="q past" id="q7-5"><div class="qh"><span class="badge">PAST PAPER</span><span class="ref">Islamabad Final 2025 · Q4 · 15 marks</span><h3><span class="num">Q7.5</span>OpenCL kernel that partitions an array by a threshold</h3></div>
+<div class="ask"><h4>Question</h4>
+<p>You are given a large array of integers. Your task is to design an OpenCL kernel that partitions this array into two separate arrays based on a given threshold value:</p>
+<ul>
+<li>All values <b>less than or equal to</b> the threshold should be placed in the first output array.</li>
+<li>All values <b>greater than</b> the threshold should be placed in the second output array.</li>
+<li>The number of elements in each output array should be dynamically determined during execution.</li>
+<li>You may assume the threshold and input size are provided as kernel arguments.</li>
+<li>Use atomic operations to safely manage parallel writes into the output arrays.</li>
+<li>You may assume the output arrays are pre-allocated to the size of the input array.</li>
+</ul></div>
+<h4>Explanation</h4>
+<p><b>OpenCL words you need.</b> The <b>host</b> is the normal CPU program. It sends data and a <b>kernel</b> (a function) to a <b>device</b>, for example a GPU.</p>
+<table>
+<tr><th>Term</th><th>Meaning</th></tr>
+<tr><td>NDRange</td><td>The index space of the run. Here it is one-dimensional with one index for each array element.</td></tr>
+<tr><td>Work-item</td><td>One execution of the kernel, for one index. Similar to one loop iteration that runs as its own small thread.</td></tr>
+<tr><td><code>get_global_id(0)</code></td><td>The index of this work-item in dimension 0. We use it as the array index.</td></tr>
+<tr><td><code>__global</code></td><td>The pointer refers to global memory, which all work-items share.</td></tr>
+<tr><td><code>volatile</code></td><td>Other work-items may change this value at any time, so the compiler must not keep an old copy. It does <b>not</b> make an operation atomic.</td></tr>
+<tr><td><code>atomic_inc(p)</code></td><td>Adds 1 to *p as one step that cannot be interrupted, and returns the <b>old</b> value.</td></tr>
+</table>
+<p><b>The problem.</b> Work-item 7 knows that its value belongs in out_a, but it does not know at which position. That depends on how many other work-items have already put a value there.</p>
+<p><b>The idea.</b> Work like a ticket machine. Keep one shared counter for each output array, starting at 0. A work-item calls <code>atomic_inc</code> on the counter and gets the old value as its ticket. Because the operation is atomic, no two work-items get the same ticket. So each one writes to its own slot and needs no lock. At the end the counter equals the number of tickets given, which is the size of that output array. This is how the size is "dynamically determined".</p>
+<figure><svg viewBox="0 0 700 300"><defs><marker id="t07-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f4e8c"/></marker><marker id="t07-og" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9a4a00"/></marker></defs><text x="14" y="42" font-size="13" fill="#5a6570" text-anchor="start" font-weight="700">input</text><rect x="95" y="22" width="92" height="32" rx="6" fill="#ffffff" stroke="#5a6570" stroke-width="1.5"/><text x="141.0" y="43" font-size="14" fill="#1c232b" text-anchor="middle" font-weight="400">10</text><rect x="95" y="78" width="92" height="60" rx="6" fill="#edf3fb" stroke="#1f4e8c" stroke-width="1.5"/><text x="141.0" y="96" font-size="12" fill="#1f4e8c" text-anchor="middle" font-weight="700">work-item 0</text><text x="141.0" y="113" font-size="12" fill="#1f4e8c" text-anchor="middle" font-weight="400">≤ 300</text><line x1="141.0" y1="54" x2="141.0" y2="76" stroke="#5a6570" stroke-width="1.3" marker-end="url(#t07-o)"/><rect x="193" y="22" width="92" height="32" rx="6" fill="#ffffff" stroke="#5a6570" stroke-width="1.5"/><text x="239.0" y="43" font-size="14" fill="#1c232b" text-anchor="middle" font-weight="400">900</text><rect x="193" y="78" width="92" height="60" rx="6" fill="#fff4e6" stroke="#9a4a00" stroke-width="1.5"/><text x="239.0" y="96" font-size="12" fill="#9a4a00" text-anchor="middle" font-weight="700">work-item 1</text><text x="239.0" y="113" font-size="12" fill="#9a4a00" text-anchor="middle" font-weight="400">&gt; 300</text><line x1="239.0" y1="54" x2="239.0" y2="76" stroke="#5a6570" stroke-width="1.3" marker-end="url(#t07-og)"/><rect x="291" y="22" width="92" height="32" rx="6" fill="#ffffff" stroke="#5a6570" stroke-width="1.5"/><text x="337.0" y="43" font-size="14" fill="#1c232b" text-anchor="middle" font-weight="400">250</text><rect x="291" y="78" width="92" height="60" rx="6" fill="#edf3fb" stroke="#1f4e8c" stroke-width="1.5"/><text x="337.0" y="96" font-size="12" fill="#1f4e8c" text-anchor="middle" font-weight="700">work-item 2</text><text x="337.0" y="113" font-size="12" fill="#1f4e8c" text-anchor="middle" font-weight="400">≤ 300</text><line x1="337.0" y1="54" x2="337.0" y2="76" stroke="#5a6570" stroke-width="1.3" marker-end="url(#t07-o)"/><rect x="389" y="22" width="92" height="32" rx="6" fill="#ffffff" stroke="#5a6570" stroke-width="1.5"/><text x="435.0" y="43" font-size="14" fill="#1c232b" text-anchor="middle" font-weight="400">300</text><rect x="389" y="78" width="92" height="60" rx="6" fill="#edf3fb" stroke="#1f4e8c" stroke-width="1.5"/><text x="435.0" y="96" font-size="12" fill="#1f4e8c" text-anchor="middle" font-weight="700">work-item 3</text><text x="435.0" y="113" font-size="12" fill="#1f4e8c" text-anchor="middle" font-weight="400">≤ 300</text><line x1="435.0" y1="54" x2="435.0" y2="76" stroke="#5a6570" stroke-width="1.3" marker-end="url(#t07-o)"/><rect x="487" y="22" width="92" height="32" rx="6" fill="#ffffff" stroke="#5a6570" stroke-width="1.5"/><text x="533.0" y="43" font-size="14" fill="#1c232b" text-anchor="middle" font-weight="400">470</text><rect x="487" y="78" width="92" height="60" rx="6" fill="#fff4e6" stroke="#9a4a00" stroke-width="1.5"/><text x="533.0" y="96" font-size="12" fill="#9a4a00" text-anchor="middle" font-weight="700">work-item 4</text><text x="533.0" y="113" font-size="12" fill="#9a4a00" text-anchor="middle" font-weight="400">&gt; 300</text><line x1="533.0" y1="54" x2="533.0" y2="76" stroke="#5a6570" stroke-width="1.3" marker-end="url(#t07-og)"/><rect x="585" y="22" width="92" height="32" rx="6" fill="#ffffff" stroke="#5a6570" stroke-width="1.5"/><text x="631.0" y="43" font-size="14" fill="#1c232b" text-anchor="middle" font-weight="400">20</text><rect x="585" y="78" width="92" height="60" rx="6" fill="#edf3fb" stroke="#1f4e8c" stroke-width="1.5"/><text x="631.0" y="96" font-size="12" fill="#1f4e8c" text-anchor="middle" font-weight="700">work-item 5</text><text x="631.0" y="113" font-size="12" fill="#1f4e8c" text-anchor="middle" font-weight="400">≤ 300</text><line x1="631.0" y1="54" x2="631.0" y2="76" stroke="#5a6570" stroke-width="1.3" marker-end="url(#t07-o)"/><text x="141.0" y="130" font-size="13" fill="#1f4e8c" text-anchor="middle" font-weight="700">gets 1</text><text x="239.0" y="130" font-size="13" fill="#9a4a00" text-anchor="middle" font-weight="700">gets 0</text><text x="337.0" y="130" font-size="13" fill="#1f4e8c" text-anchor="middle" font-weight="700">gets 0</text><text x="435.0" y="130" font-size="13" fill="#1f4e8c" text-anchor="middle" font-weight="700">gets 3</text><text x="533.0" y="130" font-size="13" fill="#9a4a00" text-anchor="middle" font-weight="700">gets 1</text><text x="631.0" y="130" font-size="13" fill="#1f4e8c" text-anchor="middle" font-weight="700">gets 2</text><line x1="141.0" y1="138" x2="199" y2="205" stroke="#1f4e8c" stroke-width="1.5" marker-end="url(#t07-o)"/><line x1="239.0" y1="138" x2="502" y2="205" stroke="#9a4a00" stroke-width="1.5" marker-end="url(#t07-og)"/><line x1="337.0" y1="138" x2="127" y2="205" stroke="#1f4e8c" stroke-width="1.5" marker-end="url(#t07-o)"/><line x1="435.0" y1="138" x2="343" y2="205" stroke="#1f4e8c" stroke-width="1.5" marker-end="url(#t07-o)"/><line x1="533.0" y1="138" x2="574" y2="205" stroke="#9a4a00" stroke-width="1.5" marker-end="url(#t07-og)"/><line x1="631.0" y1="138" x2="271" y2="205" stroke="#1f4e8c" stroke-width="1.5" marker-end="url(#t07-o)"/><text x="14" y="229" font-size="13" fill="#1f4e8c" text-anchor="start" font-weight="700">out_a</text><text x="425" y="229" font-size="13" fill="#9a4a00" text-anchor="start" font-weight="700">out_b</text><rect x="95" y="208" width="64" height="32" rx="6" fill="#edf3fb" stroke="#1f4e8c" stroke-width="1.5"/><text x="127" y="229" font-size="14" fill="#1c232b" text-anchor="middle" font-weight="400">250</text><rect x="167" y="208" width="64" height="32" rx="6" fill="#edf3fb" stroke="#1f4e8c" stroke-width="1.5"/><text x="199" y="229" font-size="14" fill="#1c232b" text-anchor="middle" font-weight="400">10</text><rect x="239" y="208" width="64" height="32" rx="6" fill="#edf3fb" stroke="#1f4e8c" stroke-width="1.5"/><text x="271" y="229" font-size="14" fill="#1c232b" text-anchor="middle" font-weight="400">20</text><rect x="311" y="208" width="64" height="32" rx="6" fill="#edf3fb" stroke="#1f4e8c" stroke-width="1.5"/><text x="343" y="229" font-size="14" fill="#1c232b" text-anchor="middle" font-weight="400">300</text><rect x="470" y="208" width="64" height="32" rx="6" fill="#fff4e6" stroke="#9a4a00" stroke-width="1.5"/><text x="502" y="229" font-size="14" fill="#1c232b" text-anchor="middle" font-weight="400">900</text><rect x="542" y="208" width="64" height="32" rx="6" fill="#fff4e6" stroke="#9a4a00" stroke-width="1.5"/><text x="574" y="229" font-size="14" fill="#1c232b" text-anchor="middle" font-weight="400">470</text><text x="127" y="256" font-size="12" fill="#5a6570" text-anchor="middle" font-weight="400">[0]</text><text x="199" y="256" font-size="12" fill="#5a6570" text-anchor="middle" font-weight="400">[1]</text><text x="271" y="256" font-size="12" fill="#5a6570" text-anchor="middle" font-weight="400">[2]</text><text x="343" y="256" font-size="12" fill="#5a6570" text-anchor="middle" font-weight="400">[3]</text><text x="502" y="256" font-size="12" fill="#5a6570" text-anchor="middle" font-weight="400">[0]</text><text x="574" y="256" font-size="12" fill="#5a6570" text-anchor="middle" font-weight="400">[1]</text><text x="235" y="284" font-size="13" fill="#1f4e8c" text-anchor="middle" font-weight="700">index_a ends at 4 = size of out_a</text><text x="538" y="284" font-size="13" fill="#9a4a00" text-anchor="middle" font-weight="700">index_b ends at 2 = size of out_b</text></svg><figcaption>Example with threshold 300. "gets n" is the value returned by atomic_inc. The work-items ran in some mixed order, so out_a is not in input order.</figcaption></figure>
+<p><b>Why a plain increment fails.</b> <code>(*index_a)++</code> is really three steps: read, add, write. Suppose the counter is 5 and two work-items run together:</p>
+<table>
+<tr><th>Time</th><th>Work-item X</th><th>Work-item Y</th><th>*index_a</th></tr>
+<tr><td class="c">1</td><td>reads 5</td><td></td><td class="c">5</td></tr>
+<tr><td class="c">2</td><td></td><td>reads 5</td><td class="c">5</td></tr>
+<tr><td class="c">3</td><td>writes 6</td><td></td><td class="c">6</td></tr>
+<tr><td class="c">4</td><td></td><td>writes 6 (should be 7)</td><td class="c">6</td></tr>
+<tr><td class="c">5</td><td>out_a[5] = its value</td><td>out_a[5] = its value</td><td class="c hl">one value lost</td></tr>
+</table>
+<p>With <code>atomic_inc</code>, X gets 5 and Y gets 6, or the other way round. The counter becomes 7.</p>
+
+<div class="ans"><h4>Exam answer</h4>
+<pre>__kernel void partition_array(__global const int* input,
+                              __global int* out_a,              // values &lt;= threshold
+                              __global int* out_b,              // values &gt;  threshold
+                              volatile __global int* index_a,   // counter, starts at 0
+                              volatile __global int* index_b,   // counter, starts at 0
+                              const int threshold,
+                              const int size)
+{
+    int gid = get_global_id(0);        // one work-item per element
+    if (gid &gt;= size) return;           // global size may be padded
+
+    int val = input[gid];
+    if (val &lt;= threshold) {
+        int pos = atomic_inc(index_a); // returns the OLD value: a slot nobody else can get
+        out_a[pos] = val;
+    } else {
+        int pos = atomic_inc(index_b);
+        out_b[pos] = val;
+    }
+}</pre>
+<ul>
+<li>The host sets both counters to 0 and starts one work-item for each element.</li>
+<li><code>atomic_inc</code> returns the old value, so each work-item has its own slot and no value is overwritten.</li>
+<li>After the kernel, *index_a and *index_b are the sizes of out_a and out_b. Together they equal <code>size</code>.</li>
+<li>The order of the elements inside each output array is not preserved. The question does not require it.</li>
+</ul></div>
+
+<h4>Host side, in short</h4>
+<p>The question asks only for the kernel. The host creates the context, queue, program and kernel object <code>k</code> and the five buffers, and sets the seven arguments with <code>clSetKernelArg</code>. The steps that matter for the counters are:</p>
+<pre>int zero = 0, na, nb;
+size_t global = size;                       // one work-item per element
+cl_mem ca = clCreateBuffer(ctx, CL_MEM_READ_WRITE | CL_MEM_COPY_HOST_PTR,
+                           sizeof(int), &amp;zero, &amp;err);          // index_a = 0
+cl_mem cb = clCreateBuffer(ctx, CL_MEM_READ_WRITE | CL_MEM_COPY_HOST_PTR,
+                           sizeof(int), &amp;zero, &amp;err);          // index_b = 0
+/* ... set the 7 kernel arguments ... */
+clEnqueueNDRangeKernel(queue, k, 1, NULL, &amp;global, NULL, 0, NULL, NULL);
+clEnqueueReadBuffer(queue, ca, CL_TRUE, 0, sizeof(int), &amp;na, 0, NULL, NULL);
+clEnqueueReadBuffer(queue, cb, CL_TRUE, 0, sizeof(int), &amp;nb, 0, NULL, NULL);
+/* now read na elements of out_a and nb elements of out_b */</pre>
+
+<div class="key"><h4>The printed answer key is wrong</h4>
+<p>The key is the same kernel, but it takes the position with <code>int pos = *index_a++;</code> and <code>int pos = *index_b++;</code>. This has two faults.</p>
+<ol>
+<li><b>It does not change the counter.</b> In C, <code>*index_a++</code> means <code>*(index_a++)</code>. It reads the counter and then moves the <b>pointer</b>, which is a private copy in each work-item. The counter stays 0, so every work-item gets position 0.</li>
+<li><b>It is not atomic.</b> Even the repaired form <code>(*index_a)++</code> has the race shown above. The question clearly says "use atomic operations".</li>
+</ol>
+<p>All three kernels were run with 1000 elements and threshold 300 (301 values are ≤ 300 and 699 are greater):</p>
+<table>
+<tr><th>How pos is computed</th><th>Final counters</th><th>Values stored</th></tr>
+<tr><td><code>atomic_inc(index_a)</code></td><td>301 and 699, in every run</td><td class="yes">all 1000, each in the correct array</td></tr>
+<tr><td><code>*index_a++</code> (key)</td><td>0 and 0</td><td class="no">1 in each array, the rest lost</td></tr>
+<tr><td><code>(*index_a)++</code></td><td>84 and 145 in one CPU run, different each time</td><td class="no">only 229 in that run</td></tr>
+</table>
+<p>Write <code>atomic_inc</code> in the exam. The rest of the key's kernel is correct.</p></div>
+<div class="trap"><h4>Common mistake</h4>
+<p>Calling <code>atomic_inc(index_a);</code> and then reading <code>*index_a</code> in a second statement. Another work-item can increase the counter between the two. Always use the value that <code>atomic_inc</code> returns.</p></div>
+<p><b>Alternative:</b> mark each element with a flag 0 or 1 and compute a prefix sum of the flags to get the positions. This keeps the input order and avoids many work-items waiting for one counter, but it needs several kernels.</p>
+</article>
+</section>
+
+</body></html>

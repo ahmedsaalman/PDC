@@ -1,0 +1,1411 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PDC - MPI programming</title><style>
+@page{size:A4;margin:15mm 14mm 16mm;@bottom-center{content:"PDC past papers, solved topic-wise  ·  page " counter(page);font:8pt "Helvetica Neue",Arial,sans-serif;color:#7a838d}}
+:root{--ink:#1c232b;--muted:#5a6570;--line:#d8dee5;--soft:#f4f6f9;--past:#1f4e8c;--gen:#9a4a00;--genbg:#fff4e6;--ok:#1a6e44;--okbg:#eaf6ef;--warn:#a3361f;--warnbg:#fcefeb;--sans:"Helvetica Neue",Helvetica,Arial,sans-serif;--mono:Menlo,"SF Mono",Consolas,monospace}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html{background:#fff}body{margin:0;color:var(--ink);background:#fff;font:10.2pt/1.5 Charter,"Iowan Old Style",Georgia,serif}
+h1,h2,h3,h4{font-family:var(--sans);line-height:1.2;break-after:avoid}
+h1{font-size:23pt;margin:0 0 6px;letter-spacing:-.3px}
+p{margin:0 0 8px}ul,ol{margin:0 0 8px;padding-left:20px}li{margin-bottom:3px}
+a{color:var(--past)}
+code{font-family:var(--mono);font-size:.86em;background:var(--soft);padding:0 3px;border-radius:3px}
+pre{font:8.3pt/1.45 var(--mono);background:var(--soft);border:1px solid var(--line);border-radius:5px;padding:8px 11px;margin:6px 0 10px;white-space:pre-wrap;overflow-wrap:anywhere;break-inside:avoid}
+pre.long{break-inside:auto}pre code{background:none;padding:0;font-size:1em}pre.out{background:#1f2730;color:#e8edf2;border-color:#1f2730}
+table{border-collapse:collapse;width:100%;margin:6px 0 12px;font-size:9.2pt;break-inside:avoid}table.long{break-inside:auto}tr{break-inside:avoid}
+th,td{border:1px solid var(--line);padding:4px 7px;text-align:left;vertical-align:top}th{background:var(--soft);font:700 8.6pt var(--sans);color:var(--muted)}
+td.c,th.c{text-align:center}td.hl{background:#fff4c2;font-weight:700}.yes{color:var(--ok);font-weight:700}.no{color:var(--warn);font-weight:700}
+figure{margin:10px 0 12px;break-inside:avoid}figure svg{width:100%;height:auto;display:block}figcaption{font:8.8pt var(--sans);color:var(--muted);margin-top:4px}svg text{font-family:var(--sans)}
+.topic{break-before:page}.th{font-size:20pt;border-bottom:2px solid var(--ink);padding-bottom:6px;margin-bottom:10px}.th .n{display:block;font-size:10pt;color:var(--muted);font-weight:600;margin-bottom:3px}
+.st{font-size:14pt;margin:24px 0 8px}
+.recap{border:1px solid var(--line);border-radius:6px;padding:9px 13px;margin:10px 0 14px}.recap h4{margin-top:0}
+.q{margin:20px 0 26px}.qh{border-top:3px solid var(--past);padding-top:7px;margin-bottom:8px;break-inside:avoid;break-after:avoid}.gen .qh{border-top-color:var(--gen)}
+.qh h3{font-size:12.5pt;margin:3px 0 0}.qh .num{color:var(--past);margin-right:6px}.gen .qh .num{color:var(--gen)}
+.badge{display:inline-block;font:700 8pt var(--sans);padding:2px 8px;border-radius:4px;color:#fff;background:var(--past)}.badge.g{background:var(--gen)}.ref{font:9pt var(--sans);color:var(--muted);margin-left:8px}
+h4{font-size:9.8pt;margin:12px 0 4px;color:var(--ink)}
+.ask{background:#edf3fb;border-radius:5px;padding:9px 12px;margin:0 0 10px}.gen .ask{background:var(--genbg)}.ask pre{background:#fff}
+.ans{border:1.5px solid var(--ok);background:var(--okbg);border-radius:6px;padding:8px 12px;margin:10px 0}.ans h4,.trap h4,.key h4,.ask h4{margin-top:0}.ans h4{color:var(--ok)}.ans pre,.ans table{background:#fff}
+.ask pre.out,.ans pre.out,.key pre.out,.trap pre.out{background:#1f2730}
+.trap{background:var(--warnbg);border-radius:6px;padding:8px 12px;margin:10px 0;break-inside:avoid}.trap h4{color:var(--warn)}
+.key{border:1.5px dashed var(--warn);border-radius:6px;padding:8px 12px;margin:10px 0;break-inside:avoid}.key h4{color:var(--warn)}
+.ask>:last-child,.ans>:last-child,.trap>:last-child,.key>:last-child,.recap>:last-child{margin-bottom:0}
+.sub{color:var(--muted);font-size:11pt;margin-bottom:14px}.toc{font-size:9.4pt;columns:2;column-gap:24px}.toc section{break-inside:auto;margin-bottom:10px}.toc h4{margin:0 0 3px}.toc ol{list-style:none;padding:0}.toc li{break-inside:avoid;margin-bottom:2px}.toc a{color:inherit;text-decoration:none}.dot{display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--past);margin-right:5px}.dot.g{background:var(--gen)}
+@media screen{html{background:#e9edf1}body{max-width:880px;margin:24px auto;padding:34px 42px 60px;font-size:11.5pt;border-radius:8px}figure svg{max-width:760px;margin:0 auto}}
+@media screen and (max-width:700px){body{margin:0;padding:18px 14px 40px;border-radius:0}.toc{columns:1}table{display:block;overflow-x:auto}}
+</style></head><body>
+<section class="topic" style="break-before:auto" id="t5"><h1 class="th"><span class="n">Topic 5</span>MPI programming</h1><p class="ref" style="margin:0 0 8px"><span class="badge">PAST PAPER</span> from a real final &nbsp; <span class="badge g">GENERAL</span> written for practice, not from a paper</p>
+<p>MPI (Message Passing Interface) runs several copies of one program as separate processes that share no memory and cooperate only by sending messages. Every paper from 2022 to 2026 has an MPI code question: predict the output, find the deadlock, name the collective, or complete a program. The past papers leave out many calls that the lectures cover, so general questions fill those gaps.</p>
+
+<div class="recap"><h4>What you need to know</h4>
+<pre>int MPI_Send(void *buf, int count, MPI_Datatype type, int dest,   int tag, MPI_Comm comm);
+int MPI_Recv(void *buf, int count, MPI_Datatype type, int source, int tag, MPI_Comm comm,
+             MPI_Status *status);</pre>
+<ul>
+<li><b>Rank</b>: the number of a process inside a communicator, from 0 to size − 1. <b>Communicator</b>: a group of processes that can talk to each other. <code>MPI_COMM_WORLD</code> contains all of them.</li>
+<li><b>Matching rule</b>: a receive accepts a message only if communicator, source and tag all agree. The receiver may use <code>MPI_ANY_SOURCE</code> and <code>MPI_ANY_TAG</code>. The sender may not. The receive count may be larger than the message, never smaller.</li>
+<li><b>Blocking</b>: <code>MPI_Send</code> returns when the send buffer is safe to reuse. It may copy a small message and return at once, or it may wait for the receiver. <code>MPI_Recv</code> returns only when the message has arrived.</li>
+<li><b>Deadlock</b>: processes wait for each other in a circle, so none can continue.</li>
+<li><b>Collective</b>: an operation that every process of the communicator must call, with the same root.</li>
+</ul>
+<table>
+<tr><th>Collective</th><th>P0, P1, P2, P3 start with</th><th>They end with</th></tr>
+<tr><td><code>MPI_Bcast</code> (root 0)</td><td>A, -, -, -</td><td>A, A, A, A</td></tr>
+<tr><td><code>MPI_Scatter</code> (root 0)</td><td>ABCD, -, -, -</td><td>A, B, C, D</td></tr>
+<tr><td><code>MPI_Gather</code> (root 0)</td><td>A, B, C, D</td><td>ABCD, -, -, -</td></tr>
+<tr><td><code>MPI_Allgather</code></td><td>A, B, C, D</td><td>ABCD at every process</td></tr>
+<tr><td><code>MPI_Reduce</code> (sum, root 0)</td><td>a, b, c, d</td><td>a+b+c+d at P0 only</td></tr>
+<tr><td><code>MPI_Allreduce</code> (sum)</td><td>a, b, c, d</td><td>a+b+c+d at every process</td></tr>
+<tr><td><code>MPI_Scan</code> (sum)</td><td>a, b, c, d</td><td>a, a+b, a+b+c, a+b+c+d</td></tr>
+<tr><td><code>MPI_Alltoall</code></td><td>row i of a matrix at P<sub>i</sub></td><td>column i of that matrix at P<sub>i</sub></td></tr>
+</table>
+<p>All programs below were compiled and run with MPICH. When several processes print, the order of their lines can change from run to run.</p>
+</div>
+
+<h2 class="st">Basics and choosing MPI</h2>
+
+<article class="q past" id="q5-1"><div class="qh"><span class="badge">PAST PAPER</span><span class="ref">Lahore Final 2025 · Q4a · 2 marks</span><h3><span class="num">Q5.1</span>Functions that return the rank and the size</h3></div>
+<div class="ask"><h4>Question</h4>
+<p>Write the names of the MPI functions to find an MPI process's rank and the size of a communicator. [2 marks]</p></div>
+<h4>Explanation</h4>
+<p>Both functions ask a question about a communicator, so both names start with <code>MPI_Comm_</code>. Both take the communicator first and the address of an <code>int</code> second, because the result is written into that variable.</p>
+<pre>int rank, size;
+MPI_Comm_rank(MPI_COMM_WORLD, &amp;rank);   // which process am I?  0 .. size-1
+MPI_Comm_size(MPI_COMM_WORLD, &amp;size);   // how many processes are there?</pre>
+<div class="ans"><h4>Exam answer</h4>
+<p>Rank: <code>MPI_Comm_rank(MPI_COMM_WORLD, &amp;rank)</code>. Size: <code>MPI_Comm_size(MPI_COMM_WORLD, &amp;size)</code>.</p></div>
+<div class="trap"><h4>Common mistake</h4>
+<p>Writing <code>MPI_World_Rank</code> or <code>MPI_World_Size</code>. These functions do not exist, and a marked script lost a mark for exactly this. The word "world" belongs to the communicator <code>MPI_COMM_WORLD</code>, not to the function name.</p></div>
+</article>
+
+<article class="q past" id="q5-2"><div class="qh"><span class="badge">PAST PAPER</span><span class="ref">Lahore Final 2024 · Q3a-c · 3+10+2 marks</span><h3><span class="num">Q5.2</span>FBR active taxpayer lookup: OpenMP or MPI?</h3></div>
+<div class="ask"><h4>Question</h4>
+<p>FBR wants a digital or physical transaction to be allowed only if the person is an active taxpayer. Thousands or millions of requests may arrive at the same time, and each must be answered within a few milliseconds. Sending every query to a database would be slow, so you keep the data in memory and use OpenMP or MPI to answer <b>yes</b> or <b>no</b> for a given national ID card number (CNIC).</p>
+<p>The number of active taxpayers is n (in millions and increasing). The list is a huge text file with one CNIC per record. It is refreshed once a month, and the system answers trillions of queries before it restarts with the new list. You have p processors. You may make further assumptions that do not conflict with this.</p>
+<ul><li>(a) Will you use an OpenMP based or an MPI based solution? Give clear and specific reasons. [3]</li>
+<li>(b) How will you solve the problem efficiently? Give pseudocode in English or a flowchart. Be short and mention the steps clearly. [10]</li>
+<li>(c) What is the time complexity in terms of n, p and any other parameter you need? [2]</li></ul></div>
+<h4>Explanation</h4>
+<p><b>What is the real load?</b> The list itself is not very large. A 13-digit CNIC fits in one 8-byte integer, so 5 million entries need about 5,000,000 × 8 = 40 MB. The heavy part is the number of queries: trillions per month. The design must therefore maximise the number of queries answered per second, and each query must cost almost nothing.</p>
+<p><b>How can one lookup be cheap?</b> Scanning the whole list costs O(n) per query. A sorted array with binary search costs O(log n). A hash set (a table where the position of an item is computed from its value) costs O(1) on average. The hash set is the best choice because the list does not change during the month.</p>
+<p><b>How is the list divided?</b> If each process held a random part of the list, every query would have to go to all p processes. Instead, a hash function decides the owner: <code>owner = hash(cnic) mod p</code>. The same function is used when loading and when searching, so each query goes to exactly one process.</p>
+<p><b>Why MPI?</b> Processes can run on many machines. Adding machines adds memory, cores and network connections, so the system grows with n and with the query load. OpenMP threads can use only the cores of one machine.</p>
+<div class="ans"><h4>Exam answer</h4>
+<p><b>(a) MPI.</b></p>
+<ul><li>It runs on distributed memory, so more nodes can be added as n and the query load grow. OpenMP is limited to one shared-memory machine.</li>
+<li>Each node answers its own share of queries, so the throughput grows almost p times and no single machine receives all the traffic.</li>
+<li>There are no shared data structures between processes, so there are no locks and no race conditions.</li></ul>
+<p><b>(b) Hash-partitioned lookup in memory.</b></p>
+<pre>LOAD (once a month)
+1. Each rank reads its own part of the file (n/p records).
+2. For each CNIC x:  owner = hash(x) mod p;  put x in the list for owner.
+3. Exchange the lists with MPI_Alltoallv, so each rank gets the CNICs it owns.
+4. Each rank inserts its CNICs (about n/p) into an in-memory hash set.
+
+QUERY (all the time)
+5. A front end sends the query q to any rank (round robin).
+6. That rank computes owner = hash(q) mod p.
+7. If owner is another rank, it forwards q with MPI_Send (many queries in one message).
+8. The owner looks for q in its hash set: found -&gt; YES, not found -&gt; NO.
+9. The answer goes back to the asking rank, which replies to the client.
+
+REFRESH
+10. Build the new hash sets in the background, then switch to them.</pre>
+<p><b>(c)</b> Loading: O(n/p) per rank, plus the exchange of about n/p records per rank. One query: O(1) expected for the lookup, plus one request and one reply, 2(t<sub>s</sub> + t<sub>w</sub>), where t<sub>s</sub> is the message startup time and t<sub>w</sub> is the time per word. Q queries: O(Q/p) when the hash spreads them evenly. With a sorted array and binary search, one query would take O(log(n/p)).</p></div>
+<p><b>Is OpenMP wrong here?</b> No, it can be defended. A few million 8-byte numbers are only tens of MB, so the list fits on one machine. All threads can then read one shared hash set without locks, because it is read-only, and no messages are needed. If you choose OpenMP, state this assumption and say that the limit is one machine's cores and network. The marks are for clear reasons. A hybrid design (MPI between machines, OpenMP threads inside each machine) is also a good answer.</p>
+<div class="trap"><h4>Common mistake</h4>
+<p>Giving each process n/p records and then broadcasting every query to all processes for a linear search. That costs O(n/p) work on every process for one query, so p processes together answer only one query at a time.</p></div>
+</article>
+
+<article class="q gen" id="q5-3"><div class="qh"><span class="badge g">GENERAL</span><span class="ref">Created for practice, not from a past paper</span><h3><span class="num">Q5.3</span>Compare MPI and OpenMP</h3></div>
+<div class="ask"><h4>Question</h4>
+<p>Compare MPI and OpenMP under these headings: memory model, unit of execution, how data is shared, scalability, how the code is written, and typical errors. Then say which one you would use for (i) a loop over an array on one 16-core laptop and (ii) a weather simulation on 200 machines. [6 marks]</p></div>
+<h4>Explanation</h4>
+<p>Every difference follows from one fact: OpenMP threads share one address space, and MPI processes do not. Shared memory makes data access easy but creates race conditions. Separate memory removes race conditions on variables, but every exchange must be written as a message.</p>
+<div class="ans"><h4>Exam answer</h4>
+<table>
+<tr><th>Point</th><th>MPI</th><th>OpenMP</th></tr>
+<tr><td>Memory model</td><td>Distributed memory. Each process has its own address space.</td><td>Shared memory. All threads see the same variables.</td></tr>
+<tr><td>Unit of execution</td><td>Processes, created at start (<code>mpiexec -n p</code>)</td><td>Threads, created by fork-join at each parallel region</td></tr>
+<tr><td>Sharing data</td><td>Explicit messages: Send, Recv, collectives</td><td>Reading and writing shared variables</td></tr>
+<tr><td>Scalability</td><td>Many machines, thousands of processes</td><td>Limited to the cores and memory of one machine</td></tr>
+<tr><td>Writing the code</td><td>Library calls. The program must be redesigned around data distribution.</td><td>Compiler directives. A serial program can be changed one loop at a time.</td></tr>
+<tr><td>Typical errors</td><td>Deadlock, wrong tag or count, a collective not called by all</td><td>Race condition, false sharing, missing <code>private</code> or <code>reduction</code></td></tr>
+<tr><td>Main overhead</td><td>Message startup and transfer time</td><td>Thread creation, synchronisation, cache coherence</td></tr>
+</table>
+<p>(i) OpenMP: the data is already in one shared memory, so one <code>parallel for</code> is enough. (ii) MPI: 200 machines have no common memory. OpenMP can be added inside each machine.</p></div>
+</article>
+
+<h2 class="st">Point-to-point messages and deadlock</h2>
+
+<article class="q past" id="q5-4"><div class="qh"><span class="badge">PAST PAPER</span><span class="ref">Lahore Final 2025 · Q4b · 5 marks</span><h3><span class="num">Q5.4</span>Deadlock when both processes send first</h3></div>
+<div class="ask"><h4>Question</h4>
+<p>The following program is executed with two MPI processes, but it hangs during execution. What is the reason for the deadlock? Rewrite the code to avoid it. Refer to line numbers. [5 marks]</p>
+<pre>1  if(rank==0){
+2      int dest=1,tag=0, source=1, count=1;
+3      MPI_Send(&amp;data, count, MPI_INT, dest, tag, MPI_COMM_WORLD);
+4      MPI_Recv(&amp;data, count, MPI_INT, source, tag, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+5  } else if(rank==1){
+6      int dest=0,tag=0, source=0, count=1;
+7      MPI_Send(&amp;data, count, MPI_INT, dest, tag, MPI_COMM_WORLD);
+8      MPI_Recv(&amp;data, count, MPI_INT, source, tag, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+9  }</pre>
+</div>
+<h4>Explanation</h4>
+<p>First check the matching. Line 3 (0 to 1, tag 0) matches line 8. Line 7 (1 to 0, tag 0) matches line 4. The arguments are correct, so the problem is the <b>order</b> of the calls.</p>
+<figure><svg viewBox="0 0 700 190"><defs><marker id="t05-ar" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#a3361f"/></marker></defs>
+<text x="145" y="20" font-size="14" font-weight="700" text-anchor="middle" fill="#1c232b">Process 0</text><text x="555" y="20" font-size="14" font-weight="700" text-anchor="middle" fill="#1c232b">Process 1</text>
+<rect x="20" y="32" width="250" height="46" rx="5" fill="#fcefeb" stroke="#a3361f"/><text x="145" y="60" font-size="13" text-anchor="middle" fill="#1c232b">line 3: Send to 1 (blocked)</text>
+<rect x="430" y="32" width="250" height="46" rx="5" fill="#fcefeb" stroke="#a3361f"/><text x="555" y="60" font-size="13" text-anchor="middle" fill="#1c232b">line 7: Send to 0 (blocked)</text>
+<rect x="20" y="118" width="250" height="46" rx="5" fill="#fff" stroke="#5a6570" stroke-dasharray="5 4"/><text x="145" y="146" font-size="13" text-anchor="middle" fill="#5a6570">line 4: Recv (never reached)</text>
+<rect x="430" y="118" width="250" height="46" rx="5" fill="#fff" stroke="#5a6570" stroke-dasharray="5 4"/><text x="555" y="146" font-size="13" text-anchor="middle" fill="#5a6570">line 8: Recv (never reached)</text>
+<line x1="272" y1="58" x2="427" y2="138" stroke="#a3361f" stroke-width="2" marker-end="url(#t05-ar)"/><line x1="428" y1="58" x2="273" y2="138" stroke="#a3361f" stroke-width="2" marker-end="url(#t05-ar)"/>
+<text x="350" y="40" font-size="12.5" text-anchor="middle" fill="#a3361f">waits for</text></svg>
+<figcaption>Each send waits for a receive that comes after the other process's blocked send.</figcaption></figure>
+<p><code>MPI_Send</code> is allowed to wait until the other side starts its receive. Process 0 waits in line 3 for line 8. Process 1 waits in line 7 for line 4. Neither can move, which is a circular wait.</p>
+<p><b>Does it always hang?</b> The MPI standard lets the library copy a small message into an internal buffer and return. When we ran this code with MPICH and one <code>int</code>, it finished. After changing <code>MPI_Send</code> to <code>MPI_Ssend</code>, which never buffers, it hung. Such code is called <b>unsafe</b>: it is correct only if the library happens to buffer.</p>
+<p><b>The fix</b> is to make one process receive first. Then every blocked send has a receive ready on the other side.</p>
+<div class="ans"><h4>Exam answer</h4>
+<p><b>Reason:</b> both processes call <code>MPI_Send</code> first (lines 3 and 7). A blocking send may not return until the matching receive is posted. Line 3 waits for line 8 and line 7 waits for line 4, but neither process reaches its receive. This circular wait is a deadlock.</p>
+<p><b>Fix 1, reverse the order in one process:</b></p>
+<pre>int in;                                  // separate variable for the incoming value
+if (rank == 0) {
+    MPI_Send(&amp;data, 1, MPI_INT, 1, 0, MPI_COMM_WORLD);
+    MPI_Recv(&amp;in,   1, MPI_INT, 1, 0, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+} else if (rank == 1) {
+    MPI_Recv(&amp;in,   1, MPI_INT, 0, 0, MPI_COMM_WORLD, MPI_STATUS_IGNORE);   // receive first
+    MPI_Send(&amp;data, 1, MPI_INT, 0, 0, MPI_COMM_WORLD);
+}</pre>
+<p><b>Fix 2, one combined call:</b></p>
+<pre>int other = 1 - rank, in;
+MPI_Sendrecv(&amp;data, 1, MPI_INT, other, 0,
+             &amp;in,   1, MPI_INT, other, 0, MPI_COMM_WORLD, MPI_STATUS_IGNORE);</pre>
+</div>
+<div class="trap"><h4>Common mistake</h4>
+<p>Reusing <code>data</code> as the receive buffer. In Fix 1, process 1 would overwrite its own value before sending it, and would send process 0's value back. In Fix 2, <code>MPI_Sendrecv</code> does not allow the two buffers to overlap. Use a second variable, or <code>MPI_Sendrecv_replace</code>. Also, putting <code>MPI_Recv</code> first in <b>both</b> processes is worse: that always deadlocks.</p></div>
+</article>
+
+<article class="q past" id="q5-5"><div class="qh"><span class="badge">PAST PAPER</span><span class="ref">Lahore Final 2025 · Q4c · 5 marks</span><h3><span class="num">Q5.5</span>Deadlock caused by different tags</h3></div>
+<div class="ask"><h4>Question</h4>
+<p>The following program is executed with two MPI processes but hangs during execution. What is the reason for the deadlock? Rewrite the code to avoid it. [5 marks]</p>
+<pre>1  if(rank==0){
+2      int tag=1, count=1, source=1;
+3      MPI_Recv(&amp;data, count, MPI_INT, source, tag, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+4  } else if(rank==1){
+5      int tag=0, count=1, dest=0;
+6      MPI_Send(&amp;data, count, MPI_INT, dest, tag, MPI_COMM_WORLD);
+7  }</pre>
+</div>
+<h4>Explanation</h4>
+<p>Only one process sends and only one receives, so there is no ordering problem. Check the three matching fields:</p>
+<table><tr><th>Field</th><th>Receive, line 3</th><th>Send, line 6</th><th>Same?</th></tr>
+<tr><td>Communicator</td><td><code>MPI_COMM_WORLD</code></td><td><code>MPI_COMM_WORLD</code></td><td class="yes">yes</td></tr>
+<tr><td>Source</td><td>1</td><td>sent by rank 1</td><td class="yes">yes</td></tr>
+<tr><td>Tag</td><td>1 (line 2)</td><td>0 (line 5)</td><td class="no">no</td></tr></table>
+<p>The message with tag 0 arrives at process 0, but the receive is waiting for tag 1. The library stores the message as "unexpected" and keeps waiting. In our run, process 1 passed its send and process 0 never left line 3.</p>
+<div class="ans"><h4>Exam answer</h4>
+<p><b>Reason:</b> process 0 waits for a message with tag 1 (lines 2 and 3), but process 1 sends with tag 0 (lines 5 and 6). A receive matches only if communicator, source and tag all agree. The receive in line 3 is never satisfied, so the program hangs.</p>
+<p><b>Fix:</b> use the same tag on both sides.</p>
+<pre>if (rank == 0) {
+    int tag = 0, count = 1, source = 1;                 // was tag = 1
+    MPI_Recv(&amp;data, count, MPI_INT, source, tag, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+} else if (rank == 1) {
+    int tag = 0, count = 1, dest = 0;
+    MPI_Send(&amp;data, count, MPI_INT, dest, tag, MPI_COMM_WORLD);
+}</pre>
+<p>Another fix is to receive with <code>MPI_ANY_TAG</code>.</p></div>
+</article>
+
+<article class="q past" id="q5-6"><div class="qh"><span class="badge">PAST PAPER</span><span class="ref">Lahore Final 2026 · Q2a-d · 3+7+5+5 marks</span><h3><span class="num">Q5.6</span>Read, diagnose and fix: a parallel sum that hangs</h3></div>
+<div class="ask"><h4>Question</h4>
+<p>Read the following MPI C code carefully.</p>
+<pre class="long"> 1  #include &lt;mpi.h&gt;
+ 2  #include &lt;stdio.h&gt;
+ 3  #include &lt;stdlib.h&gt;
+ 4
+ 5  int main(int argc, char** argv) {
+ 6      MPI_Init(&amp;argc, &amp;argv);
+ 7      int rank, size;
+ 8      MPI_Comm_rank(MPI_COMM_WORLD, &amp;rank);
+ 9      MPI_Comm_size(MPI_COMM_WORLD, &amp;size);  // size = 4
+10      int N = 1000, blk = N / size;
+11      int buf[blk], partial = 0;
+12      if (rank == 0) {
+13          int data[1000];
+14          for (int i = 0; i &lt; N; i++) data[i] = i + 1;
+15          for (int i = 1; i &lt; size; i++)
+16              MPI_Send(data + i*blk, blk, MPI_INT, i, 0, MPI_COMM_WORLD);
+17          for (int j = 0; j &lt; blk; j++) partial += data[j];
+18          MPI_Ssend(&amp;partial, 1, MPI_INT, 0, 1, MPI_COMM_WORLD);
+19      }
+20      if (rank != 0) {
+21          MPI_Recv(buf, blk, MPI_INT, 0, 0, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+22          for (int j = 0; j &lt; blk; j++) partial += buf[j];
+23          MPI_Send(&amp;partial, 1, MPI_INT, 0, 1, MPI_COMM_WORLD);
+24      }
+25      if (rank == 0) {
+26          int result = 0, val;
+27          for (int i = 0; i &lt; size; i++) {
+28              MPI_Recv(&amp;val, 1, MPI_INT, i, 1, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+29              result += val;
+30          }
+31          printf("%d\n", result);
+32      }
+33      MPI_Finalize();
+        return 0;
+    }</pre>
+<ul><li>(a) What does this program intend to do? Describe the computational goal in two sentences without any MPI function names. [3]</li>
+<li>(b) There is a critical bug. Identify it precisely: (i) which lines are responsible, (ii) what happens at runtime, (iii) the technical term for this class of error. [7]</li>
+<li>(c) Fix the bug. Rewrite only the affected lines in C. Explain in one sentence why your fix works. [5]</li>
+<li>(d) The code uses point-to-point communication for two distinct phases. Replace each phase with the appropriate collective. For each, write the function name and its key arguments, and state briefly what it does here. Exact argument order is not penalised. [5]</li></ul></div>
+<h4>Explanation</h4>
+<p><b>Step 1, follow the data.</b> Line 14 fills the array with 1 to 1000. Lines 15 and 16 send blocks of 250 numbers to ranks 1, 2 and 3. Each process adds its block. Rank 0 then collects four partial sums.</p>
+<table><tr><th>Rank</th><th>Block</th><th>Partial sum</th></tr>
+<tr><td class="c">0</td><td>1 to 250</td><td>31375</td></tr><tr><td class="c">1</td><td>251 to 500</td><td>93875</td></tr>
+<tr><td class="c">2</td><td>501 to 750</td><td>156375</td></tr><tr><td class="c">3</td><td>751 to 1000</td><td>218875</td></tr>
+<tr><td></td><td>Total</td><td class="hl">500500</td></tr></table>
+<p><b>Step 2, check each send for a receive.</b> Line 16 matches line 21 (tag 0). Line 23 matches line 28 for i = 1, 2, 3 (tag 1). Line 18 is a send from rank 0 <b>to rank 0</b>. It matches line 28 with i = 0, which is executed by the same process, later.</p>
+<p><b>Step 3, look at the send mode.</b> <code>MPI_Ssend</code> is a synchronous send. It returns only after the matching receive has started. Rank 0 must leave line 18 before it can reach line 28, but it can leave line 18 only when line 28 has started. The process waits for itself.</p>
+<p><b>What do ranks 1 to 3 do?</b> They finish their sums and send them. A single <code>int</code> is usually buffered, so they go on to <code>MPI_Finalize</code> and wait there. Nothing is printed. In our run rank 0 computed 31375 and then stopped at line 18.</p>
+<p><b>Step 4, the fix.</b> Rank 0 already has its own partial sum in memory, so it needs no message. Remove line 18, start <code>result</code> from <code>partial</code>, and start the receive loop at 1. The loop change is necessary: if it still started at 0, rank 0 would wait for a message from itself that nobody sends.</p>
+<div class="ans"><h4>Exam answer</h4>
+<p><b>(a)</b> The program computes the sum of the integers from 1 to 1000 in parallel (expected result 500500). The master divides the numbers into four equal blocks of 250, each process adds its own block, and the master adds the four partial sums and prints the total.</p>
+<p><b>(b)</b> (i) Line 18, together with line 28 (iteration i = 0). Rank 0 does a synchronous send to itself, and the matching receive is in line 28 of the same process. (ii) <code>MPI_Ssend</code> does not return until the matching receive starts. Rank 0 blocks forever in line 18, never reaches line 28, and never receives the sums of ranks 1 to 3. The program hangs and prints nothing. (iii) Deadlock, more exactly a self-deadlock.</p>
+<p><b>(c)</b></p>
+<pre>17      for (int j = 0; j &lt; blk; j++) partial += data[j];
+18      // deleted: rank 0 does not send to itself
+
+26      int result = partial, val;            // start with rank 0's own sum
+27      for (int i = 1; i &lt; size; i++) {      // receive only from ranks 1, 2, 3</pre>
+<p>Rank 0 uses its own partial sum directly, so no process waits for itself and every remaining receive has a matching send. (Tested: prints 500500.)</p>
+<p><b>(d)</b></p>
+<pre>// data and result are declared before the if, so that every rank can name them
+int data[1000], result = 0;
+
+// Phase 1, distribute the blocks: replaces lines 15-16 and line 21
+MPI_Scatter(data, blk, MPI_INT, buf, blk, MPI_INT, 0, MPI_COMM_WORLD);
+
+for (int j = 0; j &lt; blk; j++) partial += buf[j];      // every rank, also rank 0
+
+// Phase 2, combine the partial sums: replaces lines 18, 23 and 26-30
+MPI_Reduce(&amp;partial, &amp;result, 1, MPI_INT, MPI_SUM, 0, MPI_COMM_WORLD);
+if (rank == 0) printf("%d\n", result);</pre>
+<ul><li><code>MPI_Scatter</code>: root 0 divides <code>data</code> into pieces of 250 integers and gives piece i to rank i. Rank 0 gets piece 0 in its own <code>buf</code>.</li>
+<li><code>MPI_Reduce</code> with <code>MPI_SUM</code>: adds the <code>partial</code> values of all ranks and stores the total in <code>result</code> at root 0.</li></ul></div>
+<div class="trap"><h4>Common mistake</h4>
+<p>Avoid three things here. (1) Changing <code>MPI_Ssend</code> to <code>MPI_Send</code>: it may work because of buffering, but the code is still unsafe. (2) Deleting line 18 but leaving the loop at i = 0: rank 0 still hangs, now in line 28. (3) Writing 1000 as the scatter count: the count is per process, so it is 250. In the original code <code>data</code> exists only inside the <code>if</code> block, so it must be moved out before <code>MPI_Scatter</code> can use it.</p></div>
+</article>
+
+<article class="q gen" id="q5-7"><div class="qh"><span class="badge g">GENERAL</span><span class="ref">Created for practice, not from a past paper</span><h3><span class="num">Q5.7</span>Send modes: when does each call return?</h3></div>
+<div class="ask"><h4>Question</h4>
+<p>(a) MPI has several send calls: <code>MPI_Send</code>, <code>MPI_Ssend</code>, <code>MPI_Bsend</code>, <code>MPI_Rsend</code> and <code>MPI_Isend</code>. For each one, state when it returns and whether it is blocking. [5]</p>
+<p>(b) Process 1 starts its receive 1 second late. Which of these calls in process 0 return at once, and which take about 1 second: <code>MPI_Send</code> of 1 int, <code>MPI_Send</code> of 5,000,000 ints, <code>MPI_Ssend</code> of 1 int, <code>MPI_Isend</code> of 5,000,000 ints? [4]</p></div>
+<h4>Explanation</h4>
+<p>"Blocking" does not mean "waits for the receiver". It means the call returns only when you may safely change the send buffer. A blocking call can achieve this in two ways: copy the data somewhere, or wait until it is delivered. A non-blocking call returns before the buffer is safe, so you must complete it later with <code>MPI_Wait</code>.</p>
+<p>For part (b) we measured the time inside each call with <code>MPI_Wtime</code>:</p>
+<pre class="out">Send,  1 int         returned after 0.0 s
+Send,  5000000 ints  returned after 1.0 s
+Ssend, 1 int         returned after 1.0 s
+Isend, 5000000 ints  returned after 0.0 s</pre>
+<p>The same <code>MPI_Send</code> behaves in two ways. The small message is copied into a library buffer (the <b>eager</b> method). The large message is not copied, so the sender waits until the receiver is ready (the <b>rendezvous</b> method). The size limit depends on the MPI library.</p>
+<div class="ans"><h4>Exam answer</h4>
+<p><b>(a)</b></p>
+<table><tr><th>Call</th><th>Blocking?</th><th>Returns when</th><th>Note</th></tr>
+<tr><td><code>MPI_Send</code> (standard)</td><td>Yes</td><td>The send buffer can be reused. The message may be buffered or already received.</td><td>The library chooses. Assume that it may wait.</td></tr>
+<tr><td><code>MPI_Ssend</code> (synchronous)</td><td>Yes</td><td>The matching receive has started</td><td>Never relies on buffering. Good for finding hidden deadlocks.</td></tr>
+<tr><td><code>MPI_Bsend</code> (buffered)</td><td>Yes</td><td>The message is copied into the user's buffer, whether or not a receive exists</td><td>You must first give a buffer with <code>MPI_Buffer_attach</code>.</td></tr>
+<tr><td><code>MPI_Rsend</code> (ready)</td><td>Yes</td><td>The send buffer can be reused</td><td>Correct only if the receive is already posted. Otherwise it is an error.</td></tr>
+<tr><td><code>MPI_Isend</code> (immediate)</td><td>No</td><td>At once</td><td>Do not change the buffer until <code>MPI_Wait</code> or a successful <code>MPI_Test</code>.</td></tr></table>
+<p><b>(b)</b> At once: <code>MPI_Send</code> of 1 int (normally buffered) and <code>MPI_Isend</code>. About 1 second: <code>MPI_Send</code> of 5,000,000 ints (normally too large to buffer) and <code>MPI_Ssend</code> (always waits for the receiver).</p></div>
+<div class="trap"><h4>Common mistake</h4><p>Saying that <code>MPI_Send</code> returning proves that the message was received. Only <code>MPI_Ssend</code> proves that the receiver has at least started to receive.</p></div>
+</article>
+
+<article class="q gen" id="q5-8"><div class="qh"><span class="badge g">GENERAL</span><span class="ref">Created for practice, not from a past paper</span><h3><span class="num">Q5.8</span>Non-blocking send: buffer changed before MPI_Wait</h3></div>
+<div class="ask"><h4>Question</h4>
+<p>Process 0 should send an array full of 5s to process 1. The program prints <code>first = 99, last = 99</code>. Explain why and correct it. Also state the advantage of <code>MPI_Isend</code> over <code>MPI_Send</code>. [3+3+2 marks]</p>
+<pre>if (rank == 0) {
+    for (int i = 0; i &lt; N; i++) a[i] = 5;              // N = 1000000
+    MPI_Isend(a, N, MPI_INT, 1, 0, MPI_COMM_WORLD, &amp;req);
+    for (int i = 0; i &lt; N; i++) a[i] = 99;             // prepare the next message
+    MPI_Wait(&amp;req, MPI_STATUS_IGNORE);
+} else if (rank == 1) {
+    sleep(1);
+    MPI_Irecv(a, N, MPI_INT, 0, 0, MPI_COMM_WORLD, &amp;req);
+    MPI_Wait(&amp;req, MPI_STATUS_IGNORE);
+    printf("first = %d, last = %d\n", a[0], a[N-1]);
+}</pre>
+</div>
+<h4>Explanation</h4>
+<ol><li><code>MPI_Isend</code> only <b>starts</b> the send. It gives back a request handle and returns at once. The data is still in <code>a</code>.</li>
+<li>Process 1 is not receiving yet, and the message is too large to be buffered, so nothing has left process 0.</li>
+<li>Process 0 writes 99 into <code>a</code>.</li>
+<li>When process 1 posts its receive, MPI reads <code>a</code> and sends the 99s.</li></ol>
+<p>With a small array the wrong program may still print 5, because the library copied the message early. The result depends on timing, so this is a race condition on the send buffer.</p>
+<p>The rule is the same on the receiving side: after <code>MPI_Irecv</code>, do not read the buffer until <code>MPI_Wait</code> returns.</p>
+<div class="ans"><h4>Exam answer</h4>
+<p><b>Why:</b> <code>MPI_Isend</code> returns before the data is sent. The program changes <code>a</code> between <code>MPI_Isend</code> and <code>MPI_Wait</code>, while MPI still owns the buffer, so the new values may be sent.</p>
+<p><b>Fix:</b> wait before reusing the buffer (or use a second array for the next message).</p>
+<pre>MPI_Isend(a, N, MPI_INT, 1, 0, MPI_COMM_WORLD, &amp;req);
+/* useful work that does NOT write to a */
+MPI_Wait(&amp;req, MPI_STATUS_IGNORE);
+for (int i = 0; i &lt; N; i++) a[i] = 99;                 // now it is safe</pre>
+<pre class="out">first = 5, last = 5</pre>
+<p><b>Advantage:</b> the process can compute while the message travels (overlap of communication and computation), and two processes that both start with <code>MPI_Isend</code> do not deadlock as long as each then receives and waits.</p></div>
+</article>
+
+<article class="q gen" id="q5-9"><div class="qh"><span class="badge g">GENERAL</span><span class="ref">Created for practice, not from a past paper</span><h3><span class="num">Q5.9</span>Ring in which every process calls MPI_Ssend first</h3></div>
+<div class="ask"><h4>Question</h4>
+<p>p processes form a ring. Each sends its rank to the next process and receives from the previous one. (a) Explain why the program hangs for every p ≥ 2. (b) Correct it without <code>MPI_Sendrecv</code> and without non-blocking calls. (c) Does your solution work when p is odd? [3+4+2 marks]</p>
+<pre>int next = (rank + 1) % p, prev = (rank - 1 + p) % p;
+MPI_Ssend(&amp;rank, 1, MPI_INT, next, 0, MPI_COMM_WORLD);
+MPI_Recv(&amp;in, 1, MPI_INT, prev, 0, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+printf("Rank %d got %d\n", rank, in);</pre>
+</div>
+<h4>Explanation</h4>
+<p>This is the two-process Send/Send deadlock extended to p processes. Rank 0 waits for rank 1 to receive, rank 1 waits for rank 2, and so on, until rank p − 1 waits for rank 0. The circle is closed and nobody reaches <code>MPI_Recv</code>.</p>
+<p>To break a circular wait it is enough that some process receives first. The usual method is to use the parity of the rank: even ranks send first and odd ranks receive first.</p>
+<table><tr><th>Step (p = 4)</th><th>Rank 0</th><th>Rank 1</th><th>Rank 2</th><th>Rank 3</th></tr>
+<tr><td>1</td><td>send to 1</td><td>receive from 0</td><td>send to 3</td><td>receive from 2</td></tr>
+<tr><td>2</td><td>receive from 3</td><td>send to 2</td><td>receive from 1</td><td>send to 0</td></tr></table>
+<p>When p is odd, ranks p − 1 and 0 are neighbours and both even. With p = 5, rank 4 wants to send to rank 0 while rank 0 is sending to rank 1. Rank 4 only has to wait: rank 1 receives first, so rank 0 finishes its send, then receives from rank 4. The exchange needs one more step but does not deadlock.</p>
+<div class="ans"><h4>Exam answer</h4>
+<p><b>(a)</b> <code>MPI_Ssend</code> returns only when the matching receive has started. All p processes are inside <code>MPI_Ssend</code>, each waiting for its next neighbour to call <code>MPI_Recv</code>. No process gets there. This is a circular wait, so the program deadlocks.</p>
+<p><b>(b)</b></p>
+<pre>if (rank % 2 == 0) {                     // even ranks: send, then receive
+    MPI_Ssend(&amp;rank, 1, MPI_INT, next, 0, MPI_COMM_WORLD);
+    MPI_Recv(&amp;in, 1, MPI_INT, prev, 0, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+} else {                                 // odd ranks: receive, then send
+    MPI_Recv(&amp;in, 1, MPI_INT, prev, 0, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+    MPI_Ssend(&amp;rank, 1, MPI_INT, next, 0, MPI_COMM_WORLD);
+}</pre>
+<pre class="out">Rank 0 got 3
+Rank 1 got 0
+Rank 2 got 1
+Rank 3 got 2</pre>
+<p><b>(c)</b> Yes (tested with p = 5). The last rank waits a little until rank 0 has finished its own send, but there is no circle, because every odd rank receives first. It fails only for p = 1, where the process would send to itself.</p></div>
+</article>
+
+<h2 class="st">Predict the output of point-to-point code</h2>
+
+<article class="q past" id="q5-10"><div class="qh"><span class="badge">PAST PAPER</span><span class="ref">Lahore Final 2024 · Q5 · 3+5 marks</span><h3><span class="num">Q5.10</span>Ping-pong between two processes</h3></div>
+<div class="ask"><h4>Question</h4>
+<p>Consider the following MPI code. Explain the working of the code and write its output. [3+5 marks]</p>
+<pre class="long">#include &lt;mpi.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+int main(int argc, char** argv) {
+  const int PING_PONG_LIMIT = 5;
+  MPI_Init(NULL, NULL);
+  int world_rank;
+  MPI_Comm_rank(MPI_COMM_WORLD, &amp;world_rank);
+  int world_size;
+  MPI_Comm_size(MPI_COMM_WORLD, &amp;world_size);
+  if (world_size != 2) {                 // we are assuming 2 processes
+    fprintf(stderr, "World size must be two for %s\n", argv[0]);
+    MPI_Abort(MPI_COMM_WORLD, 1);
+  }
+  int ping_pong_count = 0;
+  int partner_rank = (world_rank + 1) % 2;
+  while (ping_pong_count &lt; PING_PONG_LIMIT) {
+    if (world_rank == ping_pong_count % 2) {
+      ping_pong_count++;
+      MPI_Send(&amp;ping_pong_count, 1, MPI_INT, partner_rank, 0, MPI_COMM_WORLD);
+      printf("%d sent and incremented ping_pong_count %d to %d\n",
+             world_rank, ping_pong_count, partner_rank);
+    } else {
+      MPI_Recv(&amp;ping_pong_count, 1, MPI_INT, partner_rank, 0, MPI_COMM_WORLD,
+               MPI_STATUS_IGNORE);
+      printf("%d received ping_pong_count %d from %d\n",
+             world_rank, ping_pong_count, partner_rank);
+    }
+  }
+  MPI_Finalize();
+}</pre>
+</div>
+<h4>Explanation</h4>
+<p>Each process has its <b>own</b> copy of <code>ping_pong_count</code>. The two copies stay equal because the receiver overwrites its copy with the received value. The test <code>world_rank == ping_pong_count % 2</code> decides whose turn it is: an even count means rank 0 sends, an odd count means rank 1 sends.</p>
+<table><tr><th>Round</th><th>Count at start</th><th>count % 2</th><th>Sender (adds 1)</th><th>Receiver</th><th>Count after</th></tr>
+<tr><td class="c">1</td><td class="c">0</td><td class="c">0</td><td>rank 0</td><td>rank 1</td><td class="c">1</td></tr>
+<tr><td class="c">2</td><td class="c">1</td><td class="c">1</td><td>rank 1</td><td>rank 0</td><td class="c">2</td></tr>
+<tr><td class="c">3</td><td class="c">2</td><td class="c">0</td><td>rank 0</td><td>rank 1</td><td class="c">3</td></tr>
+<tr><td class="c">4</td><td class="c">3</td><td class="c">1</td><td>rank 1</td><td>rank 0</td><td class="c">4</td></tr>
+<tr><td class="c">5</td><td class="c">4</td><td class="c">0</td><td>rank 0</td><td>rank 1</td><td class="c">5</td></tr></table>
+<p>After round 5 both copies are 5, so <code>5 &lt; 5</code> is false and both loops end. Five rounds with two lines each give 10 lines.</p>
+<div class="ans"><h4>Exam answer</h4>
+<p><b>Working:</b> two processes pass one counter back and forth. When the counter is even, rank 0 increments and sends it and rank 1 waits in <code>MPI_Recv</code>. When it is odd, the roles change. The received value replaces the local copy, so both always agree. The loop ends when the counter reaches 5. If the number of processes is not 2, the program prints an error and aborts.</p>
+<pre class="out">0 sent and incremented ping_pong_count 1 to 1
+1 received ping_pong_count 1 from 0
+1 sent and incremented ping_pong_count 2 to 0
+0 received ping_pong_count 2 from 1
+0 sent and incremented ping_pong_count 3 to 1
+1 received ping_pong_count 3 from 0
+1 sent and incremented ping_pong_count 4 to 0
+0 received ping_pong_count 4 from 1
+0 sent and incremented ping_pong_count 5 to 1
+1 received ping_pong_count 5 from 0</pre>
+<p>The lines of one rank always appear in this relative order. Lines of different ranks can be mixed differently on the screen, for example all lines of rank 0 first.</p></div>
+<div class="trap"><h4>Common mistake</h4><p>Printing the old count in the "sent" line. The increment is before the send and the <code>printf</code>, so the first value printed is 1, not 0.</p></div>
+</article>
+
+<article class="q past" id="q5-11"><div class="qh"><span class="badge">PAST PAPER</span><span class="ref">Lahore Final 2022 · Section B Q4 · 8 marks</span><h3><span class="num">Q5.11</span>Ring shift with MPI_Sendrecv</h3></div>
+<div class="ask"><h4>Question</h4>
+<p>Write the output of the following code, assuming 4 MPI processes and no syntax error. [8 marks]</p>
+<pre class="long">int main(int argc, char** argv) {
+  MPI_Init(&amp;argc,&amp;argv);
+  MPI_Status status;
+  int p;
+  int i;
+  MPI_Comm_size(MPI_COMM_WORLD, &amp;p);
+  int my_rank;
+  MPI_Comm_rank(MPI_COMM_WORLD, &amp;my_rank);
+  int a = my_rank;
+  int b;
+  int sendTag=1;
+  int recvTag=1;
+  int next=(my_rank+1)%p;            //determine my right node
+  int previous=((my_rank-1+p)%p);    //determine my left node
+  MPI_Sendrecv(&amp;a,1,MPI_INT,next,sendTag,
+               &amp;b,1,MPI_INT,previous,recvTag, MPI_COMM_WORLD, &amp;status );
+  printf("I'm %d: Received:%d from %d and Sent:%d to %d\n",
+         my_rank, b, previous, a, next);
+  MPI_Finalize();
+}</pre>
+</div>
+<h4>Explanation</h4>
+<p>Each process sends <code>a</code> (its own rank) to the right and receives <code>b</code> from the left. <code>% p</code> makes the line of processes a ring: the next of 3 is 0, and the previous of 0 is (0 − 1 + 4) % 4 = 3. The <code>+p</code> is needed because in C, −1 % 4 is −1, which is not a valid rank.</p>
+<figure><svg viewBox="0 0 700 190"><defs><marker id="t05-ab" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#1f4e8c"/></marker></defs>
+<g fill="none" stroke="#1f4e8c" stroke-width="2" marker-end="url(#t05-ab)"><line x1="130" y1="80" x2="228" y2="80"/><line x1="290" y1="80" x2="388" y2="80"/><line x1="450" y1="80" x2="548" y2="80"/><path d="M580,111 C560,185 120,185 101,113"/></g>
+<g fill="#edf3fb" stroke="#1f4e8c" stroke-width="1.5"><circle cx="100" cy="80" r="29"/><circle cx="260" cy="80" r="29"/><circle cx="420" cy="80" r="29"/><circle cx="580" cy="80" r="29"/></g>
+<g font-size="15" font-weight="700" text-anchor="middle" fill="#1c232b"><text x="100" y="85">P0</text><text x="260" y="85">P1</text><text x="420" y="85">P2</text><text x="580" y="85">P3</text></g>
+<g font-size="13" text-anchor="middle" fill="#1f4e8c"><text x="179" y="72">sends 0</text><text x="339" y="72">sends 1</text><text x="499" y="72">sends 2</text><text x="340" y="156">sends 3</text></g>
+<g font-size="13" text-anchor="middle" fill="#1a6e44"><text x="100" y="36">b = 3</text><text x="260" y="36">b = 0</text><text x="420" y="36">b = 1</text><text x="580" y="36">b = 2</text></g></svg>
+<figcaption>Circular shift by one position. The value each process stores in b is shown above it.</figcaption></figure>
+<table><tr><th>my_rank</th><th>next</th><th>previous</th><th>a (sent)</th><th>b (received)</th></tr>
+<tr><td class="c">0</td><td class="c">1</td><td class="c">3</td><td class="c">0</td><td class="c">3</td></tr><tr><td class="c">1</td><td class="c">2</td><td class="c">0</td><td class="c">1</td><td class="c">0</td></tr>
+<tr><td class="c">2</td><td class="c">3</td><td class="c">1</td><td class="c">2</td><td class="c">1</td></tr><tr><td class="c">3</td><td class="c">0</td><td class="c">2</td><td class="c">3</td><td class="c">2</td></tr></table>
+<p>There is no deadlock. <code>MPI_Sendrecv</code> carries out the send and the receive together, so the circular wait of a Send/Send ring cannot occur. The tags also match, because both are 1.</p>
+<div class="ans"><h4>Exam answer</h4>
+<pre class="out">I'm 0: Received:3 from 3 and Sent:0 to 1
+I'm 1: Received:0 from 0 and Sent:1 to 2
+I'm 2: Received:1 from 1 and Sent:2 to 3
+I'm 3: Received:2 from 2 and Sent:3 to 0</pre>
+<p>The four lines can appear in any order, because the processes print independently.</p></div>
+</article>
+
+<article class="q past" id="q5-12"><div class="qh"><span class="badge">PAST PAPER</span><span class="ref">Lahore Final 2023 · Q8a, Q8b · 8+2 marks</span><h3><span class="num">Q5.12</span>Largest difference between neighbouring processes</h3></div>
+<div class="ask"><h4>Question</h4>
+<p>(a) Write the output of the following code, assuming 8 MPI processes and no errors. [8]</p>
+<pre class="long">int main(int argc, char** argv) {
+  MPI_Init(NULL, NULL);
+  MPI_Status status;
+  int p, recVal, my_rank, neighbor;
+  MPI_Comm_size(MPI_COMM_WORLD, &amp;p);
+  MPI_Comm_rank(MPI_COMM_WORLD, &amp;my_rank);
+
+  int* d_val = new int[p];
+  int myVal = pow(2, my_rank+1);   // 2^(my_rank+1)
+  int sTag = my_rank;
+  if (my_rank % 2 == 0) neighbor = (my_rank + 1) % p;
+  else neighbor = (my_rank - 1) % p;
+  MPI_Sendrecv(&amp;myVal, 1, MPI_INT, neighbor, sTag,
+               &amp;recVal, 1, MPI_INT, neighbor, neighbor, MPI_COMM_WORLD, &amp;status);
+  int diff = abs(myVal - recVal);  // absolute value
+  if (my_rank &gt; 0 &amp;&amp; my_rank &lt; (p - 1)) {
+    if (my_rank % 2 == 1) neighbor = (my_rank + 1) % p;
+    else neighbor = (my_rank - 1) % p;
+    MPI_Sendrecv(&amp;myVal, 1, MPI_INT, neighbor, sTag,
+                 &amp;recVal, 1, MPI_INT, neighbor, neighbor, MPI_COMM_WORLD, &amp;status);
+    if (abs(myVal - recVal) &gt; diff) diff = abs(myVal - recVal);
+  }
+  MPI_Gather(&amp;diff, 1, MPI_INT, d_val, 1, MPI_INT, 0, MPI_COMM_WORLD);
+  if (my_rank == 0) {
+    int dmax = d_val[0];
+    for (int i = 1; i &lt; p; i++) {
+      printf("d_val[%d] = %d \n", i, d_val[i]);
+      if (d_val[i] &gt; dmax) dmax = d_val[i];
+    }
+    printf("\n Max = %d\n", dmax);
+  }
+  MPI_Finalize();
+}</pre>
+<p>(b) Can you interpret the meaning of the value of the variable <code>dmax</code> in the code above? [2]</p></div>
+<h4>Explanation</h4>
+<p><b>Step 1, check the tags.</b> A process sends with its own rank as tag and receives with tag = <code>neighbor</code>. The neighbour also sends with its own rank as tag, so the two match.</p>
+<p><b>Step 2, find the partners.</b> In exchange 1 an even rank talks to rank + 1 and an odd rank to rank − 1. The pairs are 0-1, 2-3, 4-5, 6-7. In exchange 2 the first and last process do nothing, an odd rank talks to rank + 1 and an even rank to rank − 1. The pairs are 1-2, 3-4, 5-6. Together the two exchanges cover every neighbouring pair of the line.</p>
+<figure><svg viewBox="0 0 700 150"><g stroke-width="3"><g stroke="#1f4e8c"><line x1="68" y1="70" x2="112" y2="70"/><line x1="240" y1="70" x2="284" y2="70"/><line x1="412" y1="70" x2="456" y2="70"/><line x1="584" y1="70" x2="628" y2="70"/></g>
+<g stroke="#9a4a00" stroke-dasharray="6 4"><line x1="154" y1="70" x2="198" y2="70"/><line x1="326" y1="70" x2="370" y2="70"/><line x1="498" y1="70" x2="542" y2="70"/></g></g>
+<g fill="#edf3fb" stroke="#1c232b"><circle cx="47" cy="70" r="21"/><circle cx="133" cy="70" r="21"/><circle cx="219" cy="70" r="21"/><circle cx="305" cy="70" r="21"/><circle cx="391" cy="70" r="21"/><circle cx="477" cy="70" r="21"/><circle cx="563" cy="70" r="21"/><circle cx="649" cy="70" r="21"/></g>
+<g font-size="14" font-weight="700" text-anchor="middle" fill="#1c232b"><text x="47" y="75">2</text><text x="133" y="75">4</text><text x="219" y="75">8</text><text x="305" y="75">16</text><text x="391" y="75">32</text><text x="477" y="75">64</text><text x="563" y="75">128</text><text x="649" y="75">256</text></g>
+<g font-size="12.5" text-anchor="middle" fill="#5a6570"><text x="47" y="108">P0</text><text x="133" y="108">P1</text><text x="219" y="108">P2</text><text x="305" y="108">P3</text><text x="391" y="108">P4</text><text x="477" y="108">P5</text><text x="563" y="108">P6</text><text x="649" y="108">P7</text></g>
+<g font-size="13" font-weight="700" text-anchor="middle"><g fill="#1f4e8c"><text x="90" y="40">2</text><text x="262" y="40">8</text><text x="434" y="40">32</text><text x="606" y="40">128</text></g><g fill="#9a4a00"><text x="176" y="40">4</text><text x="348" y="40">16</text><text x="520" y="40">64</text></g></g>
+<text x="350" y="138" font-size="12.5" text-anchor="middle" fill="#5a6570">Solid line: exchange 1. Dashed line: exchange 2. The number above a line is the difference.</text></svg>
+<figcaption>Values 2<sup>rank+1</sup> in the circles. Each process keeps the larger of the differences on its two sides.</figcaption></figure>
+<p><b>Step 3, fill the table.</b></p>
+<table><tr><th>my_rank</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr>
+<tr><td>myVal</td><td>2</td><td>4</td><td>8</td><td>16</td><td>32</td><td>64</td><td>128</td><td>256</td></tr>
+<tr><td>Partner in exchange 1</td><td>1</td><td>0</td><td>3</td><td>2</td><td>5</td><td>4</td><td>7</td><td>6</td></tr>
+<tr><td>diff after exchange 1</td><td>2</td><td>2</td><td>8</td><td>8</td><td>32</td><td>32</td><td>128</td><td>128</td></tr>
+<tr><td>Partner in exchange 2</td><td>none</td><td>2</td><td>1</td><td>4</td><td>3</td><td>6</td><td>5</td><td>none</td></tr>
+<tr><td>Second difference</td><td>-</td><td>4</td><td>4</td><td>16</td><td>16</td><td>64</td><td>64</td><td>-</td></tr>
+<tr><td><b>Final diff</b> (larger)</td><td class="hl">2</td><td class="hl">4</td><td class="hl">8</td><td class="hl">16</td><td class="hl">32</td><td class="hl">64</td><td class="hl">128</td><td class="hl">128</td></tr></table>
+<p><b>Step 4, read the printing loop.</b> <code>MPI_Gather</code> puts the final row into <code>d_val</code> at rank 0. The loop starts at i = 1, so <code>d_val[0] = 2</code> is <b>not</b> printed.</p>
+<div class="ans"><h4>Exam answer</h4>
+<p><b>(a)</b></p>
+<pre class="out">d_val[1] = 4 
+d_val[2] = 8 
+d_val[3] = 16 
+d_val[4] = 32 
+d_val[5] = 64 
+d_val[6] = 128 
+d_val[7] = 128 
+
+ Max = 128</pre>
+<p>Only rank 0 prints, so the order is always the same.</p>
+<p><b>(b)</b> <code>dmax</code> is the largest absolute difference between the values of any two neighbouring processes in the line P0, P1, ..., P7. Here it is |256 − 128| = 128, between P6 and P7.</p></div>
+<div class="trap"><h4>Common mistake</h4><p>Saying that <code>dmax</code> is the largest difference between <b>any</b> two processes. That would be 256 − 2 = 254. Only neighbours are compared.</p></div>
+</article>
+
+<article class="q past" id="q5-13"><div class="qh"><span class="badge">PAST PAPER</span><span class="ref">Lahore Final 2025 · Q4d · 5 marks</span><h3><span class="num">Q5.13</span>Who sent the message when MPI_ANY_SOURCE is used?</h3></div>
+<div class="ask"><h4>Question</h4>
+<p>Consider the use of <code>MPI_ANY_SOURCE</code> in the <code>MPI_Recv</code> operation. Is it possible that the receiver somehow still knows who the sender was? If yes, then how? If no, then why? [5 marks]</p></div>
+<h4>Explanation</h4>
+<p>Every MPI message travels with an envelope: source rank, tag and communicator. <code>MPI_ANY_SOURCE</code> tells the receiver to accept any source, but the real source is still in the envelope. MPI copies the envelope into the last argument of <code>MPI_Recv</code>, a structure of type <code>MPI_Status</code>. If you pass <code>MPI_STATUS_IGNORE</code>, this information is thrown away.</p>
+<table><tr><th>You want</th><th>Use</th></tr>
+<tr><td>Rank of the sender</td><td><code>status.MPI_SOURCE</code></td></tr><tr><td>Tag of the message</td><td><code>status.MPI_TAG</code></td></tr>
+<tr><td>Number of elements received</td><td><code>MPI_Get_count(&amp;status, MPI_INT, &amp;n)</code></td></tr></table>
+<div class="ans"><h4>Exam answer</h4>
+<p><b>Yes.</b> Pass the address of an <code>MPI_Status</code> variable instead of <code>MPI_STATUS_IGNORE</code>. When the receive completes, MPI fills it, and the field <code>MPI_SOURCE</code> contains the rank of the sender.</p>
+<pre>MPI_Status status;
+MPI_Recv(&amp;data, 1, MPI_INT, MPI_ANY_SOURCE, MPI_ANY_TAG, MPI_COMM_WORLD, &amp;status);
+printf("Received %d from rank %d with tag %d\n", data, status.MPI_SOURCE, status.MPI_TAG);</pre>
+<p>This is useful in a master-worker program: the master takes results from whichever worker finishes first, then uses <code>status.MPI_SOURCE</code> to send the next task to that worker.</p></div>
+</article>
+
+<article class="q gen" id="q5-14"><div class="qh"><span class="badge g">GENERAL</span><span class="ref">Created for practice, not from a past paper</span><h3><span class="num">Q5.14</span>MPI_ANY_SOURCE and the order of messages</h3></div>
+<div class="ask"><h4>Question</h4>
+<p>The program runs with 3 processes.</p>
+<pre>if (rank == 0) {
+    for (int k = 0; k &lt; 4; k++) {
+        MPI_Recv(&amp;x, 1, MPI_INT, MPI_ANY_SOURCE, 0, MPI_COMM_WORLD, &amp;st);
+        printf("%d ", x);
+    }
+} else {                                               // ranks 1 and 2
+    x = rank * 10;     MPI_Send(&amp;x, 1, MPI_INT, 0, 0, MPI_COMM_WORLD);
+    x = rank * 10 + 1; MPI_Send(&amp;x, 1, MPI_INT, 0, 0, MPI_COMM_WORLD);
+}</pre>
+<p>(a) Which of these outputs are possible: (i) <code>10 11 20 21</code> (ii) <code>20 10 21 11</code> (iii) <code>11 10 20 21</code> (iv) <code>10 20 21 11</code>? (b) How many different outputs are possible in total? (c) How do you force the output <code>10 11 20 21</code>? [4+2+2 marks]</p></div>
+<h4>Explanation</h4>
+<p>Two rules decide this.</p>
+<ul><li><b>Non-overtaking rule:</b> two messages from the <b>same sender</b> to the same receiver, on the same communicator, that both match the receive, are received in the order in which they were sent. So 10 comes before 11, and 20 comes before 21.</li>
+<li><b>Different senders</b> have no order between them. Rank 1 and rank 2 run independently, so their messages can be mixed in any way.</li></ul>
+<p>For (b), choose which 2 of the 4 positions belong to rank 1. The order inside each pair is fixed, so the count is C(4,2) = 6.</p>
+<p>Repeated runs of the program gave different results:</p>
+<pre class="out">10 11 20 21
+20 10 21 11
+20 21 10 11
+10 20 11 21</pre>
+<div class="ans"><h4>Exam answer</h4>
+<p><b>(a)</b> (i), (ii) and (iv) are possible. (iii) is impossible, because 11 would overtake 10 although both come from rank 1 with the same tag.</p>
+<p><b>(b)</b> 6: <code>10 11 20 21</code>, <code>10 20 11 21</code>, <code>10 20 21 11</code>, <code>20 21 10 11</code>, <code>20 10 21 11</code>, <code>20 10 11 21</code>.</p>
+<p><b>(c)</b> Name the source instead of using the wildcard:</p>
+<pre>for (int src = 1; src &lt;= 2; src++)
+    for (int k = 0; k &lt; 2; k++) {
+        MPI_Recv(&amp;x, 1, MPI_INT, src, 0, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+        printf("%d ", x);
+    }</pre>
+</div>
+</article>
+
+<article class="q gen" id="q5-15"><div class="qh"><span class="badge g">GENERAL</span><span class="ref">Created for practice, not from a past paper</span><h3><span class="num">Q5.15</span>Receiving a message of unknown size with MPI_Probe</h3></div>
+<div class="ask"><h4>Question</h4>
+<p>Every worker sends one array of integers to process 0. The length is different for each worker, and process 0 does not know it. Write the code of both sides. Process 0 must allocate exactly the memory it needs, without a separate message for the length. [6 marks]</p></div>
+<h4>Explanation</h4>
+<p><code>MPI_Recv</code> needs a buffer that is large enough, so process 0 must know the size <b>before</b> it receives. <code>MPI_Probe</code> solves this. It waits until a matching message is available and fills the status, but it leaves the message in the queue. Then <code>MPI_Get_count</code> calculates the number of elements from the status.</p>
+<ol><li><code>MPI_Probe</code>: is there a message? Who sent it?</li><li><code>MPI_Get_count</code>: how many integers are in it?</li><li><code>malloc</code> exactly that number.</li><li><code>MPI_Recv</code> from the <b>same source</b>, <code>st.MPI_SOURCE</code>.</li></ol>
+<div class="ans"><h4>Exam answer</h4>
+<pre class="long">#include &lt;mpi.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+int main(int argc, char *argv[]) {
+    int rank, p;
+    MPI_Init(&amp;argc, &amp;argv);
+    MPI_Comm_rank(MPI_COMM_WORLD, &amp;rank);
+    MPI_Comm_size(MPI_COMM_WORLD, &amp;p);
+    if (rank != 0) {
+        int n = rank * 2, buf[n];                      // the size depends on the sender
+        for (int i = 0; i &lt; n; i++) buf[i] = rank;
+        MPI_Send(buf, n, MPI_INT, 0, 5, MPI_COMM_WORLD);
+    } else {
+        for (int k = 1; k &lt; p; k++) {
+            MPI_Status st;
+            int n;
+            MPI_Probe(MPI_ANY_SOURCE, 5, MPI_COMM_WORLD, &amp;st);      // look, do not receive
+            MPI_Get_count(&amp;st, MPI_INT, &amp;n);                        // how many ints?
+            int *buf = malloc(n * sizeof(int));                     // allocate exactly that
+            MPI_Recv(buf, n, MPI_INT, st.MPI_SOURCE, 5, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+            printf("Got %d ints from rank %d\n", n, st.MPI_SOURCE);
+            free(buf);
+        }
+    }
+    MPI_Finalize();
+    return 0;
+}</pre>
+<p>Output of one run with 4 processes. The order of the lines can change:</p>
+<pre class="out">Got 2 ints from rank 1
+Got 6 ints from rank 3
+Got 4 ints from rank 2</pre>
+</div>
+<div class="trap"><h4>Common mistake</h4><p>Using <code>MPI_ANY_SOURCE</code> again in the <code>MPI_Recv</code> after the probe. A message from another worker may be received instead, with a different length, and the buffer may be too small. Use <code>st.MPI_SOURCE</code>.</p></div>
+</article>
+
+<h2 class="st">Collective operations</h2>
+
+<article class="q past" id="q5-16"><div class="qh"><span class="badge">PAST PAPER</span><span class="ref">Lahore Final 2024 · Q4 · 1.5+1.5+1.5+1.5 marks</span><h3><span class="num">Q5.16</span>Name the collective from the data before and after</h3></div>
+<div class="ask"><h4>Question</h4>
+<p>Different MPI collective operations are applied to processes that have the data in the column "Fig. 1". After the operation, each process has the data shown in part (a), (b), (c) or (d). Name the collective operation for each part. The full function call is not needed. [1.5 marks each]</p>
+<table><tr><th></th><th>Fig. 1 (before)</th><th>part (a)</th><th>part (b)</th><th>part (c)</th><th>part (d)</th></tr>
+<tr><td><b>P0</b></td><td>1 2 3 4 5</td><td>55 60 65 70 75</td><td>1 6 11 16 21</td><td>1 2 3 4 5</td><td>1 2 3 4 5</td></tr>
+<tr><td><b>P1</b></td><td>6 7 8 9 10</td><td>55 60 65 70 75</td><td>2 7 12 17 22</td><td>1 2 3 4 5</td><td>7 9 11 13 15</td></tr>
+<tr><td><b>P2</b></td><td>11 12 13 14 15</td><td>55 60 65 70 75</td><td>3 8 13 18 23</td><td>1 2 3 4 5</td><td>18 21 24 27 30</td></tr>
+<tr><td><b>P3</b></td><td>16 17 18 19 20</td><td>55 60 65 70 75</td><td>4 9 14 19 24</td><td>1 2 3 4 5</td><td>34 38 42 46 50</td></tr>
+<tr><td><b>P4</b></td><td>21 22 23 24 25</td><td>55 60 65 70 75</td><td>5 10 15 20 25</td><td>1 2 3 4 5</td><td>55 60 65 70 75</td></tr></table></div>
+<h4>Explanation</h4>
+<p>Ask two questions. Are the numbers <b>new</b> (then something was added, so it is a reduction) or only <b>moved</b>? Do all processes have the <b>same</b> result or different results?</p>
+<table><tr><th>Part</th><th>New or moved?</th><th>Same everywhere?</th><th>Check</th><th>Operation</th></tr>
+<tr><td class="c">(a)</td><td>New</td><td>Same</td><td>First column: 1+6+11+16+21 = 55. Second: 2+7+12+17+22 = 60.</td><td><b>Allreduce</b> (sum)</td></tr>
+<tr><td class="c">(b)</td><td>Moved</td><td>Different</td><td>P0 has the first element of every process, P1 the second. Rows became columns (a transpose).</td><td><b>Alltoall</b></td></tr>
+<tr><td class="c">(c)</td><td>Moved</td><td>Same</td><td>Everyone has a copy of P0's data.</td><td><b>Bcast</b>, root P0</td></tr>
+<tr><td class="c">(d)</td><td>New</td><td>Different</td><td>P1: 1+6 = 7, 2+7 = 9. P2: 1+6+11 = 18. Each process has the sum of all ranks up to itself.</td><td><b>Scan</b> (sum)</td></tr></table>
+<p>A reduction works element by element. Position 0 is added only with position 0 of the other processes. That is why 5 numbers per process give 5 results, not one.</p>
+<div class="ans"><h4>Exam answer</h4>
+<p>(a) <code>MPI_Allreduce</code> with <code>MPI_SUM</code> (all-to-all reduction of the full arrays, result at every process). (b) <code>MPI_Alltoall</code> (all-to-all personalized communication). (c) <code>MPI_Bcast</code> with root P0 (one-to-all broadcast). (d) <code>MPI_Scan</code> with <code>MPI_SUM</code> (inclusive prefix sum).</p></div>
+<div class="trap"><h4>Common mistake</h4><p>Writing Reduce for (a). <code>MPI_Reduce</code> leaves the result only at the root. Writing Allgather for (b) is also wrong: Allgather would give all 25 numbers to every process.</p></div>
+</article>
+
+<article class="q past" id="q5-17"><div class="qh"><span class="badge">PAST PAPER</span><span class="ref">Lahore Final 2025 · Q4e · 8 marks</span><h3><span class="num">Q5.17</span>Buffer values after MPI_Alltoall</h3></div>
+<div class="ask"><h4>Question</h4>
+<p>Write the values of <code>sendbuf</code> and <code>recvbuf</code> after the execution of the following MPI code. Assume that the size of the communicator (<code>MPI_COMM_WORLD</code>) is 4. [8 marks]</p>
+<pre>1  int sendbuf[4]={rank, rank+1, rank+2, rank+3};
+2  int recvbuf[4];
+3  MPI_Alltoall(sendbuf, 1, MPI_INT, recvbuf, 4, MPI_INT, MPI_COMM_WORLD);</pre>
+</div>
+<h4>Explanation</h4>
+<p>In <code>MPI_Alltoall</code>, process i sends element j of its send buffer to process j. Process j stores it at position i. As a formula: <code>recvbuf[i]</code> at process j = <code>sendbuf[j]</code> at process i.</p>
+<p>Here <code>sendbuf[j]</code> at process i is i + j. So process j receives i + j at position i, which gives {j, j+1, j+2, j+3}. For example, process 2 collects element 2 of every process:</p>
+<table><tr><th>From</th><th>its sendbuf</th><th>element 2</th><th>stored at P2 in</th></tr>
+<tr><td>P0</td><td>0 1 <b>2</b> 3</td><td class="c">2</td><td>recvbuf[0]</td></tr><tr><td>P1</td><td>1 2 <b>3</b> 4</td><td class="c">3</td><td>recvbuf[1]</td></tr>
+<tr><td>P2</td><td>2 3 <b>4</b> 5</td><td class="c">4</td><td>recvbuf[2]</td></tr><tr><td>P3</td><td>3 4 <b>5</b> 6</td><td class="c">5</td><td>recvbuf[3]</td></tr></table>
+<p>If the four send buffers are written as rows of a matrix, Alltoall gives the transpose. This matrix is symmetric (row i, column j holds i + j, which equals j + i), so the transpose is the same matrix and every <code>recvbuf</code> equals the <code>sendbuf</code> of the same process.</p>
+<p><b>The count in line 3.</b> The receive count is the number of elements from <b>each</b> process, not the total. Each process sends 1 element to each other process, so the receive count must also be 1. With 4, the counts of sender and receiver do not agree, and <code>recvbuf</code> would need 4 × 4 = 16 integers. The question clearly means one element per pair, so we answer for a receive count of 1 and mention the error.</p>
+<div class="ans"><h4>Exam answer</h4>
+<table><tr><th>Process</th><th>sendbuf (not changed)</th><th>recvbuf</th></tr>
+<tr><td>P0</td><td>{0, 1, 2, 3}</td><td>{0, 1, 2, 3}</td></tr><tr><td>P1</td><td>{1, 2, 3, 4}</td><td>{1, 2, 3, 4}</td></tr>
+<tr><td>P2</td><td>{2, 3, 4, 5}</td><td>{2, 3, 4, 5}</td></tr><tr><td>P3</td><td>{3, 4, 5, 6}</td><td>{3, 4, 5, 6}</td></tr></table>
+<p>Process j receives <code>sendbuf[j]</code> = i + j from each process i. The data matrix is symmetric, so its transpose is equal to itself. Note: the receive count in line 3 should be 1 (elements per process). With 4 the call is erroneous, because the counts do not match and <code>recvbuf</code> is too small.</p></div>
+</article>
+
+<article class="q past" id="q5-18"><div class="qh"><span class="badge">PAST PAPER</span><span class="ref">Lahore Final 2025 · Q4f · 5 marks</span><h3><span class="num">Q5.18</span>MPI_Gather with a different count in every process</h3></div>
+<div class="ask"><h4>Question</h4>
+<p>Consider the following MPI code. Why might it produce unexpected output? How should it be corrected if the size of the communicator is 4? [5 marks]</p>
+<pre>1  int sendcount = rank+1;
+2  int sendbuf[4] = {rank, rank, rank, rank};
+3  int recvbuf[16];
+4  MPI_Gather(sendbuf, sendcount, MPI_INT, recvbuf, sendcount, MPI_INT, 0, MPI_COMM_WORLD);</pre>
+</div>
+<h4>Explanation</h4>
+<p>Look at what each process passes in line 4:</p>
+<table><tr><th>Process</th><th>sendcount</th><th>What it sends</th><th>What root 0 expects from it (its own count)</th></tr>
+<tr><td>P0</td><td class="c">1</td><td>0</td><td class="c">1</td></tr><tr><td>P1</td><td class="c">2</td><td>1 1</td><td class="c">1</td></tr>
+<tr><td>P2</td><td class="c">3</td><td>2 2 2</td><td class="c">1</td></tr><tr><td>P3</td><td class="c">4</td><td>3 3 3 3</td><td class="c">1</td></tr></table>
+<p><code>MPI_Gather</code> has one receive count, and it is valid for every process. The root takes the value from its own variable, which is 1. Processes 1, 2 and 3 send more than that, so their messages do not fit. The standard calls this an error. In our run MPICH stopped the program with "Message truncated". Another library may lose or misplace data instead.</p>
+<p>There are two ways to correct it. Which one you choose depends on what the program should collect.</p>
+<ul><li>If every process should send the whole buffer, use the same count 4 everywhere.</li>
+<li>If the different lengths are intended, use <code>MPI_Gatherv</code>. The "v" means a variable count. The root gives an array of counts and an array of <b>displacements</b>, which are the start positions in <code>recvbuf</code>. Each displacement is the sum of all earlier counts: 0, 0+1 = 1, 1+2 = 3, 3+3 = 6.</li></ul>
+<div class="ans"><h4>Exam answer</h4>
+<p><b>Why:</b> in <code>MPI_Gather</code> all processes must send the same number of elements, equal to the root's receive count. Here <code>sendcount</code> is 1, 2, 3, 4 on ranks 0 to 3, while the root expects only 1 element from each. The larger messages are truncated: the program aborts or gives wrong data.</p>
+<p><b>Fix with different lengths (keeps the intention of rank+1):</b></p>
+<pre>int recvcounts[4] = {1, 2, 3, 4};        // elements from each rank
+int displs[4]     = {0, 1, 3, 6};        // where each rank's part starts
+MPI_Gatherv(sendbuf, sendcount, MPI_INT,
+            recvbuf, recvcounts, displs, MPI_INT, 0, MPI_COMM_WORLD);
+// recvbuf at root: 0 1 1 2 2 2 3 3 3 3</pre>
+<p><b>Fix with equal lengths (uses all 16 places of recvbuf):</b></p>
+<pre>MPI_Gather(sendbuf, 4, MPI_INT, recvbuf, 4, MPI_INT, 0, MPI_COMM_WORLD);
+// recvbuf at root: 0 0 0 0 1 1 1 1 2 2 2 2 3 3 3 3</pre>
+</div>
+<div class="trap"><h4>Common mistake</h4><p>Writing 16 as the receive count because <code>recvbuf</code> has 16 elements. The count is per process, so it is 4.</p></div>
+</article>
+
+<article class="q gen" id="q5-19"><div class="qh"><span class="badge g">GENERAL</span><span class="ref">Created for practice, not from a past paper</span><h3><span class="num">Q5.19</span>Results of Reduce, Allreduce, Scan, Exscan and Allgather</h3></div>
+<div class="ask"><h4>Question</h4>
+<p>Four processes hold one value each in <code>x</code>: P0 = 5, P1 = 2, P2 = 8, P3 = 1. Every operation starts from these values. Give the content of the receive buffer in every process after: (a) <code>MPI_Reduce</code> with <code>MPI_SUM</code>, root 0; (b) <code>MPI_Allreduce</code> with <code>MPI_MAX</code>; (c) <code>MPI_Scan</code> with <code>MPI_SUM</code>; (d) <code>MPI_Exscan</code> with <code>MPI_SUM</code>; (e) <code>MPI_Allgather</code>. [10 marks]</p></div>
+<h4>Explanation</h4>
+<ul><li><b>Reduce</b>: only the root gets the result. The receive buffer of the others is not touched.</li>
+<li><b>Allreduce</b>: the same result everywhere.</li>
+<li><b>Scan</b> (inclusive prefix): process i gets the sum of x from P0 to Pi, with its own value.</li>
+<li><b>Exscan</b> (exclusive prefix): process i gets the sum from P0 to P(i−1), without its own value. P0 has nobody before it, so its receive buffer is undefined.</li>
+<li><b>Allgather</b>: nothing is added. Every process gets all four values in rank order.</li></ul>
+<div class="ans"><h4>Exam answer</h4>
+<table><tr><th>Process</th><th>x</th><th>(a) Reduce SUM</th><th>(b) Allreduce MAX</th><th>(c) Scan SUM</th><th>(d) Exscan SUM</th><th>(e) Allgather</th></tr>
+<tr><td>P0</td><td class="c">5</td><td class="c">16</td><td class="c">8</td><td class="c">5</td><td class="c">undefined</td><td>5 2 8 1</td></tr>
+<tr><td>P1</td><td class="c">2</td><td class="c">not changed</td><td class="c">8</td><td class="c">5+2 = 7</td><td class="c">5</td><td>5 2 8 1</td></tr>
+<tr><td>P2</td><td class="c">8</td><td class="c">not changed</td><td class="c">8</td><td class="c">7+8 = 15</td><td class="c">7</td><td>5 2 8 1</td></tr>
+<tr><td>P3</td><td class="c">1</td><td class="c">not changed</td><td class="c">8</td><td class="c">15+1 = 16</td><td class="c">15</td><td>5 2 8 1</td></tr></table></div>
+<p><b>Where is Exscan useful?</b> If x is the number of records each process has, Exscan gives each process the position where its records start in one common output file. P0 must set its position to 0 itself.</p>
+</article>
+
+<article class="q gen" id="q5-20"><div class="qh"><span class="badge g">GENERAL</span><span class="ref">Created for practice, not from a past paper</span><h3><span class="num">Q5.20</span>MPI_Bcast called only by the root</h3></div>
+<div class="ask"><h4>Question</h4>
+<p>A student wants to give the value of <code>n</code> to all processes.</p>
+<pre>int n = 0, k = 0;
+if (rank == 0) {
+    n = 100; k = 7;
+    MPI_Bcast(&amp;n, 1, MPI_INT, 0, MPI_COMM_WORLD);
+}
+MPI_Bcast(&amp;k, 1, MPI_INT, 0, MPI_COMM_WORLD);
+printf("Rank %d: n = %d k = %d\n", rank, n, k);</pre>
+<p>(a) What is wrong? (b) What may happen at runtime? (c) Correct the code. [2+3+2 marks]</p></div>
+<h4>Explanation</h4>
+<p>A broadcast is not "the root sends, the others receive with <code>MPI_Recv</code>". Every process calls the same function. The <code>root</code> argument tells each process whether it is the sender or a receiver.</p>
+<p>In this code rank 0 calls <code>MPI_Bcast</code> twice and the other ranks call it once. MPI matches collective calls by their <b>order</b>, not by variable name, because collectives have no tag. The first broadcast of ranks 1 to 3 (for <code>k</code>) is matched with the first broadcast of rank 0 (for <code>n</code>). With MPICH and 4 processes we got:</p>
+<pre class="out">Rank 0: n = 100 k = 7
+Rank 1: n = 0 k = 100
+Rank 2: n = 0 k = 100
+Rank 3: n = 0 k = 100</pre>
+<p>The value of <code>n</code> arrived in <code>k</code>, and there was no error message. The second broadcast of rank 0 was never received.</p>
+<div class="ans"><h4>Exam answer</h4>
+<p><b>(a)</b> <code>MPI_Bcast</code> is a collective operation. All processes of the communicator must call it, but here only rank 0 calls the first one.</p>
+<p><b>(b)</b> The program is erroneous, and the result depends on the library. The other ranks keep the old <code>n</code>. Their next collective is matched with the wrong broadcast, so wrong data is received silently, as <code>k = 100</code> above. With large messages or other collectives, the program can hang because some process waits for partners that never come.</p>
+<p><b>(c)</b> Move the call out of the <code>if</code>:</p>
+<pre>if (rank == 0) { n = 100; k = 7; }                // only the root sets the values
+MPI_Bcast(&amp;n, 1, MPI_INT, 0, MPI_COMM_WORLD);     // everybody calls
+MPI_Bcast(&amp;k, 1, MPI_INT, 0, MPI_COMM_WORLD);</pre>
+</div>
+</article>
+
+<article class="q gen" id="q5-21"><div class="qh"><span class="badge g">GENERAL</span><span class="ref">Created for practice, not from a past paper</span><h3><span class="num">Q5.21</span>Global maximum and its owner with MPI_MAXLOC</h3></div>
+<div class="ask"><h4>Question</h4>
+<p>Each of 4 weather stations (processes) has one maximum temperature: 23, 91, 47, 91. Process 0 must print the highest temperature <b>and the rank that owns it</b>, with one collective call. Write the code and give the output. What happens when two processes have the same maximum? [5+1 marks]</p></div>
+<h4>Explanation</h4>
+<p><code>MPI_MAX</code> gives only the value. <code>MPI_MAXLOC</code> works on pairs (value, index). It keeps the pair with the larger value. We put the rank into the index.</p>
+<p>The pair must be a structure with the value first and an <code>int</code> second. The MPI datatype must fit the structure: <code>MPI_2INT</code> for int and int, <code>MPI_FLOAT_INT</code> for float and int, <code>MPI_DOUBLE_INT</code> for double and int. The count is 1, because one pair is one element.</p>
+<div class="ans"><h4>Exam answer</h4>
+<pre>#include &lt;mpi.h&gt;
+#include &lt;stdio.h&gt;
+int main(int argc, char *argv[]) {
+    int rank, temps[4] = {23, 91, 47, 91};
+    struct { int value; int rank; } in, out;           // layout required by MPI_2INT
+    MPI_Init(&amp;argc, &amp;argv);
+    MPI_Comm_rank(MPI_COMM_WORLD, &amp;rank);
+    in.value = temps[rank];                            // my local maximum
+    in.rank  = rank;                                   // who owns it
+    MPI_Reduce(&amp;in, &amp;out, 1, MPI_2INT, MPI_MAXLOC, 0, MPI_COMM_WORLD);
+    if (rank == 0) printf("Max = %d, owned by rank %d\n", out.value, out.rank);
+    MPI_Finalize();
+    return 0;
+}</pre>
+<pre class="out">Max = 91, owned by rank 1</pre>
+<p>Ranks 1 and 3 both have 91. For equal values <code>MPI_MAXLOC</code> keeps the <b>smaller index</b>, so the answer is rank 1. <code>MPI_MINLOC</code> finds the minimum in the same way.</p></div>
+</article>
+
+<article class="q gen" id="q5-22"><div class="qh"><span class="badge g">GENERAL</span><span class="ref">Created for practice, not from a past paper</span><h3><span class="num">Q5.22</span>Unequal blocks with MPI_Scatterv: N = 10, p = 4</h3></div>
+<div class="ask"><h4>Question</h4>
+<p>An array of N = 10 integers (0, 10, 20, ..., 90) must be distributed to p = 4 processes as evenly as possible. (a) Why can <code>MPI_Scatter</code> not do this? (b) Calculate <code>sendcounts</code> and <code>displs</code> by hand. (c) Write the code for any N and p. [2+4+4 marks]</p></div>
+<h4>Explanation</h4>
+<p>10 / 4 = 2 with remainder 2. Every process gets 2 elements, and the first 2 processes (as many as the remainder) get one more. The displacement of a process is the sum of all counts before it.</p>
+<table><tr><th>Rank i</th><th>i &lt; 10 % 4 = 2 ?</th><th>sendcounts[i]</th><th>displs[i]</th><th>Elements</th></tr>
+<tr><td class="c">0</td><td>yes</td><td class="c">2 + 1 = 3</td><td class="c">0</td><td>0 10 20</td></tr>
+<tr><td class="c">1</td><td>yes</td><td class="c">2 + 1 = 3</td><td class="c">0 + 3 = 3</td><td>30 40 50</td></tr>
+<tr><td class="c">2</td><td>no</td><td class="c">2</td><td class="c">3 + 3 = 6</td><td>60 70</td></tr>
+<tr><td class="c">3</td><td>no</td><td class="c">2</td><td class="c">6 + 2 = 8</td><td>80 90</td></tr></table>
+<p>Check: 3 + 3 + 2 + 2 = 10, and the last start plus the last count is 8 + 2 = 10.</p>
+<div class="ans"><h4>Exam answer</h4>
+<p><b>(a)</b> <code>MPI_Scatter</code> sends the same number of elements to every process, and 10 is not divisible by 4. With a count of 2, the last two elements would be lost.</p>
+<p><b>(b)</b> <code>sendcounts = {3, 3, 2, 2}</code>, <code>displs = {0, 3, 6, 8}</code>.</p>
+<p><b>(c)</b></p>
+<pre class="long">#include &lt;mpi.h&gt;
+#include &lt;stdio.h&gt;
+#define N 10
+int main(int argc, char *argv[]) {
+    int rank, p, data[N];
+    MPI_Init(&amp;argc, &amp;argv);
+    MPI_Comm_rank(MPI_COMM_WORLD, &amp;rank);
+    MPI_Comm_size(MPI_COMM_WORLD, &amp;p);
+    int counts[p], displs[p];
+    for (int i = 0; i &lt; p; i++) {
+        counts[i] = N / p + (i &lt; N % p ? 1 : 0);       // first N%p ranks get one extra
+        displs[i] = (i == 0) ? 0 : displs[i-1] + counts[i-1];
+    }
+    if (rank == 0) for (int i = 0; i &lt; N; i++) data[i] = i * 10;
+    int mine[counts[rank]];
+    MPI_Scatterv(data, counts, displs, MPI_INT,
+                 mine, counts[rank], MPI_INT, 0, MPI_COMM_WORLD);
+    char line[100]; int k = sprintf(line, "Rank %d:", rank);
+    for (int i = 0; i &lt; counts[rank]; i++) k += sprintf(line + k, " %d", mine[i]);
+    printf("%s\n", line);
+    MPI_Finalize();
+    return 0;
+}</pre>
+<pre class="out">Rank 0: 0 10 20
+Rank 1: 30 40 50
+Rank 2: 60 70
+Rank 3: 80 90</pre>
+</div>
+<div class="trap"><h4>Common mistake</h4><p>Giving the whole remainder to the last process (2, 2, 2, 4). It is correct but unbalanced: the slowest process has 4 elements instead of 3, so everyone waits longer.</p></div>
+</article>
+
+<h2 class="st">Writing complete programs</h2>
+
+<article class="q past" id="q5-23"><div class="qh"><span class="badge">PAST PAPER</span><span class="ref">Islamabad Final 2025 · Q5 · 3+1+1+2+4+9 marks</span><h3><span class="num">Q5.23</span>One row per process and the guilty process</h3></div>
+<div class="ask"><h4>Question</h4>
+<p>You are given a 2D matrix of integers, initialized at process 0. The number of rows is greater than the number of MPI processes (<code>world_size</code>). Each process is assigned one row: the row with index equal to its rank. Each process should:</p>
+<ol><li>Receive its corresponding row.</li><li>Compute the sum of the row.</li><li>If the row sum % <code>world_size</code> equals the rank, the process is <b>guilty</b> and must also compute the total sum of all remaining rows of the matrix as well as penalty.</li></ol>
+<p>Complete the TODO parts. [3+1+1+2+4+9 marks]</p>
+<pre class="long">int main(int argc, char *argv[]) {
+    int rank, world_size;
+    int matrix[ROWS][COLS];
+    MPI_Init(&amp;argc, &amp;argv);
+    MPI_Comm_rank(MPI_COMM_WORLD, &amp;rank);
+    MPI_Comm_size(MPI_COMM_WORLD, &amp;world_size);
+    int row_buffer[COLS];
+
+    if (rank == 0) {
+        // Initialize matrix with some values
+        for (int i = 0; i &lt; ROWS; i++)
+            for (int j = 0; j &lt; COLS; j++)
+                matrix[i][j] = i + j;
+        // TODO 1: Send each row to the matching rank                         [3]
+        // Copy row 0 for self
+        for (int j = 0; j &lt; COLS; j++)
+            row_buffer[j] = matrix[0][j];
+    } else {
+        // TODO 2: Receive row                                                [1]
+    }
+    // TODO 3: Compute row sum and print it                                   [1]
+    // TODO 4: identify if the condition is met for any process               [2]
+    // TODO 5: send the remaining rows to the guilty process.
+    //         If the condition is not met then nothing to do.                [4]
+    // TODO 6: the guilty process receives the data and computes the
+    //         sum of all remaining rows                                      [9]
+    MPI_Finalize();
+    return 0;
+}</pre>
+</div>
+<h4>Explanation</h4>
+<p><b>TODO 1 to 3</b> are a scatter written by hand. Process 0 sends row i to rank i and keeps row 0. Everybody adds its row.</p>
+<p><b>TODO 4 is the key point.</b> Each process can test only itself: <code>row_sum % world_size == rank</code>. But process 0 must know who is guilty, because it owns the matrix and has to send the rows. So the flags must be collected. We use <code>MPI_Allgather</code>: each process gives its flag (0 or 1), and every process gets the array of all flags.</p>
+<p><b>TODO 5.</b> Process 0 goes through the flags. For each guilty process g it sends every row except row g, because g already has that one. The tag contains the row number, so each row is matched with the right receive.</p>
+<p><b>TODO 6.</b> The guilty process loops over the same rows in the same order, receives each one and adds it. If process 0 itself is guilty, it reads the rows directly from <code>matrix</code>. It must not send to itself, because that could deadlock.</p>
+<p><b>Check by hand</b> with ROWS = 6, COLS = 4 and 4 processes. Row r contains r, r+1, r+2, r+3, so its sum is 4r + 6.</p>
+<table><tr><th>Rank r</th><th>Row</th><th>Row sum</th><th>sum % 4</th><th>Equal to rank?</th></tr>
+<tr><td class="c">0</td><td>0 1 2 3</td><td class="c">6</td><td class="c">2</td><td class="no">no</td></tr><tr><td class="c">1</td><td>1 2 3 4</td><td class="c">10</td><td class="c">2</td><td class="no">no</td></tr>
+<tr><td class="c">2</td><td>2 3 4 5</td><td class="c">14</td><td class="c">2</td><td class="yes">yes, guilty</td></tr><tr><td class="c">3</td><td>3 4 5 6</td><td class="c">18</td><td class="c">2</td><td class="no">no</td></tr></table>
+<p>Rows 4 and 5 have the sums 22 and 26. The whole matrix is 6 + 10 + 14 + 18 + 22 + 26 = 96, so the remaining rows of process 2 give 96 − 14 = 82.</p>
+<p><b>More than one process can be guilty.</b> With the same matrix and 3 processes, the sums are 6, 10, 14 and the remainders are 0, 1, 2, so all three are guilty. The program below handles this. We ran it with 3 processes and got 90, 86 and 82.</p>
+<div class="ans"><h4>Exam answer</h4>
+<pre class="long">#include &lt;mpi.h&gt;
+#include &lt;stdio.h&gt;
+#define ROWS 6
+#define COLS 4
+int main(int argc, char *argv[]) {
+    int rank, world_size, matrix[ROWS][COLS], row_buffer[COLS];
+    int row_sum = 0;                                   // missing in the paper's code
+    MPI_Init(&amp;argc, &amp;argv);
+    MPI_Comm_rank(MPI_COMM_WORLD, &amp;rank);
+    MPI_Comm_size(MPI_COMM_WORLD, &amp;world_size);
+
+    if (rank == 0) {
+        for (int i = 0; i &lt; ROWS; i++)
+            for (int j = 0; j &lt; COLS; j++) matrix[i][j] = i + j;
+        // TODO 1: send row i to rank i, keep row 0
+        for (int i = 1; i &lt; world_size; i++)
+            MPI_Send(matrix[i], COLS, MPI_INT, i, 0, MPI_COMM_WORLD);
+        for (int j = 0; j &lt; COLS; j++) row_buffer[j] = matrix[0][j];
+    } else {
+        // TODO 2: receive my row
+        MPI_Recv(row_buffer, COLS, MPI_INT, 0, 0, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+    }
+    // TODO 3: row sum
+    for (int j = 0; j &lt; COLS; j++) row_sum += row_buffer[j];
+    printf("Process %d has row sum = %d\n", rank, row_sum);
+
+    // TODO 4: am I guilty?  Allgather tells EVERY rank who is guilty
+    int guilty = (row_sum % world_size == rank);
+    int all_guilty[world_size];
+    MPI_Allgather(&amp;guilty, 1, MPI_INT, all_guilty, 1, MPI_INT, MPI_COMM_WORLD);
+
+    // TODO 5: rank 0 sends the remaining rows to every guilty process (tag = 100 + row)
+    if (rank == 0)
+        for (int g = 1; g &lt; world_size; g++)
+            if (all_guilty[g])
+                for (int i = 0; i &lt; ROWS; i++)
+                    if (i != g) MPI_Send(matrix[i], COLS, MPI_INT, g, 100 + i, MPI_COMM_WORLD);
+
+    // TODO 6: a guilty process adds up all the rows other than its own
+    if (guilty) {
+        int total = 0;
+        for (int i = 0; i &lt; ROWS; i++) {
+            if (i == rank) continue;
+            int *row = row_buffer;
+            if (rank == 0) row = matrix[i];            // root already owns the matrix
+            else MPI_Recv(row_buffer, COLS, MPI_INT, 0, 100 + i, MPI_COMM_WORLD,
+                          MPI_STATUS_IGNORE);
+            for (int j = 0; j &lt; COLS; j++) total += row[j];
+        }
+        printf("Guilty process %d: sum of remaining rows = %d\n", rank, total);
+    }
+    MPI_Finalize();
+    return 0;
+}</pre>
+<p>Output with 4 processes (the order of lines can change):</p>
+<pre class="out">Process 0 has row sum = 6
+Process 1 has row sum = 10
+Process 2 has row sum = 14
+Guilty process 2: sum of remaining rows = 82
+Process 3 has row sum = 18</pre>
+<p>Assumption: the paper never defines "penalty". We take the extra summing of all remaining rows as the penalty. If a fixed number is meant, add it with <code>total += PENALTY;</code> before printing.</p></div>
+<div class="key"><h4>The printed answer key is wrong</h4>
+<p>The idea of the key is right (send rows, collect flags, send remaining rows), but the printed program does not compile or run correctly:</p>
+<ul><li><b>The flags are collected twice.</b> It calls <code>MPI_Gather(&amp;guilty, 1, MPI_INT, NULL, 0, ...)</code> and then sends the same flags again with <code>MPI_Send</code> and <code>MPI_Recv</code>. In the gather, the root gives NULL and count 0, although every process sends 1 integer. This is an error. Use one method, with a real buffer at the root.</li>
+<li><b><code>guilty_rank</code> is known only at process 0.</b> The others test <code>rank == guilty_rank</code> with a variable that was never set. Process 0 must broadcast it, or all processes must use <code>MPI_Allgather</code>.</li>
+<li><b><code>row_sum</code> and <code>guilty_rank</code> are never declared.</b> <code>row_sum</code> must also start at 0.</li>
+<li><b>A closing brace is missing</b> after the last <code>printf</code> of TODO 6.</li>
+<li><b>Only the first guilty process is handled</b>, because of the <code>break</code>. All others are ignored.</li>
+<li><b>"Penalty"</b> is mentioned in the question but not in the key.</li></ul></div>
+</article>
+
+<article class="q gen" id="q5-24"><div class="qh"><span class="badge g">GENERAL</span><span class="ref">Created for practice, not from a past paper</span><h3><span class="num">Q5.24</span>Average of an array with Scatter and Reduce</h3></div>
+<div class="ask"><h4>Question</h4>
+<p>Process 0 has an array of N floats (N is divisible by the number of processes). Write a complete MPI program that calculates the average in parallel with collective operations only. Process 0 prints the result. Only process 0 may allocate the full array. [8 marks]</p></div>
+<h4>Explanation</h4>
+<p>This pattern (distribute, compute locally, combine) solves most "write a program" questions:</p>
+<ol><li><b>Scatter</b>: each process gets n = N/p elements.</li><li><b>Compute</b>: each process adds its own part.</li><li><b>Reduce</b>: the local sums are added at the root.</li><li>The root divides by N, not by n.</li></ol>
+<p>In <code>MPI_Scatter</code>, the send buffer is used only at the root. The other processes may pass NULL, so they need no memory for the full array.</p>
+<div class="ans"><h4>Exam answer</h4>
+<pre class="long">#include &lt;mpi.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#define N 16
+int main(int argc, char *argv[]) {
+    int rank, p;
+    float *data = NULL;                                // allocated only at the root
+    MPI_Init(&amp;argc, &amp;argv);
+    MPI_Comm_rank(MPI_COMM_WORLD, &amp;rank);
+    MPI_Comm_size(MPI_COMM_WORLD, &amp;p);
+    int n = N / p;                                     // elements per process (p divides N)
+    float *local = malloc(n * sizeof(float));
+    if (rank == 0) {
+        data = malloc(N * sizeof(float));
+        for (int i = 0; i &lt; N; i++) data[i] = i + 1;   // 1 .. 16
+    }
+    MPI_Scatter(data, n, MPI_FLOAT, local, n, MPI_FLOAT, 0, MPI_COMM_WORLD);
+    float sum = 0, total = 0;
+    for (int i = 0; i &lt; n; i++) sum += local[i];
+    printf("Rank %d: local sum = %.1f\n", rank, sum);
+    MPI_Reduce(&amp;sum, &amp;total, 1, MPI_FLOAT, MPI_SUM, 0, MPI_COMM_WORLD);
+    if (rank == 0) printf("Average = %.2f\n", total / N);
+    free(local);
+    free(data);
+    MPI_Finalize();
+    return 0;
+}</pre>
+<p>Output with 4 processes and data 1 to 16 (check: 136 / 16 = 8.5). The order of lines can change:</p>
+<pre class="out">Rank 0: local sum = 10.0
+Rank 1: local sum = 26.0
+Rank 2: local sum = 42.0
+Rank 3: local sum = 58.0
+Average = 8.50</pre>
+</div>
+<div class="trap"><h4>Common mistake</h4><p>Writing N as the count in <code>MPI_Scatter</code>. Both counts are the number of elements <b>per process</b>. Another mistake is averaging the local averages when the parts have different sizes. That gives a wrong result, so always reduce the sums.</p></div>
+</article>
+
+<article class="q gen" id="q5-25"><div class="qh"><span class="badge g">GENERAL</span><span class="ref">Created for practice, not from a past paper</span><h3><span class="num">Q5.25</span>Matrix-vector multiplication y = Ax</h3></div>
+<div class="ask"><h4>Question</h4>
+<p>Process 0 has an N × N matrix A and a vector x. N is divisible by p. Write an MPI program that calculates y = Ax with a row-wise distribution. Say which collective you use for A, for x and for y, and why. What changes if every process needs the complete y? Give the computation time per process. [2+7+1+1 marks]</p></div>
+<h4>Explanation</h4>
+<p>Element y<sub>i</sub> is row i of A multiplied by the <b>whole</b> vector x. This decides the communication:</p>
+<table><tr><th>Data</th><th>Who needs it?</th><th>Collective</th></tr>
+<tr><td>A</td><td>Each process needs only its own N/p rows</td><td><code>MPI_Scatter</code>, count = (N/p) × N</td></tr>
+<tr><td>x</td><td>Each process needs all N elements</td><td><code>MPI_Bcast</code>, count = N</td></tr>
+<tr><td>y</td><td>The root collects N/p results from each process</td><td><code>MPI_Gather</code>, count = N/p</td></tr></table>
+<p>Test data: A[i][j] = i + j and x = (1, 2, 3, 4). By hand, y<sub>0</sub> = 0·1 + 1·2 + 2·3 + 3·4 = 20. In each next row every element is larger by 1, so y grows by 1+2+3+4 = 10 per row: 20, 30, 40, 50.</p>
+<div class="ans"><h4>Exam answer</h4>
+<pre class="long">#include &lt;mpi.h&gt;
+#include &lt;stdio.h&gt;
+#define N 4
+int main(int argc, char *argv[]) {
+    int rank, p, A[N][N], x[N], y[N];
+    MPI_Init(&amp;argc, &amp;argv);
+    MPI_Comm_rank(MPI_COMM_WORLD, &amp;rank);
+    MPI_Comm_size(MPI_COMM_WORLD, &amp;p);
+    int rows = N / p;                                  // rows per process (p divides N)
+    int localA[rows][N], localy[rows];
+    if (rank == 0)
+        for (int i = 0; i &lt; N; i++) {
+            x[i] = i + 1;                              // x = 1 2 3 4
+            for (int j = 0; j &lt; N; j++) A[i][j] = i + j;
+        }
+    MPI_Scatter(A, rows * N, MPI_INT, localA, rows * N, MPI_INT, 0, MPI_COMM_WORLD);
+    MPI_Bcast(x, N, MPI_INT, 0, MPI_COMM_WORLD);
+    for (int i = 0; i &lt; rows; i++) {
+        localy[i] = 0;
+        for (int j = 0; j &lt; N; j++) localy[i] += localA[i][j] * x[j];
+    }
+    MPI_Gather(localy, rows, MPI_INT, y, rows, MPI_INT, 0, MPI_COMM_WORLD);
+    if (rank == 0)
+        printf("y = %d %d %d %d\n", y[0], y[1], y[2], y[3]);
+    MPI_Finalize();
+    return 0;
+}</pre>
+<p>Output (the same with 2 and with 4 processes):</p>
+<pre class="out">y = 20 30 40 50</pre>
+<p>If every process needs y, for example in an iterative solver, replace <code>MPI_Gather</code> with <code>MPI_Allgather</code> and remove the root argument. Computation per process: N/p rows with N multiplications each, so Θ(N²/p).</p></div>
+</article>
+
+<article class="q gen" id="q5-26"><div class="qh"><span class="badge g">GENERAL</span><span class="ref">Created for practice, not from a past paper</span><h3><span class="num">Q5.26</span>Parallel odd-even transposition sort</h3></div>
+<div class="ask"><h4>Question</h4>
+<p>The array 8 3 7 1 6 2 5 4 is distributed to 4 processes with 2 elements each. (a) Trace the parallel odd-even transposition sort. (b) Write the main part of the MPI code. (c) Derive the parallel run time for n elements and p processes. [5+6+4 marks]</p></div>
+<h4>Explanation</h4>
+<p>The sequential odd-even sort compares neighbouring elements. In even phases it compares the pairs starting at even positions, in odd phases those starting at odd positions. In the parallel version, one <b>block</b> per process takes the place of one element, and "compare and exchange" becomes <b>compare-split</b>:</p>
+<ol><li>The two partners exchange their complete sorted blocks.</li><li>Each merges both blocks.</li><li>The lower rank keeps the smaller half and the higher rank keeps the larger half.</li></ol>
+<p>In phases 0, 2, ... the pairs are (0,1) and (2,3). In phases 1, 3, ... the pair is (1,2), and ranks 0 and 3 have no partner. After p phases the data is always sorted.</p>
+<p>Example, phase 0, pair (0,1): the blocks 3 8 and 1 7 merge to 1 3 7 8. P0 keeps 1 3 and P1 keeps 7 8.</p>
+<div class="ans"><h4>Exam answer</h4>
+<p><b>(a)</b></p>
+<table><tr><th>Step</th><th>Pairs</th><th>P0</th><th>P1</th><th>P2</th><th>P3</th></tr>
+<tr><td>Start</td><td></td><td class="c">8 3</td><td class="c">7 1</td><td class="c">6 2</td><td class="c">5 4</td></tr>
+<tr><td>Local sort</td><td></td><td class="c">3 8</td><td class="c">1 7</td><td class="c">2 6</td><td class="c">4 5</td></tr>
+<tr><td>Phase 0 (even)</td><td>(0,1) (2,3)</td><td class="c">1 3</td><td class="c">7 8</td><td class="c">2 4</td><td class="c">5 6</td></tr>
+<tr><td>Phase 1 (odd)</td><td>(1,2)</td><td class="c">1 3</td><td class="c">2 4</td><td class="c">7 8</td><td class="c">5 6</td></tr>
+<tr><td>Phase 2 (even)</td><td>(0,1) (2,3)</td><td class="c">1 2</td><td class="c">3 4</td><td class="c">5 6</td><td class="c">7 8</td></tr>
+<tr><td>Phase 3 (odd)</td><td>(1,2)</td><td class="c hl">1 2</td><td class="c hl">3 4</td><td class="c hl">5 6</td><td class="c hl">7 8</td></tr></table>
+<p><b>(b)</b> <code>local</code> holds n = N/p elements, and <code>cmp</code> compares two integers for <code>qsort</code>:</p>
+<pre>qsort(local, n, sizeof(int), cmp);                       // local sort
+for (int phase = 0; phase &lt; p; phase++) {
+    int partner = (phase % 2 == rank % 2) ? rank + 1 : rank - 1;
+    if (partner &lt; 0 || partner &gt;= p) continue;           // no partner in this phase
+    MPI_Sendrecv(local, n, MPI_INT, partner, 0,
+                 other, n, MPI_INT, partner, 0, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+    memcpy(both, local, n * sizeof(int));
+    memcpy(both + n, other, n * sizeof(int));
+    qsort(both, 2 * n, sizeof(int), cmp);                // a linear merge is faster
+    if (rank &lt; partner) memcpy(local, both, n * sizeof(int));         // smaller half
+    else                memcpy(local, both + n, n * sizeof(int));     // larger half
+}</pre>
+<p><b>(c)</b> Local sort: Θ((n/p) log(n/p)). There are p phases. Each needs one exchange, t<sub>s</sub> + t<sub>w</sub>·n/p, and one merge, Θ(n/p). Over all phases this is Θ(n) for merging and Θ(n) for data transfer (plus p·t<sub>s</sub> for startups).</p>
+<p>T<sub>p</sub> = Θ((n/p) log(n/p)) + Θ(n) + Θ(n)</p>
+<p>The Θ(n) terms do not get smaller with more processes. The algorithm is therefore cost-optimal only for a small number of processes, p = O(log n).</p></div>
+<p>The complete program printed the same trace:</p>
+<pre class="out">local sort    | 3 8 | 1 7 | 2 6 | 4 5
+phase 0 even  | 1 3 | 7 8 | 2 4 | 5 6
+phase 1 odd   | 1 3 | 2 4 | 7 8 | 5 6
+phase 2 even  | 1 2 | 3 4 | 5 6 | 7 8
+phase 3 odd   | 1 2 | 3 4 | 5 6 | 7 8</pre>
+<div class="trap"><h4>Common mistake</h4><p>Stopping when one phase changes nothing. An even phase without changes does not mean the data is sorted, because an odd phase may still exchange elements. Run all p phases.</p></div>
+</article>
+
+<article class="q gen" id="q5-27"><div class="qh"><span class="badge g">GENERAL</span><span class="ref">Created for practice, not from a past paper</span><h3><span class="num">Q5.27</span>Pi by numerical integration, with timing, speedup and efficiency</h3></div>
+<div class="ask"><h4>Question</h4>
+<p>π is the integral of 4/(1+x²) from 0 to 1. (a) Write an MPI program that approximates it with n rectangles and measures the time with <code>MPI_Wtime</code>. (b) A program needs 12.0 s with 1 process, 6.4 s with 2, 3.6 s with 4 and 2.4 s with 8. Calculate speedup and efficiency, and explain the trend. [6+4 marks]</p></div>
+<h4>Explanation</h4>
+<p>The interval is divided into n rectangles of width h = 1/n. The height is the function value at the middle, x = (i + 0.5)h. The rectangles are independent, so they can be shared out: process r calculates the rectangles r, r+p, r+2p, ... This is a <b>cyclic distribution</b>, and it also works when n is not divisible by p.</p>
+<p><code>MPI_Wtime</code> returns the wall-clock time in seconds as a <code>double</code>. Only differences are meaningful. A barrier before the first call makes all processes start the measurement together. The end is taken after <code>MPI_Reduce</code>, so the time includes communication.</p>
+<div class="ans"><h4>Exam answer</h4>
+<p><b>(a)</b></p>
+<pre class="long">#include &lt;mpi.h&gt;
+#include &lt;stdio.h&gt;
+int main(int argc, char *argv[]) {
+    int rank, p;
+    long n = 200000000;                                // number of rectangles
+    double sum = 0.0, pi, h = 1.0 / n;
+    MPI_Init(&amp;argc, &amp;argv);
+    MPI_Comm_rank(MPI_COMM_WORLD, &amp;rank);
+    MPI_Comm_size(MPI_COMM_WORLD, &amp;p);
+    MPI_Barrier(MPI_COMM_WORLD);                       // start timing together
+    double t = MPI_Wtime();
+    for (long i = rank; i &lt; n; i += p) {               // cyclic distribution
+        double x = (i + 0.5) * h;                      // midpoint of rectangle i
+        sum += 4.0 / (1.0 + x * x);
+    }
+    sum *= h;
+    MPI_Reduce(&amp;sum, &amp;pi, 1, MPI_DOUBLE, MPI_SUM, 0, MPI_COMM_WORLD);
+    t = MPI_Wtime() - t;
+    if (rank == 0) printf("p = %d  pi = %.10f  time = %.3f s\n", p, pi, t);
+    MPI_Finalize();
+    return 0;
+}</pre>
+<p><b>(b)</b> Speedup S = T<sub>1</sub>/T<sub>p</sub>. Efficiency E = S/p.</p>
+<table><tr><th>p</th><th>T<sub>p</sub></th><th>S = 12.0 / T<sub>p</sub></th><th>E = S / p</th></tr>
+<tr><td class="c">1</td><td class="c">12.0 s</td><td class="c">1.00</td><td class="c">1.00</td></tr><tr><td class="c">2</td><td class="c">6.4 s</td><td class="c">1.88</td><td class="c">0.94</td></tr>
+<tr><td class="c">4</td><td class="c">3.6 s</td><td class="c">3.33</td><td class="c">0.83</td></tr><tr><td class="c">8</td><td class="c">2.4 s</td><td class="c">5.00</td><td class="c">0.63</td></tr></table>
+<p>Speedup rises, but efficiency falls. The work per process shrinks with p, while the serial part and the communication do not, so they take a larger share of the time.</p></div>
+<p>Our own run of the program in (a), on a laptop with 4 cores. Your times will differ:</p>
+<pre class="out">p = 1  pi = 3.1415926536  time = 2.485 s
+p = 2  pi = 3.1415926536  time = 1.233 s
+p = 4  pi = 3.1415926536  time = 0.618 s</pre>
+<p>Here the speedup with 4 processes is 2.485 / 0.618 ≈ 4.0, so the efficiency is about 1. The reason is that this program communicates only once, one <code>double</code> per process, after millions of additions.</p>
+</article>
+
+<article class="q gen" id="q5-28"><div class="qh"><span class="badge g">GENERAL</span><span class="ref">Created for practice, not from a past paper</span><h3><span class="num">Q5.28</span>1-D halo exchange with MPI_PROC_NULL</h3></div>
+<div class="ask"><h4>Question</h4>
+<p>A 1-D array is divided among p processes. Each process stores M = 3 real cells in <code>u[1]..u[3]</code> and two ghost cells <code>u[0]</code> and <code>u[4]</code>, which must hold copies of the neighbours' border cells. The array is not a ring. (a) Why are ghost cells needed? (b) Write the exchange without any <code>if (rank == 0)</code> around the communication calls and without deadlock. (c) Rank r starts with r·10+1, r·10+2, r·10+3 in its real cells and −1 in both ghost cells. Give the array of each of 4 processes after the exchange. [2+5+4 marks]</p></div>
+<h4>Explanation</h4>
+<p>A stencil update such as <code>new[i] = (u[i-1] + u[i+1]) / 2</code> needs both neighbours of each cell. For the first and last real cell, one neighbour belongs to another process. A <b>ghost cell</b> (or halo cell) is a local copy of that value.</p>
+<p><code>MPI_PROC_NULL</code> is a special rank that means "nobody". A send to it returns at once and sends nothing. A receive from it returns at once and leaves the buffer unchanged. So the first and last process can run the same code as the others.</p>
+<figure><svg viewBox="0 0 700 170"><defs><marker id="t05-ha" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1f4e8c"/></marker><marker id="t05-hb" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#9a4a00"/></marker></defs>
+<rect x="12" y="66" width="30" height="30" fill="#f4f6f9" stroke="#5a6570" stroke-dasharray="4 3"/>
+<text x="27" y="86" font-size="13" text-anchor="middle" fill="#5a6570">−1</text>
+<rect x="42" y="66" width="30" height="30" fill="#edf3fb" stroke="#1f4e8c"/>
+<text x="57" y="86" font-size="13" text-anchor="middle" fill="#1c232b">1</text>
+<rect x="72" y="66" width="30" height="30" fill="#edf3fb" stroke="#1f4e8c"/>
+<text x="87" y="86" font-size="13" text-anchor="middle" fill="#1c232b">2</text>
+<rect x="102" y="66" width="30" height="30" fill="#edf3fb" stroke="#1f4e8c"/>
+<text x="117" y="86" font-size="13" text-anchor="middle" fill="#1c232b">3</text>
+<rect x="132" y="66" width="30" height="30" fill="#f4f6f9" stroke="#5a6570" stroke-dasharray="4 3"/>
+<text x="147" y="86" font-size="13" text-anchor="middle" fill="#5a6570">11</text>
+<text x="87" y="58" font-size="12.5" font-weight="700" text-anchor="middle" fill="#1c232b">P0</text>
+<rect x="187" y="66" width="30" height="30" fill="#f4f6f9" stroke="#5a6570" stroke-dasharray="4 3"/>
+<text x="202" y="86" font-size="13" text-anchor="middle" fill="#5a6570">3</text>
+<rect x="217" y="66" width="30" height="30" fill="#edf3fb" stroke="#1f4e8c"/>
+<text x="232" y="86" font-size="13" text-anchor="middle" fill="#1c232b">11</text>
+<rect x="247" y="66" width="30" height="30" fill="#edf3fb" stroke="#1f4e8c"/>
+<text x="262" y="86" font-size="13" text-anchor="middle" fill="#1c232b">12</text>
+<rect x="277" y="66" width="30" height="30" fill="#edf3fb" stroke="#1f4e8c"/>
+<text x="292" y="86" font-size="13" text-anchor="middle" fill="#1c232b">13</text>
+<rect x="307" y="66" width="30" height="30" fill="#f4f6f9" stroke="#5a6570" stroke-dasharray="4 3"/>
+<text x="322" y="86" font-size="13" text-anchor="middle" fill="#5a6570">21</text>
+<text x="262" y="58" font-size="12.5" font-weight="700" text-anchor="middle" fill="#1c232b">P1</text>
+<rect x="362" y="66" width="30" height="30" fill="#f4f6f9" stroke="#5a6570" stroke-dasharray="4 3"/>
+<text x="377" y="86" font-size="13" text-anchor="middle" fill="#5a6570">13</text>
+<rect x="392" y="66" width="30" height="30" fill="#edf3fb" stroke="#1f4e8c"/>
+<text x="407" y="86" font-size="13" text-anchor="middle" fill="#1c232b">21</text>
+<rect x="422" y="66" width="30" height="30" fill="#edf3fb" stroke="#1f4e8c"/>
+<text x="437" y="86" font-size="13" text-anchor="middle" fill="#1c232b">22</text>
+<rect x="452" y="66" width="30" height="30" fill="#edf3fb" stroke="#1f4e8c"/>
+<text x="467" y="86" font-size="13" text-anchor="middle" fill="#1c232b">23</text>
+<rect x="482" y="66" width="30" height="30" fill="#f4f6f9" stroke="#5a6570" stroke-dasharray="4 3"/>
+<text x="497" y="86" font-size="13" text-anchor="middle" fill="#5a6570">31</text>
+<text x="437" y="58" font-size="12.5" font-weight="700" text-anchor="middle" fill="#1c232b">P2</text>
+<rect x="537" y="66" width="30" height="30" fill="#f4f6f9" stroke="#5a6570" stroke-dasharray="4 3"/>
+<text x="552" y="86" font-size="13" text-anchor="middle" fill="#5a6570">23</text>
+<rect x="567" y="66" width="30" height="30" fill="#edf3fb" stroke="#1f4e8c"/>
+<text x="582" y="86" font-size="13" text-anchor="middle" fill="#1c232b">31</text>
+<rect x="597" y="66" width="30" height="30" fill="#edf3fb" stroke="#1f4e8c"/>
+<text x="612" y="86" font-size="13" text-anchor="middle" fill="#1c232b">32</text>
+<rect x="627" y="66" width="30" height="30" fill="#edf3fb" stroke="#1f4e8c"/>
+<text x="642" y="86" font-size="13" text-anchor="middle" fill="#1c232b">33</text>
+<rect x="657" y="66" width="30" height="30" fill="#f4f6f9" stroke="#5a6570" stroke-dasharray="4 3"/>
+<text x="672" y="86" font-size="13" text-anchor="middle" fill="#5a6570">−1</text>
+<text x="612" y="58" font-size="12.5" font-weight="700" text-anchor="middle" fill="#1c232b">P3</text>
+<path d="M117,64 C127,24 192,24 202,63" fill="none" stroke="#1f4e8c" stroke-width="1.8" marker-end="url(#t05-ha)"/>
+<path d="M232,98 C222,142 157,142 147,99" fill="none" stroke="#9a4a00" stroke-width="1.8" marker-end="url(#t05-hb)"/>
+<path d="M292,64 C302,24 367,24 377,63" fill="none" stroke="#1f4e8c" stroke-width="1.8" marker-end="url(#t05-ha)"/>
+<path d="M407,98 C397,142 332,142 322,99" fill="none" stroke="#9a4a00" stroke-width="1.8" marker-end="url(#t05-hb)"/>
+<path d="M467,64 C477,24 542,24 552,63" fill="none" stroke="#1f4e8c" stroke-width="1.8" marker-end="url(#t05-ha)"/>
+<path d="M582,98 C572,142 507,142 497,99" fill="none" stroke="#9a4a00" stroke-width="1.8" marker-end="url(#t05-hb)"/>
+<text x="350" y="14" font-size="12.5" text-anchor="middle" fill="#1f4e8c">Shift right: last real cell goes to the right neighbour's left ghost cell</text>
+<text x="350" y="163" font-size="12.5" text-anchor="middle" fill="#9a4a00">Shift left: first real cell goes to the left neighbour's right ghost cell</text></svg>
+<figcaption>State after the exchange. Dashed grey cells are ghost cells. The two outer ghost cells keep −1.</figcaption></figure>
+<div class="ans"><h4>Exam answer</h4>
+<p><b>(a)</b> The new value of a border cell depends on a cell stored in another process. The ghost cells hold copies of these values, so the update loop can run without communication inside it.</p>
+<p><b>(b)</b></p>
+<pre>int left  = (rank == 0)     ? MPI_PROC_NULL : rank - 1;
+int right = (rank == p - 1) ? MPI_PROC_NULL : rank + 1;
+
+// shift right: my last real cell goes right, my left ghost comes from the left
+MPI_Sendrecv(&amp;u[M], 1, MPI_INT, right, 0,  &amp;u[0],   1, MPI_INT, left,  0,
+             MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+// shift left: my first real cell goes left, my right ghost comes from the right
+MPI_Sendrecv(&amp;u[1], 1, MPI_INT, left,  1,  &amp;u[M+1], 1, MPI_INT, right, 1,
+             MPI_COMM_WORLD, MPI_STATUS_IGNORE);</pre>
+<p><b>(c)</b> Ghost cells are in brackets:</p>
+<pre class="out">Rank 0: [-1] 1 2 3 [11]
+Rank 1: [3] 11 12 13 [21]
+Rank 2: [13] 21 22 23 [31]
+Rank 3: [23] 31 32 33 [-1]</pre>
+</div>
+<div class="trap"><h4>Common mistake</h4><p>Pairing the wrong partners in one <code>MPI_Sendrecv</code>. In one call all data moves in the same direction: send to the <b>right</b>, receive from the <b>left</b>. Another mistake is sending the ghost cell <code>u[M+1]</code> instead of the real cell <code>u[M]</code>.</p></div>
+</article>
+
+<h2 class="st">Communicators, derived datatypes and hybrid programs</h2>
+
+<article class="q gen" id="q5-29"><div class="qh"><span class="badge g">GENERAL</span><span class="ref">Created for practice, not from a past paper</span><h3><span class="num">Q5.29</span>Row and column communicators with MPI_Comm_split</h3></div>
+<div class="ask"><h4>Question</h4>
+<p>6 processes are arranged as a grid with 2 rows and 3 columns, in row order (ranks 0 1 2 in the first row, 3 4 5 in the second).</p>
+<pre>MPI_Comm_split(MPI_COMM_WORLD, rank / 3, rank, &amp;rowc);
+MPI_Comm_split(MPI_COMM_WORLD, rank % 3, rank, &amp;colc);
+MPI_Comm_rank(rowc, &amp;rrank);
+MPI_Comm_rank(colc, &amp;crank);
+MPI_Allreduce(&amp;rank, &amp;rsum, 1, MPI_INT, MPI_SUM, rowc);
+MPI_Allreduce(&amp;rank, &amp;csum, 1, MPI_INT, MPI_SUM, colc);</pre>
+<p>(a) Explain the arguments color and key. (b) Give <code>rrank</code>, <code>crank</code>, <code>rsum</code> and <code>csum</code> for every process. (c) Why are such communicators useful? [2+6+2 marks]</p></div>
+<h4>Explanation</h4>
+<p><code>MPI_Comm_split(comm, color, key, &amp;newcomm)</code> divides a communicator into groups. Processes with the same <b>color</b> come into the same new communicator. The <b>key</b> decides the order: the smallest key gets new rank 0. If two keys are equal, the old rank decides.</p>
+<p><code>rank / 3</code> is the row number: 0 0 0 1 1 1. <code>rank % 3</code> is the column number: 0 1 2 0 1 2. A collective on <code>rowc</code> involves only the processes of the same row.</p>
+<div class="ans"><h4>Exam answer</h4>
+<p><b>(a)</b> color selects the group, key selects the order of the ranks inside the new group.</p>
+<p><b>(b)</b></p>
+<table><tr><th>World rank</th><th>Row color (rank / 3)</th><th>Column color (rank % 3)</th><th>rrank</th><th>crank</th><th>rsum</th><th>csum</th></tr>
+<tr><td class="c">0</td><td class="c">0</td><td class="c">0</td><td class="c">0</td><td class="c">0</td><td>0+1+2 = 3</td><td>0+3 = 3</td></tr>
+<tr><td class="c">1</td><td class="c">0</td><td class="c">1</td><td class="c">1</td><td class="c">0</td><td>3</td><td>1+4 = 5</td></tr>
+<tr><td class="c">2</td><td class="c">0</td><td class="c">2</td><td class="c">2</td><td class="c">0</td><td>3</td><td>2+5 = 7</td></tr>
+<tr><td class="c">3</td><td class="c">1</td><td class="c">0</td><td class="c">0</td><td class="c">1</td><td>3+4+5 = 12</td><td>3</td></tr>
+<tr><td class="c">4</td><td class="c">1</td><td class="c">1</td><td class="c">1</td><td class="c">1</td><td>12</td><td>5</td></tr>
+<tr><td class="c">5</td><td class="c">1</td><td class="c">2</td><td class="c">2</td><td class="c">1</td><td>12</td><td>7</td></tr></table>
+<p><b>(c)</b> A collective can then run in one row or one column only. All rows can do it at the same time. This is needed for the two-phase all-to-all broadcast on a mesh and for 2-D matrix algorithms. Messages in different communicators can never be mixed up.</p></div>
+<div class="trap"><h4>Common mistake</h4><p>Calling <code>MPI_Comm_split</code> in only some of the processes. It is a collective call. A process that should not belong to any group passes <code>MPI_UNDEFINED</code> as color and gets <code>MPI_COMM_NULL</code>.</p></div>
+</article>
+
+<article class="q gen" id="q5-30"><div class="qh"><span class="badge g">GENERAL</span><span class="ref">Created for practice, not from a past paper</span><h3><span class="num">Q5.30</span>Sending one matrix column with MPI_Type_vector</h3></div>
+<div class="ask"><h4>Question</h4>
+<p>Process 0 has <code>int a[4][5]</code> with <code>a[i][j] = 10*i + j</code>. It must send column 2 to process 1 in <b>one</b> message, without copying the column into a temporary array first. Process 1 stores it in <code>int col[4]</code>. (a) Why does <code>MPI_Send(&amp;a[0][2], 4, MPI_INT, ...)</code> not work? (b) Write the code. (c) What does process 1 print? [2+5+1 marks]</p></div>
+<h4>Explanation</h4>
+<p>C stores a matrix row by row. The elements of a column are not next to each other: from <code>a[0][2]</code> to <code>a[1][2]</code> there are 5 integers.</p>
+<figure><svg viewBox="0 0 700 110"><rect x="20" y="38" width="33" height="30" fill="#fff" stroke="#5a6570"/><text x="36.5" y="58" font-size="13" text-anchor="middle" fill="#1c232b">0</text>
+<rect x="53" y="38" width="33" height="30" fill="#fff" stroke="#5a6570"/><text x="69.5" y="58" font-size="13" text-anchor="middle" fill="#1c232b">1</text>
+<rect x="86" y="38" width="33" height="30" fill="#fff4e6" stroke="#5a6570"/><text x="102.5" y="58" font-size="13" text-anchor="middle" fill="#9a4a00" font-weight="700">2</text>
+<rect x="119" y="38" width="33" height="30" fill="#fff" stroke="#5a6570"/><text x="135.5" y="58" font-size="13" text-anchor="middle" fill="#1c232b">3</text>
+<rect x="152" y="38" width="33" height="30" fill="#fff" stroke="#5a6570"/><text x="168.5" y="58" font-size="13" text-anchor="middle" fill="#1c232b">4</text>
+<rect x="185" y="38" width="33" height="30" fill="#fff" stroke="#5a6570"/><text x="201.5" y="58" font-size="13" text-anchor="middle" fill="#1c232b">10</text>
+<rect x="218" y="38" width="33" height="30" fill="#fff" stroke="#5a6570"/><text x="234.5" y="58" font-size="13" text-anchor="middle" fill="#1c232b">11</text>
+<rect x="251" y="38" width="33" height="30" fill="#fff4e6" stroke="#5a6570"/><text x="267.5" y="58" font-size="13" text-anchor="middle" fill="#9a4a00" font-weight="700">12</text>
+<rect x="284" y="38" width="33" height="30" fill="#fff" stroke="#5a6570"/><text x="300.5" y="58" font-size="13" text-anchor="middle" fill="#1c232b">13</text>
+<rect x="317" y="38" width="33" height="30" fill="#fff" stroke="#5a6570"/><text x="333.5" y="58" font-size="13" text-anchor="middle" fill="#1c232b">14</text>
+<rect x="350" y="38" width="33" height="30" fill="#fff" stroke="#5a6570"/><text x="366.5" y="58" font-size="13" text-anchor="middle" fill="#1c232b">20</text>
+<rect x="383" y="38" width="33" height="30" fill="#fff" stroke="#5a6570"/><text x="399.5" y="58" font-size="13" text-anchor="middle" fill="#1c232b">21</text>
+<rect x="416" y="38" width="33" height="30" fill="#fff4e6" stroke="#5a6570"/><text x="432.5" y="58" font-size="13" text-anchor="middle" fill="#9a4a00" font-weight="700">22</text>
+<rect x="449" y="38" width="33" height="30" fill="#fff" stroke="#5a6570"/><text x="465.5" y="58" font-size="13" text-anchor="middle" fill="#1c232b">23</text>
+<rect x="482" y="38" width="33" height="30" fill="#fff" stroke="#5a6570"/><text x="498.5" y="58" font-size="13" text-anchor="middle" fill="#1c232b">24</text>
+<rect x="515" y="38" width="33" height="30" fill="#fff" stroke="#5a6570"/><text x="531.5" y="58" font-size="13" text-anchor="middle" fill="#1c232b">30</text>
+<rect x="548" y="38" width="33" height="30" fill="#fff" stroke="#5a6570"/><text x="564.5" y="58" font-size="13" text-anchor="middle" fill="#1c232b">31</text>
+<rect x="581" y="38" width="33" height="30" fill="#fff4e6" stroke="#5a6570"/><text x="597.5" y="58" font-size="13" text-anchor="middle" fill="#9a4a00" font-weight="700">32</text>
+<rect x="614" y="38" width="33" height="30" fill="#fff" stroke="#5a6570"/><text x="630.5" y="58" font-size="13" text-anchor="middle" fill="#1c232b">33</text>
+<rect x="647" y="38" width="33" height="30" fill="#fff" stroke="#5a6570"/><text x="663.5" y="58" font-size="13" text-anchor="middle" fill="#1c232b">34</text>
+<text x="102" y="28" font-size="12.5" text-anchor="middle" fill="#5a6570">row 0</text>
+<text x="267" y="28" font-size="12.5" text-anchor="middle" fill="#5a6570">row 1</text>
+<text x="432" y="28" font-size="12.5" text-anchor="middle" fill="#5a6570">row 2</text>
+<text x="597" y="28" font-size="12.5" text-anchor="middle" fill="#5a6570">row 3</text>
+<line x1="185" y1="32" x2="185" y2="74" stroke="#1c232b" stroke-width="2.5"/>
+<line x1="350" y1="32" x2="350" y2="74" stroke="#1c232b" stroke-width="2.5"/>
+<line x1="515" y1="32" x2="515" y2="74" stroke="#1c232b" stroke-width="2.5"/>
+<path d="M106,72 L106,84 L263,84 L263,72" fill="none" stroke="#9a4a00" stroke-width="1.5"/><text x="184" y="100" font-size="12.5" text-anchor="middle" fill="#9a4a00">stride 5</text>
+<path d="M271,72 L271,84 L428,84 L428,72" fill="none" stroke="#9a4a00" stroke-width="1.5"/><text x="349" y="100" font-size="12.5" text-anchor="middle" fill="#9a4a00">stride 5</text>
+<path d="M436,72 L436,84 L593,84 L593,72" fill="none" stroke="#9a4a00" stroke-width="1.5"/><text x="514" y="100" font-size="12.5" text-anchor="middle" fill="#9a4a00">stride 5</text></svg>
+<figcaption>The 20 integers of the matrix in memory. Column 2 is one element out of every 5.</figcaption></figure>
+<p><code>MPI_Type_vector(count, blocklength, stride, oldtype, &amp;newtype)</code> describes this pattern:</p>
+<ul><li><b>count</b> = 4 blocks (one per row)</li><li><b>blocklength</b> = 1 element per block</li><li><b>stride</b> = 5 elements from the start of one block to the start of the next (the number of columns)</li></ul>
+<p>The new type must be committed with <code>MPI_Type_commit</code> before use. The receiver may use a different type. It gets 4 integers, so it can receive them as <code>4, MPI_INT</code>.</p>
+<div class="ans"><h4>Exam answer</h4>
+<p><b>(a)</b> It would send 4 integers that are next to each other in memory: <code>a[0][2], a[0][3], a[0][4], a[1][0]</code> = 2 3 4 10. That is part of a row, not a column.</p>
+<p><b>(b)</b></p>
+<pre class="long">#include &lt;mpi.h&gt;
+#include &lt;stdio.h&gt;
+int main(int argc, char *argv[]) {
+    int rank, a[4][5], col[4];
+    MPI_Datatype column;
+    MPI_Init(&amp;argc, &amp;argv);
+    MPI_Comm_rank(MPI_COMM_WORLD, &amp;rank);
+    MPI_Type_vector(4, 1, 5, MPI_INT, &amp;column);        // count, blocklength, stride
+    MPI_Type_commit(&amp;column);
+    if (rank == 0) {
+        for (int i = 0; i &lt; 4; i++)
+            for (int j = 0; j &lt; 5; j++) a[i][j] = 10 * i + j;
+        MPI_Send(&amp;a[0][2], 1, column, 1, 0, MPI_COMM_WORLD);
+    } else if (rank == 1) {
+        MPI_Recv(col, 4, MPI_INT, 0, 0, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+        printf("Column 2 = %d %d %d %d\n", col[0], col[1], col[2], col[3]);
+    }
+    MPI_Type_free(&amp;column);
+    MPI_Finalize();
+    return 0;
+}</pre>
+<p><b>(c)</b></p>
+<pre class="out">Column 2 = 2 12 22 32</pre>
+</div>
+<div class="trap"><h4>Common mistake</h4><p>Using the number of rows (4) as stride. The stride is the row length, 5. In the send call the count is 1, because one <code>column</code> is one complete element of the new type.</p></div>
+</article>
+
+<article class="q gen" id="q5-31"><div class="qh"><span class="badge g">GENERAL</span><span class="ref">Created for practice, not from a past paper</span><h3><span class="num">Q5.31</span>Hybrid MPI + OpenMP: count the output lines</h3></div>
+<div class="ask"><h4>Question</h4>
+<p>The program is started with <code>mpiexec -n 2</code>.</p>
+<pre class="long">#include &lt;mpi.h&gt;
+#include &lt;omp.h&gt;
+#include &lt;stdio.h&gt;
+int main(int argc, char *argv[]) {
+    int provided, rank, local = 0, total = 0;
+    MPI_Init_thread(&amp;argc, &amp;argv, MPI_THREAD_FUNNELED, &amp;provided);
+    if (provided &lt; MPI_THREAD_FUNNELED) MPI_Abort(MPI_COMM_WORLD, 1);
+    MPI_Comm_rank(MPI_COMM_WORLD, &amp;rank);
+    omp_set_num_threads(3);
+    #pragma omp parallel reduction(+:local)
+    {
+        int id = omp_get_thread_num();
+        local += rank * 3 + id;
+        printf("Hello from thread %d of process %d\n", id, rank);
+    }
+    printf("Process %d: local = %d\n", rank, local);
+    MPI_Reduce(&amp;local, &amp;total, 1, MPI_INT, MPI_SUM, 0, MPI_COMM_WORLD);
+    if (rank == 0) printf("Total = %d\n", total);
+    MPI_Finalize();
+    return 0;
+}</pre>
+<p>(a) How many lines are printed in total, and what are the values of <code>local</code> and <code>Total</code>? (b) What does <code>MPI_THREAD_FUNNELED</code> mean? List all four thread support levels. (c) What is the simplest safe rule for MPI calls in a hybrid program? (d) Why use a hybrid program instead of only MPI? [4+4+1+2 marks]</p></div>
+<h4>Explanation</h4>
+<p>There are 2 processes. Each creates a team of 3 threads in the parallel region. The first <code>printf</code> is inside the region, so it runs 2 × 3 = 6 times. The second is after the region, where only the master thread of each process continues, so it runs 2 times. The third runs only in rank 0.</p>
+<p><code>reduction(+:local)</code> works inside one process. <code>MPI_Reduce</code> then combines the processes. The two levels are separate, because threads of different processes share no memory.</p>
+<table><tr><th>Process</th><th>Thread 0</th><th>Thread 1</th><th>Thread 2</th><th>local</th></tr>
+<tr><td>rank 0 (adds 0·3 + id)</td><td class="c">0</td><td class="c">1</td><td class="c">2</td><td class="c hl">3</td></tr>
+<tr><td>rank 1 (adds 1·3 + id)</td><td class="c">3</td><td class="c">4</td><td class="c">5</td><td class="c hl">12</td></tr></table>
+<p>Output of one run:</p>
+<pre class="out">Hello from thread 0 of process 0
+Hello from thread 1 of process 0
+Hello from thread 2 of process 0
+Process 0: local = 3
+Total = 15
+Hello from thread 0 of process 1
+Hello from thread 1 of process 1
+Hello from thread 2 of process 1
+Process 1: local = 12</pre>
+<div class="ans"><h4>Exam answer</h4>
+<p><b>(a)</b> 9 lines: 2 × 3 = 6 "Hello" lines, 2 "Process" lines and 1 "Total" line. <code>local</code> is 3 in process 0 and 12 in process 1, and <code>Total</code> = 15. The order of the Hello lines can change.</p>
+<p><b>(b)</b> The program asks for a level in <code>MPI_Init_thread</code>, and the library returns what it can give in <code>provided</code>.</p>
+<table><tr><th>Level</th><th>Which threads may call MPI?</th></tr>
+<tr><td><code>MPI_THREAD_SINGLE</code></td><td>The process has only one thread</td></tr>
+<tr><td><code>MPI_THREAD_FUNNELED</code></td><td>There may be many threads, but only the master thread calls MPI</td></tr>
+<tr><td><code>MPI_THREAD_SERIALIZED</code></td><td>Any thread, but only one at a time</td></tr>
+<tr><td><code>MPI_THREAD_MULTIPLE</code></td><td>Any thread at any time</td></tr></table>
+<p><b>(c)</b> Make all MPI calls outside the OpenMP parallel regions. Then only the master thread communicates.</p>
+<p><b>(d)</b> A cluster has shared memory inside each node and separate memory between nodes. One process per node with several threads fits this structure: fewer messages, and no duplicate copies of common data inside a node.</p></div>
+<div class="trap"><h4>Common mistake</h4><p>Two are frequent. (1) Not checking <code>provided</code>: the library may give less than you asked for. (2) Expecting a hybrid program to be always faster. For small problems the cost of creating threads can be larger than the gain.</p></div>
+</article>
+
+<h2 class="st">Quick check</h2>
+
+<article class="q gen" id="q5-32"><div class="qh"><span class="badge g">GENERAL</span><span class="ref">Created for practice, not from a past paper</span><h3><span class="num">Q5.32</span>MPI multiple choice and true or false</h3></div>
+<div class="ask"><h4>Question</h4>
+<p>Choose the correct option, or say true or false. [10 × 1 mark]</p>
+<ol><li>A program is started with <code>mpiexec -n 5</code>. The largest rank in <code>MPI_COMM_WORLD</code> is: (a) 5 (b) 4 (c) 6 (d) decided by the programmer</li>
+<li>True or false: when <code>MPI_Send</code> returns, the receiver has received the message.</li>
+<li>A receive has count 10. The matching message has 6 integers. (a) error (b) deadlock (c) correct, 6 are received (d) 4 are filled with 0</li>
+<li>A receive has count 6. The matching message has 10 integers. (a) the first 6 are received correctly (b) truncation error (c) deadlock (d) the rest arrives in the next receive</li>
+<li>True or false: a sender can use the wildcard <code>MPI_ANY_DEST</code> to send to any process that is free.</li>
+<li>Every process needs the global maximum. The best single call is: (a) <code>MPI_Reduce</code> (b) <code>MPI_Allreduce</code> (c) <code>MPI_Allgather</code> (d) <code>MPI_Scan</code></li>
+<li>Four processes call <code>MPI_Reduce</code> with <code>MPI_SUM</code> on arrays of 3 integers. The root gets: (a) 1 integer (b) 3 (c) 4 (d) 12</li>
+<li>True or false: <code>MPI_Barrier</code> may be called by only those processes that need to wait.</li>
+<li><code>MPI_Irecv</code> was called and <code>MPI_Test</code> returned flag = 0. You may now: (a) read the buffer (b) write to the buffer (c) do other work and test again (d) call <code>MPI_Finalize</code></li>
+<li>In <code>MPI_Gather</code> with root 0, the receive buffer is used by: (a) all processes (b) only the root (c) all except the root (d) nobody</li></ol></div>
+<div class="ans"><h4>Exam answer</h4>
+<table class="long"><tr><th>No.</th><th>Answer</th><th>Why, and why the other options are wrong</th></tr>
+<tr><td class="c">1</td><td>(b) 4</td><td>Ranks go from 0 to size − 1. Option (a) is the size.</td></tr>
+<tr><td class="c">2</td><td>False</td><td>It only means that the send buffer can be reused. The message may still be in a system buffer. <code>MPI_Ssend</code> gives the stronger guarantee that the receive has started.</td></tr>
+<tr><td class="c">3</td><td>(c)</td><td>The receive count is a maximum. <code>MPI_Get_count</code> returns the real number, 6. The other 4 places are not changed, so (d) is wrong.</td></tr>
+<tr><td class="c">4</td><td>(b)</td><td>The message is longer than the buffer. MPI reports a truncation error, and by default the program aborts. A message is never split over two receives, so (d) is wrong.</td></tr>
+<tr><td class="c">5</td><td>False</td><td>The sender must always name one destination. <code>MPI_ANY_DEST</code> does not exist. To reach all processes, use <code>MPI_Bcast</code>.</td></tr>
+<tr><td class="c">6</td><td>(b)</td><td>Reduce gives the result only to the root. Allgather sends all values, and each process must then search for the maximum itself. Scan gives only prefix results.</td></tr>
+<tr><td class="c">7</td><td>(b) 3</td><td>The reduction is done element by element: position 0 with position 0, and so on. (a) would need a local sum first. (d) describes a gather.</td></tr>
+<tr><td class="c">8</td><td>False</td><td>A barrier is a collective. If one process of the communicator does not call it, the others wait forever.</td></tr>
+<tr><td class="c">9</td><td>(c)</td><td>flag = 0 means that the operation is not complete. The buffer still belongs to MPI, so do not read or write it. The request must be completed before <code>MPI_Finalize</code>.</td></tr>
+<tr><td class="c">10</td><td>(b)</td><td>Only the root collects data. The others may pass NULL. If all processes need the data, use <code>MPI_Allgather</code>.</td></tr></table></div>
+</article>
+</section>
+
+</body></html>

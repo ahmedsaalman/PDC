@@ -1,0 +1,760 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MapReduce: the paper's example programs as exam questions</title><style>
+  @page { size: A4; margin: 15mm 14mm; }
+  :root { --ink:#1d232b; --muted:#5b6672; --line:#d9dee4; --soft:#f4f6f9; --accent:#1f4e8c;
+    --r0:#1f63b5; --r0bg:#e8f0fb; --r1:#c25e0a; --r1bg:#fdf0e4; --ok:#1d7a4a; --okbg:#e9f6ef; --warn:#a3361f; --warnbg:#fcefeb; --prac:#6b46c1; }
+  * { box-sizing:border-box; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  body { margin:0; color:var(--ink); background:#fff; font:10.4pt/1.55 Charter, "Iowan Old Style", Georgia, serif; }
+  h1,h2,h3,h4,.sans,summary,button,th { font-family:"Helvetica Neue", Helvetica, Arial, sans-serif; }
+  h1 { font-size:23pt; line-height:1.15; margin:0 0 6px; letter-spacing:-.3px; }
+  h2 { font-size:16pt; color:var(--accent); margin:34px 0 4px; padding-bottom:6px; border-bottom:2px solid var(--accent); break-after:avoid; }
+  h3 { font-size:12pt; margin:18px 0 6px; break-after:avoid; }
+  h4 { font-size:9.5pt; margin:16px 0 6px; text-transform:uppercase; letter-spacing:.6px; color:var(--accent); break-after:avoid; }
+  p { margin:0 0 8px; } ul,ol { margin:0 0 8px; padding-left:22px; } li { margin-bottom:3px; }
+  code,.mono { font-family:Menlo,"SF Mono",Consolas,monospace; font-size:9pt; }
+  code { background:var(--soft); padding:0 4px; border-radius:3px; }
+  pre { font-family:Menlo,"SF Mono",Consolas,monospace; font-size:9pt; line-height:1.5; background:var(--soft);
+    border:1px solid var(--line); border-radius:6px; padding:9px 12px; margin:6px 0 10px; white-space:pre-wrap; break-inside:avoid; }
+  .sub { color:var(--muted); font-size:10.5pt; margin-bottom:12px; }
+  .eyebrow { font:9pt "Helvetica Neue",Arial,sans-serif; color:var(--muted); letter-spacing:.8px; text-transform:uppercase; margin-bottom:6px; }
+  .box { border:1px solid var(--line); border-radius:8px; padding:12px 14px; margin:14px 0; }
+  .box h4:first-child { margin-top:0; }
+  .q { border:1px solid var(--line); border-left:4px solid var(--prac); background:#f6f3fc; border-radius:0 6px 6px 0; padding:10px 14px; margin:14px 0 10px; }
+  .q .tag { display:block; font:700 8.5pt "Helvetica Neue",Arial,sans-serif; color:var(--prac); letter-spacing:.5px; text-transform:uppercase; margin-bottom:4px; }
+  .q ol { margin-bottom:0; } .q li { margin-bottom:4px; }
+  .marks { font:700 8pt "Helvetica Neue",Arial,sans-serif; color:var(--prac); }
+  .hint { font:9.5pt "Helvetica Neue",Arial,sans-serif; color:var(--muted); margin:6px 0 10px; }
+  .exam { border:1.5px solid var(--ok); background:var(--okbg); border-radius:6px; padding:8px 12px; margin:8px 0 10px; break-inside:avoid; }
+  .exam .tag, .pit .tag, .note .tag { display:block; font:700 8.5pt "Helvetica Neue",Arial,sans-serif; letter-spacing:.5px; text-transform:uppercase; margin-bottom:3px; }
+  .exam .tag { color:var(--ok); }
+  .exam p:last-child,.exam ul:last-child,.pit ul:last-child,.pit p:last-child,.note p:last-child { margin-bottom:0; }
+  .pit { border-left:4px solid var(--warn); background:var(--warnbg); padding:7px 12px; margin:8px 0 10px; border-radius:0 6px 6px 0; break-inside:avoid; }
+  .pit .tag { color:var(--warn); }
+  .note { border-left:4px solid var(--accent); background:var(--soft); padding:7px 12px; margin:8px 0 10px; border-radius:0 6px 6px 0; break-inside:avoid; }
+  .note .tag { color:var(--accent); }
+  table { border-collapse:collapse; width:100%; margin:6px 0 12px; font-size:9.4pt; break-inside:avoid; }
+  th,td { border:1px solid var(--line); padding:4px 8px; text-align:left; vertical-align:top; }
+  th { background:var(--soft); font-size:8.4pt; text-transform:uppercase; letter-spacing:.4px; color:var(--muted); }
+  td.r0,.r0 { color:var(--r0); font-weight:700; } td.r1,.r1 { color:var(--r1); font-weight:700; }
+  code.r0c { background:var(--r0bg); color:var(--r0); } code.r1c { background:var(--r1bg); color:var(--r1); }
+  .okc { color:var(--ok); font-weight:700; } .badc { color:var(--warn); font-weight:700; }
+  figure { margin:10px 0 14px; break-inside:avoid; background:#fbfcfd; border:1px solid var(--line); border-radius:8px; padding:12px; }
+  figure svg { display:block; width:100%; height:auto; margin:0 auto; }
+  figcaption { font:8.8pt "Helvetica Neue",Arial,sans-serif; color:var(--muted); margin-top:8px; }
+  figcaption b { color:var(--ink); }
+  svg text { font-family:"Helvetica Neue",Helvetica,Arial,sans-serif; }
+  svg text.m { font-family:Menlo,"SF Mono",Consolas,monospace; }
+  details.sol { border:1.5px solid var(--ok); border-radius:8px; margin:10px 0 18px; background:#fff; }
+  details.sol > summary { cursor:pointer; padding:9px 14px; font-weight:700; font-size:10pt; color:var(--ok); background:var(--okbg); border-radius:7px; list-style:none; }
+  details.sol > summary::before { content:"▶  "; font-size:8pt; }
+  details.sol[open] > summary::before { content:"▼  "; }
+  details.sol[open] > summary { border-bottom:1px solid #b9dcc8; border-radius:7px 7px 0 0; }
+  details.sol > .in { padding:6px 16px 10px; }
+  .cols2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .cols3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; }
+  .card { border:1.5px solid #9aa5b1; border-radius:8px; padding:8px 11px; background:#fff; font-size:9.6pt; }
+  .card .h { font:700 9.6pt "Helvetica Neue",Arial,sans-serif; margin-bottom:4px; }
+  .card.b0 { border-color:var(--r0); background:var(--r0bg); } .card.b0 .h { color:var(--r0); }
+  .card.b1 { border-color:var(--r1); background:var(--r1bg); } .card.b1 .h { color:var(--r1); }
+  .card.bad { border-color:var(--warn); background:var(--warnbg); } .card.good { border-color:var(--ok); background:var(--okbg); }
+  .chip { display:inline-block; font-family:Menlo,monospace; font-size:8.8pt; border:1.3px solid #9aa5b1; background:#fff; border-radius:5px; padding:0 6px; margin:2px 3px 2px 0; white-space:nowrap; }
+  .chip.c0 { border-color:var(--r0); background:var(--r0bg); } .chip.c1 { border-color:var(--r1); background:var(--r1bg); }
+  .chip.c2 { border-color:var(--ok); background:var(--okbg); }
+  .toc a { color:var(--accent); text-decoration:none; } .toc a:hover { text-decoration:underline; }
+  .toolbar { display:flex; gap:10px; align-items:center; margin:10px 0 4px; }
+  .toolbar button { border:1px solid var(--ok); background:var(--ok); color:#fff; border-radius:6px; padding:6px 13px; cursor:pointer; font-size:9.5pt; }
+  .toolbar button.ghost { background:#fff; color:var(--ok); }
+  @media screen {
+    html { background:#eef0f3; }
+    body { max-width:1040px; margin:24px auto; padding:32px 40px 56px; font-size:11pt; border-radius:10px; box-shadow:0 1px 6px rgba(0,0,0,.08); }
+  }
+  @media screen and (max-width:760px) {
+    body { margin:0; padding:18px 14px 40px; border-radius:0; box-shadow:none; }
+    .cols2,.cols3 { grid-template-columns:1fr; }
+  }
+  @media print { .toolbar { display:none; } details.sol > summary::before { content:""; } h2 { break-before:page; } h2.first { break-before:auto; } }
+</style></head><body>
+
+<div class="eyebrow">Parallel &amp; Distributed Computing · CS3006 · MapReduce · Slide 20</div>
+<h1>The paper's example programs, as exam questions</h1>
+<p class="sub">Slide 20 lists four programs from the original paper. Spring 2025 Q3b (19 marks) asked you to run one of them, the inverted index, by hand. This file gives you one question in that same style for <b>each</b> program, plus a set on the design pattern behind all of them. Every question has a full worked solution with a flow diagram.</p>
+
+<div class="box">
+  <h4>Slide 20 · Examples from the original paper</h4>
+  <table>
+    <tr><th>Program</th><th>map emits</th><th>reduce does</th><th>Question</th></tr>
+    <tr><td><b>Inverted index</b></td><td><code>(word, documentID)</code></td><td>collects and sorts the document IDs for each word</td><td><a href="#q1">Q1</a></td></tr>
+    <tr><td><b>Reverse web-link graph</b></td><td><code>(targetURL, sourceURL)</code></td><td>builds the list of pages linking to each target</td><td><a href="#q2">Q2</a></td></tr>
+    <tr><td><b>Term vector per host</b></td><td><code>(hostname, term vector)</code></td><td>adds the vectors of all documents on a host</td><td><a href="#q3">Q3</a></td></tr>
+    <tr><td><b>Distributed sort</b></td><td><code>(record key, record)</code></td><td>nothing (identity); partitioning and ordering do the work</td><td><a href="#q4">Q4</a></td></tr>
+    <tr><td colspan="3"><b>Design pattern:</b> choose an intermediate key that expresses how records should be grouped</td><td><a href="#q5">Q5</a></td></tr>
+  </table>
+  <p style="margin:0;font-size:9.6pt;color:var(--muted)">The real Spring 2025 inverted-index question is solved as Q5 in <i>MapReduce_Past_Paper_Questions_Solved.html</i>. Q1 here uses new data so you can practise it fresh.</p>
+</div>
+
+<div class="box">
+  <h4>How to answer a "show the flow" question (the recipe used in every solution)</h4>
+  <ol>
+    <li><b>Choose the key.</b> Ask: <i>"the output has one answer per what?"</i> That thing is k2. The value v2 is whatever reduce needs to build that answer.</li>
+    <li><b>Write map and reduce</b> in 3–4 lines of pseudocode each.</li>
+    <li><b>List every pair</b> each map task emits and which reducer the partition rule sends it to (a table is quickest).</li>
+    <li><b>Draw the 5 columns:</b> input → map output → shuffle (arrows) → reduce input, sorted and grouped → output.</li>
+    <li><b>Check the counts:</b> pairs out of map = pairs into the reducers. reduce() is called once per distinct key.</li>
+    <li><b>Comment</b> on load balance (skew) and whether a combiner is allowed, if asked.</li>
+  </ol>
+  <p style="margin:0">Colour key in every diagram: <span class="chip c0">blue</span> goes to Reducer 1, <span class="chip c1">orange</span> goes to Reducer 2.</p>
+</div>
+
+<div class="toolbar"><button id="openall">Show all solutions</button><button class="ghost" id="closeall">Hide all solutions</button></div>
+
+<h2 class="first" id="q1">Q1 · Inverted index</h2>
+
+<p>An inverted index is the index at the back of a book: for each <b>word</b>, the list of <b>documents</b> (pages) it appears in. The input is the other way round: each document lists its words. "Inverted" means we flip <i>document → words</i> into <i>word → documents</i>. Every search engine is built on one.</p>
+<div class="q"><span class="tag">Q1 · Practice · 20 marks · same format as Spring 2025 Q3b</span>
+Build an inverted index using MapReduce: map each word to the sorted list of documents that contain it (e.g. <code>Data → D1, D2, D3</code>). Input:
+<code>D1.txt → Cloud Data Cloud</code> · <code>D2.txt → Spark Data Lake</code> · <code>D3.txt → Data Pipeline Spark</code>
+<ol type="a">
+  <li>Write the map and reduce functions and say what k2 and v2 are. <span class="marks">[3]</span></li>
+  <li>Pictorially show the flow using <b>3 Map instances</b> (one per file) and <b>2 Reduce instances</b>: words starting with [A–M] go to Reducer 1 and words starting with [N–Z] go to Reducer 2. <span class="marks">[9]</span></li>
+  <li>How many pairs cross the network to each reducer, and how many times is reduce() called on each? <span class="marks">[2]</span></li>
+  <li>Why must reduce remove duplicates? Point to where it matters in this input. <span class="marks">[2]</span></li>
+  <li>Can a combiner be used? What exactly would it do on Map 1? <span class="marks">[2]</span></li>
+  <li>Is the work balanced between the two reducers? Suggest a better partition function. <span class="marks">[2]</span></li>
+</ol></div>
+<p class="hint">Before opening: the output has one line per <b>word</b>. So what is the key?</p>
+<details class="sol"><summary>Show solution to Q1</summary><div class="in">
+<h4>(a) Choose the key, then write the code</h4>
+<p>The output has one answer <b>per word</b>, so <b>k2 = word</b>. To build that answer, reduce needs the documents the word was in, so <b>v2 = document name</b>.</p>
+<pre>map(docName, contents):                 reduce(word, docList):
+    for each word w in contents:            emit(word, sorted(unique(docList)))
+        emit(w, docName)</pre>
+<p>Types: <code>map(docName, text) → list(word, docName)</code> and <code>reduce(word, list(docName)) → (word, list(docName))</code>.</p>
+
+<h4>(b) Every emitted pair and where it goes</h4>
+<table><tr><th>Map task</th><th>Emitted pair (k2, v2)</th><th>Rule</th><th>Goes to</th></tr>
+<tr><td>Map 1</td><td><code class="r0c">(Cloud, D1)</code></td><td>C ∈ A–M</td><td class="r0">Reducer 1</td></tr>
+<tr><td>Map 1</td><td><code class="r0c">(Data, D1)</code></td><td>D ∈ A–M</td><td class="r0">Reducer 1</td></tr>
+<tr><td>Map 1</td><td><code class="r0c">(Cloud, D1)</code></td><td>C ∈ A–M</td><td class="r0">Reducer 1</td></tr>
+<tr><td>Map 2</td><td><code class="r1c">(Spark, D2)</code></td><td>S ∈ N–Z</td><td class="r1">Reducer 2</td></tr>
+<tr><td>Map 2</td><td><code class="r0c">(Data, D2)</code></td><td>D ∈ A–M</td><td class="r0">Reducer 1</td></tr>
+<tr><td>Map 2</td><td><code class="r0c">(Lake, D2)</code></td><td>L ∈ A–M</td><td class="r0">Reducer 1</td></tr>
+<tr><td>Map 3</td><td><code class="r0c">(Data, D3)</code></td><td>D ∈ A–M</td><td class="r0">Reducer 1</td></tr>
+<tr><td>Map 3</td><td><code class="r1c">(Pipeline, D3)</code></td><td>P ∈ N–Z</td><td class="r1">Reducer 2</td></tr>
+<tr><td>Map 3</td><td><code class="r1c">(Spark, D3)</code></td><td>S ∈ N–Z</td><td class="r1">Reducer 2</td></tr>
+</table>
+<figure><svg viewBox="0 0 865 372" role="img" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<marker id="m0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f63b5"/></marker>
+<marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c25e0a"/></marker>
+<marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1d7a4a"/></marker>
+<marker id="mg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5b6672"/></marker>
+</defs>
+<text x="90" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#1f4e8c" letter-spacing=".5">1 · INPUT</text>
+<text x="276" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#1f4e8c" letter-spacing=".5">2 · MAP OUTPUT</text>
+<text x="408" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#1f4e8c" letter-spacing=".5">3 · SHUFFLE</text>
+<text x="567" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#1f4e8c" letter-spacing=".5">4 · REDUCE INPUT</text>
+<text x="778" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#1f4e8c" letter-spacing=".5">5 · OUTPUT</text>
+<text x="408" y="37" text-anchor="middle" font-size="10.5" fill="#6b7683">partition by first letter</text>
+<text x="408" y="51" text-anchor="middle" font-size="10.5" fill="#6b7683">A–M → R1 · N–Z → R2</text>
+<rect x="10.0" y="58.0" width="159.9" height="88.0" rx="8" fill="#f4f6f9" stroke="#9aa5b1" stroke-width="1.6"/>
+<text x="22.0" y="79.0" font-size="12.5" font-weight="700" fill="#1d232b">D1.txt</text>
+<text class="m" x="22.0" y="97.0" font-size="12" fill="#1d232b" xml:space="preserve" style="white-space:pre">Cloud Data Cloud</text>
+<rect x="213.9" y="58.0" width="124.7" height="88.0" rx="8" fill="#ffffff" stroke="#1d232b" stroke-width="1.6"/>
+<text x="225.9" y="79.0" font-size="12.5" font-weight="700" fill="#1d232b">Map 1</text>
+<text class="m" x="225.9" y="97.0" font-size="12" fill="#1f63b5" xml:space="preserve" style="white-space:pre">(Cloud, D1)</text>
+<text class="m" x="225.9" y="115.0" font-size="12" fill="#1f63b5" xml:space="preserve" style="white-space:pre">(Data, D1)</text>
+<text class="m" x="225.9" y="133.0" font-size="12" fill="#1f63b5" xml:space="preserve" style="white-space:pre">(Cloud, D1)</text>
+<path d="M169.9 102.0 L210.9 102.0" stroke="#5b6672" stroke-width="1.6" fill="none" marker-end="url(#mg)"/>
+<rect x="10.0" y="164.0" width="159.9" height="88.0" rx="8" fill="#f4f6f9" stroke="#9aa5b1" stroke-width="1.6"/>
+<text x="22.0" y="185.0" font-size="12.5" font-weight="700" fill="#1d232b">D2.txt</text>
+<text class="m" x="22.0" y="203.0" font-size="12" fill="#1d232b" xml:space="preserve" style="white-space:pre">Spark Data Lake</text>
+<rect x="213.9" y="164.0" width="124.7" height="88.0" rx="8" fill="#ffffff" stroke="#1d232b" stroke-width="1.6"/>
+<text x="225.9" y="185.0" font-size="12.5" font-weight="700" fill="#1d232b">Map 2</text>
+<text class="m" x="225.9" y="203.0" font-size="12" fill="#c25e0a" xml:space="preserve" style="white-space:pre">(Spark, D2)</text>
+<text class="m" x="225.9" y="221.0" font-size="12" fill="#1f63b5" xml:space="preserve" style="white-space:pre">(Data, D2)</text>
+<text class="m" x="225.9" y="239.0" font-size="12" fill="#1f63b5" xml:space="preserve" style="white-space:pre">(Lake, D2)</text>
+<path d="M169.9 208.0 L210.9 208.0" stroke="#5b6672" stroke-width="1.6" fill="none" marker-end="url(#mg)"/>
+<rect x="10.0" y="270.0" width="159.9" height="88.0" rx="8" fill="#f4f6f9" stroke="#9aa5b1" stroke-width="1.6"/>
+<text x="22.0" y="291.0" font-size="12.5" font-weight="700" fill="#1d232b">D3.txt</text>
+<text class="m" x="22.0" y="309.0" font-size="12" fill="#1d232b" xml:space="preserve" style="white-space:pre">Data Pipeline Spark</text>
+<rect x="213.9" y="270.0" width="124.7" height="88.0" rx="8" fill="#ffffff" stroke="#1d232b" stroke-width="1.6"/>
+<text x="225.9" y="291.0" font-size="12.5" font-weight="700" fill="#1d232b">Map 3</text>
+<text class="m" x="225.9" y="309.0" font-size="12" fill="#1f63b5" xml:space="preserve" style="white-space:pre">(Data, D3)</text>
+<text class="m" x="225.9" y="327.0" font-size="12" fill="#c25e0a" xml:space="preserve" style="white-space:pre">(Pipeline, D3)</text>
+<text class="m" x="225.9" y="345.0" font-size="12" fill="#c25e0a" xml:space="preserve" style="white-space:pre">(Spark, D3)</text>
+<path d="M169.9 314.0 L210.9 314.0" stroke="#5b6672" stroke-width="1.6" fill="none" marker-end="url(#mg)"/>
+<rect x="476.6" y="91.0" width="181.1" height="106.0" rx="8" fill="#e8f0fb" stroke="#1f63b5" stroke-width="1.6"/>
+<text x="488.6" y="112.0" font-size="12.5" font-weight="700" fill="#1f63b5">Reducer 1 · A–M</text>
+<text class="m" x="488.6" y="130.0" font-size="12" fill="#1d232b" xml:space="preserve" style="white-space:pre">Cloud ← [D1, D1]</text>
+<text class="m" x="488.6" y="148.0" font-size="12" fill="#1d232b" xml:space="preserve" style="white-space:pre">Data  ← [D1, D2, D3]</text>
+<text class="m" x="488.6" y="166.0" font-size="12" fill="#1d232b" xml:space="preserve" style="white-space:pre">Lake  ← [D2]</text>
+<text class="s" x="488.6" y="184.0" font-size="10.8" fill="#6b7683" xml:space="preserve" style="white-space:pre">6 pairs · reduce() × 3</text>
+<rect x="701.8" y="91.0" width="152.9" height="106.0" rx="8" fill="#ffffff" stroke="#9aa5b1" stroke-width="1.6"/>
+<text x="713.8" y="112.0" font-size="12.5" font-weight="700" fill="#1f63b5">Output 1</text>
+<text class="m" x="713.8" y="130.0" font-size="12" fill="#1d232b" xml:space="preserve" style="white-space:pre">Cloud → D1</text>
+<text class="m" x="713.8" y="148.0" font-size="12" fill="#1d232b" xml:space="preserve" style="white-space:pre">Data  → D1, D2, D3</text>
+<text class="m" x="713.8" y="166.0" font-size="12" fill="#1d232b" xml:space="preserve" style="white-space:pre">Lake  → D2</text>
+<path d="M657.8 144.0 L698.8 144.0" stroke="#5b6672" stroke-width="1.6" fill="none" marker-end="url(#mg)"/>
+<rect x="476.6" y="237.0" width="181.1" height="88.0" rx="8" fill="#fdf0e4" stroke="#c25e0a" stroke-width="1.6"/>
+<text x="488.6" y="258.0" font-size="12.5" font-weight="700" fill="#c25e0a">Reducer 2 · N–Z</text>
+<text class="m" x="488.6" y="276.0" font-size="12" fill="#1d232b" xml:space="preserve" style="white-space:pre">Pipeline ← [D3]</text>
+<text class="m" x="488.6" y="294.0" font-size="12" fill="#1d232b" xml:space="preserve" style="white-space:pre">Spark    ← [D2, D3]</text>
+<text class="s" x="488.6" y="312.0" font-size="10.8" fill="#6b7683" xml:space="preserve" style="white-space:pre">3 pairs · reduce() × 2</text>
+<rect x="701.8" y="237.0" width="152.9" height="88.0" rx="8" fill="#ffffff" stroke="#9aa5b1" stroke-width="1.6"/>
+<text x="713.8" y="258.0" font-size="12.5" font-weight="700" fill="#c25e0a">Output 2</text>
+<text class="m" x="713.8" y="276.0" font-size="12" fill="#1d232b" xml:space="preserve" style="white-space:pre">Pipeline → D3</text>
+<text class="m" x="713.8" y="294.0" font-size="12" fill="#1d232b" xml:space="preserve" style="white-space:pre">Spark    → D2, D3</text>
+<path d="M657.8 281.0 L698.8 281.0" stroke="#5b6672" stroke-width="1.6" fill="none" marker-end="url(#mg)"/>
+<path d="M338.6 111.0 C414.5 111.0 397.8 125.5 473.6 125.5" stroke="#1f63b5" stroke-width="1.8" fill="none" marker-end="url(#m0)"/>
+<path d="M338.6 226.0 C414.5 226.0 397.8 144.0 473.6 144.0" stroke="#1f63b5" stroke-width="1.8" fill="none" marker-end="url(#m0)"/>
+<path d="M338.6 305.0 C414.5 305.0 397.8 162.5 473.6 162.5" stroke="#1f63b5" stroke-width="1.8" fill="none" marker-end="url(#m0)"/>
+<path d="M338.6 199.0 C414.5 199.0 397.8 271.7 473.6 271.7" stroke="#c25e0a" stroke-width="1.8" fill="none" marker-end="url(#m1)"/>
+<path d="M338.6 332.0 C414.5 332.0 397.8 290.3 473.6 290.3" stroke="#c25e0a" stroke-width="1.8" fill="none" marker-end="url(#m1)"/>
+<text x="344.6" y="106.0" font-size="10.5" fill="#1f63b5" font-weight="700" stroke="#fbfcfd" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">3 pairs</text>
+<text x="344.6" y="239.0" font-size="10.5" fill="#1f63b5" font-weight="700" stroke="#fbfcfd" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">2 pairs</text>
+<text x="344.6" y="300.0" font-size="10.5" fill="#1f63b5" font-weight="700" stroke="#fbfcfd" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">1 pair</text>
+<text x="344.6" y="194.0" font-size="10.5" fill="#c25e0a" font-weight="700" stroke="#fbfcfd" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">1 pair</text>
+<text x="344.6" y="345.0" font-size="10.5" fill="#c25e0a" font-weight="700" stroke="#fbfcfd" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">2 pairs</text>
+</svg>
+<figcaption><b>Figure Q1.</b> The whole job. Map only tags each word with its own file name. The shuffle routes each pair by its first letter and each reducer sorts and groups what it receives. Reduce then removes duplicates and outputs the index.</figcaption></figure>
+<div class="exam"><span class="tag">Final index</span>
+<code>Cloud → D1</code> · <code>Data → D1, D2, D3</code> · <code>Lake → D2</code> · <code>Pipeline → D3</code> · <code>Spark → D2, D3</code></div>
+
+<h4>(c) Counts</h4>
+<div class="exam"><span class="tag">Exam answer</span>
+9 pairs leave the mappers: <b>6 go to Reducer 1</b> (3 from Map 1, 2 from Map 2, 1 from Map 3) and <b>3 go to Reducer 2</b>. reduce() is called once per distinct key: <b>3 times on Reducer 1</b> (Cloud, Data, Lake) and <b>2 times on Reducer 2</b> (Pipeline, Spark). Check: 6 + 3 = 9 = number of words in the input.</div>
+
+<h4>(d) Why reduce removes duplicates</h4>
+<div class="exam"><span class="tag">Exam answer</span>
+Map emits one pair per <i>occurrence</i>, not per document. "Cloud" appears twice in D1, so Reducer 1 receives <code>Cloud ← [D1, D1]</code>. Without <code>unique()</code> the index would list D1 twice. The shuffle never removes anything; it only groups, so removing duplicates is reduce's job.</div>
+
+<h4>(e) Combiner</h4>
+<div class="exam"><span class="tag">Exam answer</span>
+Yes. A combiner can remove duplicate <code>(word, doc)</code> pairs on each mapper before the shuffle. On Map 1 it turns <code>(Cloud,D1) (Data,D1) (Cloud,D1)</code> into <code>(Cloud,D1) (Data,D1)</code>, so 8 pairs cross the network instead of 9. It is safe because removing duplicates gives the same final result whether it runs 0, 1 or many times (reduce still removes duplicates), and its output has the same type as map's output. On a real 64 MB document, where a word appears hundreds of times, this saves far more.</div>
+
+<h4>(f) Load balance</h4>
+<div class="exam"><span class="tag">Exam answer</span>
+Not balanced: Reducer 1 gets <b>6</b> pairs and 3 keys, Reducer 2 gets <b>3</b> pairs and 2 keys, so Reducer 2 finishes early and waits. First-letter ranges don't match how words are actually distributed (far more English words start with A–M than N–Z). A better choice is the default <code>hash(word) mod 2</code>, which spreads distinct words evenly over the reducers.</div>
+<div class="pit"><span class="tag">Traps</span><ul>
+  <li>"Map" or "M-words" go to Reducer 1: M is the <b>last letter of A–M</b>. Check boundary letters carefully.</li>
+  <li>Showing counts like <code>(Data, 3)</code>. This is an <b>index</b>, not a word count: values are document names.</li>
+  <li>Drawing the reducer input already de-duplicated. The <b>shuffle keeps duplicates</b>; reduce removes them.</li>
+  <li>Hash partitioning still sends <i>all</i> pairs of one very common word to one reducer. It balances keys, not hot keys.</li>
+</ul></div>
+</div></details>
+
+<h2 id="q2">Q2 · Reverse web-link graph</h2>
+
+<p>A web page knows which pages it links <b>to</b> (its outgoing links). A search engine wants the reverse: for each page, which pages link <b>to it</b> (its incoming links, or "backlinks"). Pages with many backlinks are probably important; this is the input to ranking algorithms like PageRank.</p>
+<figure><svg viewBox="0 0 440 270" role="img" xmlns="http://www.w3.org/2000/svg" style="max-width:440px">
+<defs><marker id="lk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5b6672"/></marker></defs>
+<path d="M121.0 60.0 Q218.5 60.0 316.0 60.0" stroke="#5b6672" stroke-width="1.8" fill="none" marker-end="url(#lk)"/>
+<path d="M111.4 85.0 Q202.2 162.8 315.1 202.5" stroke="#5b6672" stroke-width="1.8" fill="none" marker-end="url(#lk)"/>
+<path d="M350.0 91.0 Q350.0 133.5 350.0 176.0" stroke="#5b6672" stroke-width="1.8" fill="none" marker-end="url(#lk)"/>
+<path d="M328.6 185.0 Q237.8 107.2 124.9 67.5" stroke="#5b6672" stroke-width="1.8" fill="none" marker-end="url(#lk)"/>
+<path d="M121.0 210.0 Q218.5 210.0 316.0 210.0" stroke="#5b6672" stroke-width="1.8" fill="none" marker-end="url(#lk)"/>
+<path d="M116.9 194.5 Q218.7 135.7 320.5 77.0" stroke="#5b6672" stroke-width="1.8" fill="none" marker-end="url(#lk)"/>
+<circle cx="90" cy="60" r="31" fill="#ffffff" stroke="#1d232b" stroke-width="1.6"/>
+<text class="m" x="90" y="64" text-anchor="middle" font-size="12.5" font-weight="700">a.html</text>
+<circle cx="350" cy="60" r="31" fill="#ffffff" stroke="#1d232b" stroke-width="1.6"/>
+<text class="m" x="350" y="64" text-anchor="middle" font-size="12.5" font-weight="700">b.html</text>
+<circle cx="350" cy="210" r="31" fill="#ffffff" stroke="#1d232b" stroke-width="1.6"/>
+<text class="m" x="350" y="214" text-anchor="middle" font-size="12.5" font-weight="700">c.html</text>
+<circle cx="90" cy="210" r="31" fill="#ffffff" stroke="#1d232b" stroke-width="1.6"/>
+<text class="m" x="90" y="214" text-anchor="middle" font-size="12.5" font-weight="700">d.html</text>
+</svg>
+<figcaption><b>Figure Q2a.</b> Four crawled pages. An arrow from a to b means "page a contains a link to page b".</figcaption></figure>
+<div class="q"><span class="tag">Q2 · Practice · 18 marks</span>
+The crawler stored each page with its outgoing links: <code>a.html → b.html, c.html</code> · <code>b.html → c.html</code> · <code>c.html → a.html</code> · <code>d.html → c.html, b.html</code>. Use MapReduce to produce, for every page, the list of pages that link to it.
+<ol type="a">
+  <li>What should map emit? Explain why the key must be the <i>target</i> and not the source. <span class="marks">[3]</span></li>
+  <li>Show the flow using <b>4 Map instances</b> (one per page) and <b>2 Reduce instances</b>: targets a.html and b.html go to Reducer 1, targets c.html and d.html go to Reducer 2. <span class="marks">[8]</span></li>
+  <li>d.html does not appear in the output. Why? Change the program so every crawled page appears, even with no incoming links. <span class="marks">[3]</span></li>
+  <li>Which page has the most incoming links? What problem would such a page cause at web scale, and would backup tasks fix it? <span class="marks">[2]</span></li>
+  <li>Explain why this is "the same program" as the inverted index. <span class="marks">[2]</span></li>
+</ol></div>
+<p class="hint">Before opening: the output has one line per <b>page being linked to</b>. Which URL must be the key?</p>
+<details class="sol"><summary>Show solution to Q2</summary><div class="in">
+<h4>(a) The key is the target</h4>
+<pre>map(sourceURL, pageHTML):               reduce(targetURL, sourceList):
+    for each link t in pageHTML:            emit(targetURL, sourceList)
+        emit(t, sourceURL)          # swapped!</pre>
+<div class="exam"><span class="tag">Exam answer</span>
+Map emits <code>(targetURL, sourceURL)</code> for every link. The shuffle groups pairs <b>by key</b>, and we want one list <b>per target page</b>, so the target must be the key. If map emitted <code>(source, target)</code>, the shuffle would group by source and simply rebuild each page's outgoing links, which is the input we started with. <b>Swapping the pair is the whole trick.</b></div>
+
+<h4>(b) Every emitted pair and where it goes</h4>
+<table><tr><th>Map task</th><th>Emitted pair (k2, v2)</th><th>Rule</th><th>Goes to</th></tr>
+<tr><td>Map 1</td><td><code class="r0c">(b.html, a.html)</code></td><td>target b</td><td class="r0">Reducer 1</td></tr>
+<tr><td>Map 1</td><td><code class="r1c">(c.html, a.html)</code></td><td>target c</td><td class="r1">Reducer 2</td></tr>
+<tr><td>Map 2</td><td><code class="r1c">(c.html, b.html)</code></td><td>target c</td><td class="r1">Reducer 2</td></tr>
+<tr><td>Map 3</td><td><code class="r0c">(a.html, c.html)</code></td><td>target a</td><td class="r0">Reducer 1</td></tr>
+<tr><td>Map 4</td><td><code class="r1c">(c.html, d.html)</code></td><td>target c</td><td class="r1">Reducer 2</td></tr>
+<tr><td>Map 4</td><td><code class="r0c">(b.html, d.html)</code></td><td>target b</td><td class="r0">Reducer 1</td></tr>
+</table>
+<figure><svg viewBox="0 0 914 370" role="img" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<marker id="m0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f63b5"/></marker>
+<marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c25e0a"/></marker>
+<marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1d7a4a"/></marker>
+<marker id="mg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5b6672"/></marker>
+</defs>
+<text x="76" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#1f4e8c" letter-spacing=".5">1 · INPUT</text>
+<text x="255" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#1f4e8c" letter-spacing=".5">2 · MAP OUTPUT</text>
+<text x="394" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#1f4e8c" letter-spacing=".5">3 · SHUFFLE</text>
+<text x="567" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#1f4e8c" letter-spacing=".5">4 · REDUCE INPUT</text>
+<text x="810" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#1f4e8c" letter-spacing=".5">5 · OUTPUT</text>
+<text x="394" y="37" text-anchor="middle" font-size="10.5" fill="#6b7683">partition by target</text>
+<text x="394" y="51" text-anchor="middle" font-size="10.5" fill="#6b7683">a, b → R1 · c, d → R2</text>
+<rect x="10.0" y="58.0" width="131.8" height="70.0" rx="8" fill="#f4f6f9" stroke="#9aa5b1" stroke-width="1.6"/>
+<text x="22.0" y="79.0" font-size="12.5" font-weight="700" fill="#1d232b">a.html</text>
+<text class="m" x="22.0" y="97.0" font-size="12" fill="#1d232b" xml:space="preserve" style="white-space:pre">links to b.html</text>
+<text class="m" x="22.0" y="115.0" font-size="12" fill="#1d232b" xml:space="preserve" style="white-space:pre">links to c.html</text>
+<rect x="185.8" y="58.0" width="138.8" height="70.0" rx="8" fill="#ffffff" stroke="#1d232b" stroke-width="1.6"/>
+<text x="197.8" y="79.0" font-size="12.5" font-weight="700" fill="#1d232b">Map 1</text>
+<text class="m" x="197.8" y="97.0" font-size="12" fill="#1f63b5" xml:space="preserve" style="white-space:pre">(b.html, a.html)</text>
+<text class="m" x="197.8" y="115.0" font-size="12" fill="#c25e0a" xml:space="preserve" style="white-space:pre">(c.html, a.html)</text>
+<path d="M141.8 93.0 L182.8 93.0" stroke="#5b6672" stroke-width="1.6" fill="none" marker-end="url(#mg)"/>
+<rect x="10.0" y="146.0" width="131.8" height="52.0" rx="8" fill="#f4f6f9" stroke="#9aa5b1" stroke-width="1.6"/>
+<text x="22.0" y="167.0" font-size="12.5" font-weight="700" fill="#1d232b">b.html</text>
+<text class="m" x="22.0" y="185.0" font-size="12" fill="#1d232b" xml:space="preserve" style="white-space:pre">links to c.html</text>
+<rect x="185.8" y="146.0" width="138.8" height="52.0" rx="8" fill="#ffffff" stroke="#1d232b" stroke-width="1.6"/>
+<text x="197.8" y="167.0" font-size="12.5" font-weight="700" fill="#1d232b">Map 2</text>
+<text class="m" x="197.8" y="185.0" font-size="12" fill="#c25e0a" xml:space="preserve" style="white-space:pre">(c.html, b.html)</text>
+<path d="M141.8 172.0 L182.8 172.0" stroke="#5b6672" stroke-width="1.6" fill="none" marker-end="url(#mg)"/>
+<rect x="10.0" y="216.0" width="131.8" height="52.0" rx="8" fill="#f4f6f9" stroke="#9aa5b1" stroke-width="1.6"/>
+<text x="22.0" y="237.0" font-size="12.5" font-weight="700" fill="#1d232b">c.html</text>
+<text class="m" x="22.0" y="255.0" font-size="12" fill="#1d232b" xml:space="preserve" style="white-space:pre">links to a.html</text>
+<rect x="185.8" y="216.0" width="138.8" height="52.0" rx="8" fill="#ffffff" stroke="#1d232b" stroke-width="1.6"/>
+<text x="197.8" y="237.0" font-size="12.5" font-weight="700" fill="#1d232b">Map 3</text>
+<text class="m" x="197.8" y="255.0" font-size="12" fill="#1f63b5" xml:space="preserve" style="white-space:pre">(a.html, c.html)</text>
+<path d="M141.8 242.0 L182.8 242.0" stroke="#5b6672" stroke-width="1.6" fill="none" marker-end="url(#mg)"/>
+<rect x="10.0" y="286.0" width="131.8" height="70.0" rx="8" fill="#f4f6f9" stroke="#9aa5b1" stroke-width="1.6"/>
+<text x="22.0" y="307.0" font-size="12.5" font-weight="700" fill="#1d232b">d.html</text>
+<text class="m" x="22.0" y="325.0" font-size="12" fill="#1d232b" xml:space="preserve" style="white-space:pre">links to c.html</text>
+<text class="m" x="22.0" y="343.0" font-size="12" fill="#1d232b" xml:space="preserve" style="white-space:pre">links to b.html</text>
+<rect x="185.8" y="286.0" width="138.8" height="70.0" rx="8" fill="#ffffff" stroke="#1d232b" stroke-width="1.6"/>
+<text x="197.8" y="307.0" font-size="12.5" font-weight="700" fill="#1d232b">Map 4</text>
+<text class="m" x="197.8" y="325.0" font-size="12" fill="#c25e0a" xml:space="preserve" style="white-space:pre">(c.html, d.html)</text>
+<text class="m" x="197.8" y="343.0" font-size="12" fill="#1f63b5" xml:space="preserve" style="white-space:pre">(b.html, d.html)</text>
+<path d="M141.8 321.0 L182.8 321.0" stroke="#5b6672" stroke-width="1.6" fill="none" marker-end="url(#mg)"/>
+<rect x="462.6" y="72.0" width="209.3" height="124.0" rx="8" fill="#e8f0fb" stroke="#1f63b5" stroke-width="1.6"/>
+<text x="474.6" y="93.0" font-size="12.5" font-weight="700" fill="#1f63b5">Reducer 1 · a, b</text>
+<text class="m" x="474.6" y="111.0" font-size="12" fill="#1d232b" xml:space="preserve" style="white-space:pre">a.html ←</text>
+<text class="m" x="474.6" y="129.0" font-size="12" fill="#1d232b" xml:space="preserve" style="white-space:pre">  [c.html]</text>
+<text class="m" x="474.6" y="147.0" font-size="12" fill="#1d232b" xml:space="preserve" style="white-space:pre">b.html ←</text>
+<text class="m" x="474.6" y="165.0" font-size="12" fill="#1d232b" xml:space="preserve" style="white-space:pre">  [a.html, d.html]</text>
+<text class="s" x="474.6" y="183.0" font-size="10.8" fill="#6b7683" xml:space="preserve" style="white-space:pre">3 pairs · reduce() × 2</text>
+<rect x="715.9" y="72.0" width="188.2" height="124.0" rx="8" fill="#ffffff" stroke="#9aa5b1" stroke-width="1.6"/>
+<text x="727.9" y="93.0" font-size="12.5" font-weight="700" fill="#1f63b5">Output 1</text>
+<text class="m" x="727.9" y="111.0" font-size="12" fill="#1d232b" xml:space="preserve" style="white-space:pre">a.html ← c.html</text>
+<text class="m" x="727.9" y="129.0" font-size="12" fill="#1d232b" xml:space="preserve" style="white-space:pre">b.html ← a.html, d.html</text>
+<path d="M671.9 134.0 L712.9 134.0" stroke="#5b6672" stroke-width="1.6" fill="none" marker-end="url(#mg)"/>
+<rect x="462.6" y="236.0" width="209.3" height="106.0" rx="8" fill="#fdf0e4" stroke="#c25e0a" stroke-width="1.6"/>
+<text x="474.6" y="257.0" font-size="12.5" font-weight="700" fill="#c25e0a">Reducer 2 · c, d</text>
+<text class="m" x="474.6" y="275.0" font-size="12" fill="#1d232b" xml:space="preserve" style="white-space:pre">c.html ←</text>
+<text class="m" x="474.6" y="293.0" font-size="12" fill="#1d232b" xml:space="preserve" style="white-space:pre">  [a.html, b.html, d.html]</text>
+<text class="s" x="474.6" y="311.0" font-size="10.8" fill="#6b7683" xml:space="preserve" style="white-space:pre">3 pairs · reduce() × 1</text>
+<text class="s" x="474.6" y="329.0" font-size="10.8" fill="#6b7683" xml:space="preserve" style="white-space:pre">no pair has key d.html</text>
+<rect x="715.9" y="236.0" width="188.2" height="106.0" rx="8" fill="#ffffff" stroke="#9aa5b1" stroke-width="1.6"/>
+<text x="727.9" y="257.0" font-size="12.5" font-weight="700" fill="#c25e0a">Output 2</text>
+<text class="m" x="727.9" y="275.0" font-size="12" fill="#1d232b" xml:space="preserve" style="white-space:pre">c.html ← a.html,</text>
+<text class="m" x="727.9" y="293.0" font-size="12" fill="#1d232b" xml:space="preserve" style="white-space:pre">         b.html, d.html</text>
+<text class="m" x="727.9" y="311.0" font-size="12" fill="#a3361f" xml:space="preserve" style="white-space:pre">d.html: not in output</text>
+<path d="M671.9 289.0 L712.9 289.0" stroke="#5b6672" stroke-width="1.6" fill="none" marker-end="url(#mg)"/>
+<path d="M324.6 93.0 C400.5 93.0 383.6 111.0 459.6 111.0" stroke="#1f63b5" stroke-width="1.8" fill="none" marker-end="url(#m0)"/>
+<path d="M324.6 251.0 C400.5 251.0 383.6 134.0 459.6 134.0" stroke="#1f63b5" stroke-width="1.8" fill="none" marker-end="url(#m0)"/>
+<path d="M324.6 339.0 C400.5 339.0 383.6 157.0 459.6 157.0" stroke="#1f63b5" stroke-width="1.8" fill="none" marker-end="url(#m0)"/>
+<path d="M324.6 111.0 C400.5 111.0 383.6 270.5 459.6 270.5" stroke="#c25e0a" stroke-width="1.8" fill="none" marker-end="url(#m1)"/>
+<path d="M324.6 181.0 C400.5 181.0 383.6 289.0 459.6 289.0" stroke="#c25e0a" stroke-width="1.8" fill="none" marker-end="url(#m1)"/>
+<path d="M324.6 321.0 C400.5 321.0 383.6 307.5 459.6 307.5" stroke="#c25e0a" stroke-width="1.8" fill="none" marker-end="url(#m1)"/>
+<text x="330.6" y="88.0" font-size="10.5" fill="#1f63b5" font-weight="700" stroke="#fbfcfd" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">1 pair</text>
+<text x="330.6" y="246.0" font-size="10.5" fill="#1f63b5" font-weight="700" stroke="#fbfcfd" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">1 pair</text>
+<text x="330.6" y="352.0" font-size="10.5" fill="#1f63b5" font-weight="700" stroke="#fbfcfd" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">1 pair</text>
+<text x="330.6" y="124.0" font-size="10.5" fill="#c25e0a" font-weight="700" stroke="#fbfcfd" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">1 pair</text>
+<text x="330.6" y="176.0" font-size="10.5" fill="#c25e0a" font-weight="700" stroke="#fbfcfd" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">1 pair</text>
+<text x="330.6" y="316.0" font-size="10.5" fill="#c25e0a" font-weight="700" stroke="#fbfcfd" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">1 pair</text>
+</svg>
+<figcaption><b>Figure Q2b.</b> Map flips every link around; the shuffle collects all the flipped pairs for one target in one place. c.html receives pairs from three different mappers, which is exactly why a shuffle is needed: no single mapper could know c.html has three backlinks.</figcaption></figure>
+<div class="exam"><span class="tag">Final output</span>
+<code>a.html ← c.html</code> · <code>b.html ← a.html, d.html</code> · <code>c.html ← a.html, b.html, d.html</code></div>
+<figure><svg viewBox="0 0 440 270" role="img" xmlns="http://www.w3.org/2000/svg" style="max-width:440px">
+<defs><marker id="lk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5b6672"/></marker></defs>
+<path d="M121.0 60.0 Q218.5 60.0 316.0 60.0" stroke="#5b6672" stroke-width="1.8" fill="none" marker-end="url(#lk)"/>
+<path d="M111.4 85.0 Q202.2 162.8 315.1 202.5" stroke="#5b6672" stroke-width="1.8" fill="none" marker-end="url(#lk)"/>
+<path d="M350.0 91.0 Q350.0 133.5 350.0 176.0" stroke="#5b6672" stroke-width="1.8" fill="none" marker-end="url(#lk)"/>
+<path d="M328.6 185.0 Q237.8 107.2 124.9 67.5" stroke="#5b6672" stroke-width="1.8" fill="none" marker-end="url(#lk)"/>
+<path d="M121.0 210.0 Q218.5 210.0 316.0 210.0" stroke="#5b6672" stroke-width="1.8" fill="none" marker-end="url(#lk)"/>
+<path d="M116.9 194.5 Q218.7 135.7 320.5 77.0" stroke="#5b6672" stroke-width="1.8" fill="none" marker-end="url(#lk)"/>
+<circle cx="90" cy="60" r="31" fill="#ffffff" stroke="#1d232b" stroke-width="1.6"/>
+<text class="m" x="90" y="64" text-anchor="middle" font-size="12.5" font-weight="700">a.html</text>
+<text x="90" y="21" text-anchor="middle" font-size="11" font-weight="700" fill="#1d7a4a">1 incoming</text>
+<circle cx="350" cy="60" r="31" fill="#ffffff" stroke="#1d232b" stroke-width="1.6"/>
+<text class="m" x="350" y="64" text-anchor="middle" font-size="12.5" font-weight="700">b.html</text>
+<text x="350" y="21" text-anchor="middle" font-size="11" font-weight="700" fill="#1d7a4a">2 incoming</text>
+<circle cx="350" cy="210" r="31" fill="#ffffff" stroke="#1d232b" stroke-width="1.6"/>
+<text class="m" x="350" y="214" text-anchor="middle" font-size="12.5" font-weight="700">c.html</text>
+<text x="350" y="259" text-anchor="middle" font-size="11" font-weight="700" fill="#1d7a4a">3 incoming</text>
+<circle cx="90" cy="210" r="31" fill="#ffffff" stroke="#1d232b" stroke-width="1.6"/>
+<text class="m" x="90" y="214" text-anchor="middle" font-size="12.5" font-weight="700">d.html</text>
+<text x="90" y="259" text-anchor="middle" font-size="11" font-weight="700" fill="#a3361f">0 incoming</text>
+</svg>
+<figcaption><b>Figure Q2c.</b> Check against the graph: count the arrows arriving at each page. The counts match the lengths of the output lists, and d.html has none.</figcaption></figure>
+
+<h4>(c) The missing page</h4>
+<div class="exam"><span class="tag">Exam answer</span>
+A key only exists if some map emits it. Nobody links to d.html, so no pair has key d.html, reduce is never called for it, and it vanishes from the output. <b>Fix:</b> for every page it reads, map also emits a marker pair <code>(sourceURL, SELF)</code>. Now every crawled page appears as a key at least once. Reduce drops the marker and emits the remaining sources, so d.html is output as <code>d.html ← (none)</code>.</div>
+
+<h4>(d) Popular pages</h4>
+<div class="exam"><span class="tag">Exam answer</span>
+c.html, with 3 incoming links. At web scale, a very popular page (say, a news homepage linked from millions of pages) is a <b>hot key</b>: one reduce call receives millions of values and that reducer becomes a straggler. Backup tasks <b>do not help</b>, because the backup must process the same huge list; the slowness is caused by the data, not the machine. If only the <i>number</i> of backlinks is needed, emit <code>(target, 1)</code> and use a sum combiner instead.</div>
+
+<h4>(e) Same program as the inverted index</h4>
+<div class="exam"><span class="tag">Exam answer</span>
+Both <b>invert a relation</b> "X contains Y" into "Y → list of X". Inverted index: document contains word, so map emits <code>(word, doc)</code>. Reverse link graph: page contains a link to target, so map emits <code>(target, page)</code>. In both, map swaps the pair, the shuffle groups by the new key, and reduce outputs the list.</div>
+<div class="pit"><span class="tag">Traps</span><ul>
+  <li>Emitting <code>(source, target)</code>: this just reproduces the input.</li>
+  <li>Showing d.html with an empty list without changing the program. Reduce is <b>never called</b> for a key nobody emitted.</li>
+  <li>Drawing one arrow per mapper to "the reducer". Map 1 and Map 4 each send pairs to <b>both</b> reducers.</li>
+</ul></div>
+</div></details>
+
+<h2 id="q3">Q3 · Term vector per host</h2>
+
+<p>A <b>term vector</b> summarises a document as a list of <i>(word, frequency)</i> pairs, for example <code>{cricket:2, match:1}</code> for "cricket match cricket". A term vector <b>per host</b> (per website) tells you what a whole site is about: add up the vectors of all its pages and keep only the frequent words.</p>
+<div class="cols2">
+  <div class="card"><div class="h">One document → one vector</div><span class="mono">"cricket match cricket"</span><br>→ <span class="chip">cricket:2</span><span class="chip">match:1</span></div>
+  <div class="card"><div class="h">One host → vectors added</div><span class="chip">cricket:2</span><span class="chip">match:1</span> + <span class="chip">cloud:1</span><span class="chip">cricket:1</span><br>→ <span class="chip">cricket:3</span><span class="chip">match:1</span><span class="chip">cloud:1</span></div>
+</div>
+<div class="q"><span class="tag">Q3 · Practice · 18 marks</span>
+Four crawled documents (URL → text): <code>news.pk/sports/1 → cricket match cricket</code> · <code>news.pk/tech/7 → cloud cricket</code> · <code>blog.io/a → cloud ai cloud</code> · <code>blog.io/b → ai data</code>. For every host, produce its term vector, <b>keeping only words whose total frequency on that host is at least 2</b>.
+<ol type="a">
+  <li>What is the intermediate key and why? Write map and reduce. <span class="marks">[4]</span></li>
+  <li>Show the flow with <b>4 Map instances</b> (one per document) and <b>2 Reduce instances</b>: news.pk goes to Reducer 1, blog.io goes to Reducer 2. Show how reduce adds the vectors. <span class="marks">[8]</span></li>
+  <li>A student adds a combiner that adds vectors <b>and</b> drops words with frequency &lt; 2. Using this input, show that the output becomes wrong. What is a safe combiner? <span class="marks">[3]</span></li>
+  <li>Give an alternative design that uses a composite key. What does it change? <span class="marks">[3]</span></li>
+</ol></div>
+<p class="hint">Before opening: one output line per <b>host</b>. Where does map get the host from?</p>
+<details class="sol"><summary>Show solution to Q3</summary><div class="in">
+<h4>(a) The key is the hostname</h4>
+<div class="exam"><span class="tag">Exam answer</span>
+We want one vector <b>per host</b>, so <b>k2 = hostname</b>, extracted from the document's URL (news.pk/sports/1 → news.pk). <b>v2 = that document's term vector.</b> The shuffle then delivers all the vectors of one host to one reduce call, which adds them.</div>
+<pre>map(url, contents):                      reduce(host, vectors):
+    host = hostname(url)                     total = {}
+    tv = {}                                  for each tv in vectors:
+    for each word w in contents:                 for each (w, n) in tv:
+        tv[w] = tv[w] + 1                            total[w] = total[w] + n
+    emit(host, tv)                           remove every w with total[w] &lt; 2
+                                             emit(host, total)</pre>
+
+<h4>(b) The flow</h4>
+<figure><svg viewBox="0 0 928 406" role="img" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<marker id="m0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f63b5"/></marker>
+<marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c25e0a"/></marker>
+<marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1d7a4a"/></marker>
+<marker id="mg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5b6672"/></marker>
+</defs>
+<text x="97" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#1f4e8c" letter-spacing=".5">1 · INPUT</text>
+<text x="319" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#1f4e8c" letter-spacing=".5">2 · MAP OUTPUT</text>
+<text x="478" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#1f4e8c" letter-spacing=".5">3 · SHUFFLE</text>
+<text x="638" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#1f4e8c" letter-spacing=".5">4 · REDUCE INPUT</text>
+<text x="845" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#1f4e8c" letter-spacing=".5">5 · OUTPUT</text>
+<text x="478" y="37" text-anchor="middle" font-size="10.5" fill="#6b7683">partition by hostname</text>
+<text x="478" y="51" text-anchor="middle" font-size="10.5" fill="#6b7683">news.pk → R1 · blog.io → R2</text>
+<rect x="10.0" y="58.0" width="174.0" height="70.0" rx="8" fill="#f4f6f9" stroke="#9aa5b1" stroke-width="1.6"/>
+<text x="22.0" y="79.0" font-size="12.5" font-weight="700" fill="#1d232b">news.pk/sports/1</text>
+<text class="m" x="22.0" y="97.0" font-size="12" fill="#1d232b" xml:space="preserve" style="white-space:pre">cricket match cricket</text>
+<rect x="228.0" y="58.0" width="181.1" height="70.0" rx="8" fill="#ffffff" stroke="#1d232b" stroke-width="1.6"/>
+<text x="240.0" y="79.0" font-size="12.5" font-weight="700" fill="#1d232b">Map 1 · host news.pk</text>
+<text class="m" x="240.0" y="97.0" font-size="12" fill="#1f63b5" xml:space="preserve" style="white-space:pre">(news.pk,</text>
+<text class="m" x="240.0" y="115.0" font-size="12" fill="#1f63b5" xml:space="preserve" style="white-space:pre"> {cricket:2, match:1})</text>
+<path d="M184.0 93.0 L225.0 93.0" stroke="#5b6672" stroke-width="1.6" fill="none" marker-end="url(#mg)"/>
+<rect x="10.0" y="146.0" width="174.0" height="70.0" rx="8" fill="#f4f6f9" stroke="#9aa5b1" stroke-width="1.6"/>
+<text x="22.0" y="167.0" font-size="12.5" font-weight="700" fill="#1d232b">news.pk/tech/7</text>
+<text class="m" x="22.0" y="185.0" font-size="12" fill="#1d232b" xml:space="preserve" style="white-space:pre">cloud cricket</text>
+<rect x="228.0" y="146.0" width="181.1" height="70.0" rx="8" fill="#ffffff" stroke="#1d232b" stroke-width="1.6"/>
+<text x="240.0" y="167.0" font-size="12.5" font-weight="700" fill="#1d232b">Map 2 · host news.pk</text>
+<text class="m" x="240.0" y="185.0" font-size="12" fill="#1f63b5" xml:space="preserve" style="white-space:pre">(news.pk,</text>
+<text class="m" x="240.0" y="203.0" font-size="12" fill="#1f63b5" xml:space="preserve" style="white-space:pre"> {cloud:1, cricket:1})</text>
+<path d="M184.0 181.0 L225.0 181.0" stroke="#5b6672" stroke-width="1.6" fill="none" marker-end="url(#mg)"/>
+<rect x="10.0" y="234.0" width="174.0" height="70.0" rx="8" fill="#f4f6f9" stroke="#9aa5b1" stroke-width="1.6"/>
+<text x="22.0" y="255.0" font-size="12.5" font-weight="700" fill="#1d232b">blog.io/a</text>
+<text class="m" x="22.0" y="273.0" font-size="12" fill="#1d232b" xml:space="preserve" style="white-space:pre">cloud ai cloud</text>
+<rect x="228.0" y="234.0" width="181.1" height="70.0" rx="8" fill="#ffffff" stroke="#1d232b" stroke-width="1.6"/>
+<text x="240.0" y="255.0" font-size="12.5" font-weight="700" fill="#1d232b">Map 3 · host blog.io</text>
+<text class="m" x="240.0" y="273.0" font-size="12" fill="#c25e0a" xml:space="preserve" style="white-space:pre">(blog.io,</text>
+<text class="m" x="240.0" y="291.0" font-size="12" fill="#c25e0a" xml:space="preserve" style="white-space:pre"> {cloud:2, ai:1})</text>
+<path d="M184.0 269.0 L225.0 269.0" stroke="#5b6672" stroke-width="1.6" fill="none" marker-end="url(#mg)"/>
+<rect x="10.0" y="322.0" width="174.0" height="70.0" rx="8" fill="#f4f6f9" stroke="#9aa5b1" stroke-width="1.6"/>
+<text x="22.0" y="343.0" font-size="12.5" font-weight="700" fill="#1d232b">blog.io/b</text>
+<text class="m" x="22.0" y="361.0" font-size="12" fill="#1d232b" xml:space="preserve" style="white-space:pre">ai data</text>
+<rect x="228.0" y="322.0" width="181.1" height="70.0" rx="8" fill="#ffffff" stroke="#1d232b" stroke-width="1.6"/>
+<text x="240.0" y="343.0" font-size="12.5" font-weight="700" fill="#1d232b">Map 4 · host blog.io</text>
+<text class="m" x="240.0" y="361.0" font-size="12" fill="#c25e0a" xml:space="preserve" style="white-space:pre">(blog.io,</text>
+<text class="m" x="240.0" y="379.0" font-size="12" fill="#c25e0a" xml:space="preserve" style="white-space:pre"> {ai:1, data:1})</text>
+<path d="M184.0 357.0 L225.0 357.0" stroke="#5b6672" stroke-width="1.6" fill="none" marker-end="url(#mg)"/>
+<rect x="547.1" y="99.0" width="181.1" height="106.0" rx="8" fill="#e8f0fb" stroke="#1f63b5" stroke-width="1.6"/>
+<text x="559.1" y="120.0" font-size="12.5" font-weight="700" fill="#1f63b5">Reducer 1 · news.pk</text>
+<text class="m" x="559.1" y="138.0" font-size="12" fill="#1d232b" xml:space="preserve" style="white-space:pre">news.pk ←</text>
+<text class="m" x="559.1" y="156.0" font-size="12" fill="#1d232b" xml:space="preserve" style="white-space:pre">  {cricket:2, match:1}</text>
+<text class="m" x="559.1" y="174.0" font-size="12" fill="#1d232b" xml:space="preserve" style="white-space:pre">  {cloud:1, cricket:1}</text>
+<text class="s" x="559.1" y="192.0" font-size="10.8" fill="#6b7683" xml:space="preserve" style="white-space:pre">1 key · reduce() × 1</text>
+<rect x="772.2" y="99.0" width="145.8" height="106.0" rx="8" fill="#ffffff" stroke="#9aa5b1" stroke-width="1.6"/>
+<text x="784.2" y="120.0" font-size="12.5" font-weight="700" fill="#1f63b5">Output 1</text>
+<text class="m" x="784.2" y="138.0" font-size="12" fill="#1d232b" xml:space="preserve" style="white-space:pre">news.pk →</text>
+<text class="m" x="784.2" y="156.0" font-size="12" fill="#1d232b" xml:space="preserve" style="white-space:pre">  {cricket:3}</text>
+<path d="M728.2 152.0 L769.2 152.0" stroke="#5b6672" stroke-width="1.6" fill="none" marker-end="url(#mg)"/>
+<rect x="547.1" y="245.0" width="181.1" height="106.0" rx="8" fill="#fdf0e4" stroke="#c25e0a" stroke-width="1.6"/>
+<text x="559.1" y="266.0" font-size="12.5" font-weight="700" fill="#c25e0a">Reducer 2 · blog.io</text>
+<text class="m" x="559.1" y="284.0" font-size="12" fill="#1d232b" xml:space="preserve" style="white-space:pre">blog.io ←</text>
+<text class="m" x="559.1" y="302.0" font-size="12" fill="#1d232b" xml:space="preserve" style="white-space:pre">  {cloud:2, ai:1}</text>
+<text class="m" x="559.1" y="320.0" font-size="12" fill="#1d232b" xml:space="preserve" style="white-space:pre">  {ai:1, data:1}</text>
+<text class="s" x="559.1" y="338.0" font-size="10.8" fill="#6b7683" xml:space="preserve" style="white-space:pre">1 key · reduce() × 1</text>
+<rect x="772.2" y="245.0" width="145.8" height="106.0" rx="8" fill="#ffffff" stroke="#9aa5b1" stroke-width="1.6"/>
+<text x="784.2" y="266.0" font-size="12.5" font-weight="700" fill="#c25e0a">Output 2</text>
+<text class="m" x="784.2" y="284.0" font-size="12" fill="#1d232b" xml:space="preserve" style="white-space:pre">blog.io →</text>
+<text class="m" x="784.2" y="302.0" font-size="12" fill="#1d232b" xml:space="preserve" style="white-space:pre">  {cloud:2, ai:2}</text>
+<path d="M728.2 298.0 L769.2 298.0" stroke="#5b6672" stroke-width="1.6" fill="none" marker-end="url(#mg)"/>
+<path d="M409.1 102.0 C485.0 102.0 468.2 139.7 544.1 139.7" stroke="#1f63b5" stroke-width="1.8" fill="none" marker-end="url(#m0)"/>
+<path d="M409.1 190.0 C485.0 190.0 468.2 164.3 544.1 164.3" stroke="#1f63b5" stroke-width="1.8" fill="none" marker-end="url(#m0)"/>
+<path d="M409.1 278.0 C485.0 278.0 468.2 285.7 544.1 285.7" stroke="#c25e0a" stroke-width="1.8" fill="none" marker-end="url(#m1)"/>
+<path d="M409.1 366.0 C485.0 366.0 468.2 310.3 544.1 310.3" stroke="#c25e0a" stroke-width="1.8" fill="none" marker-end="url(#m1)"/>
+<text x="415.1" y="97.0" font-size="10.5" fill="#1f63b5" font-weight="700" stroke="#fbfcfd" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">2 vectors</text>
+<text x="415.1" y="185.0" font-size="10.5" fill="#1f63b5" font-weight="700" stroke="#fbfcfd" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">2 vectors</text>
+<text x="415.1" y="273.0" font-size="10.5" fill="#c25e0a" font-weight="700" stroke="#fbfcfd" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">2 vectors</text>
+<text x="415.1" y="361.0" font-size="10.5" fill="#c25e0a" font-weight="700" stroke="#fbfcfd" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">2 vectors</text>
+</svg>
+<figcaption><b>Figure Q3.</b> Each mapper turns one document into one (host, vector) pair. Both news.pk vectors meet at Reducer 1 and both blog.io vectors at Reducer 2. Reduce adds them and drops rare words.</figcaption></figure>
+<table>
+  <tr><th>Host</th><th>Word</th><th>From each document</th><th>Total</th><th>Total ≥ 2?</th></tr>
+  <tr><td rowspan="3" class="r0">news.pk</td><td>cricket</td><td>2 + 1</td><td>3</td><td class="okc">keep</td></tr>
+  <tr><td>match</td><td>1</td><td>1</td><td class="badc">drop</td></tr>
+  <tr><td>cloud</td><td>1</td><td>1</td><td class="badc">drop</td></tr>
+  <tr><td rowspan="3" class="r1">blog.io</td><td>cloud</td><td>2</td><td>2</td><td class="okc">keep</td></tr>
+  <tr><td>ai</td><td>1 + 1</td><td>2</td><td class="okc">keep</td></tr>
+  <tr><td>data</td><td>1</td><td>1</td><td class="badc">drop</td></tr>
+</table>
+<div class="exam"><span class="tag">Final output</span><code>news.pk → {cricket:3}</code> · <code>blog.io → {cloud:2, ai:2}</code></div>
+
+<h4>(c) The broken combiner</h4>
+<div class="cols2">
+  <div class="card bad"><div class="h" style="color:var(--warn)">Combiner adds AND drops rare words ✗</div>
+    Map 3: <span class="chip">cloud:2</span><span class="chip">ai:1</span> → drops ai → <span class="chip">cloud:2</span><br>
+    Map 4: <span class="chip">ai:1</span><span class="chip">data:1</span> → drops both → <span class="chip">{ }</span><br>
+    Reducer: <b>blog.io → {cloud:2}</b>, so <b>ai is lost</b> even though its true total is 2.</div>
+  <div class="card good"><div class="h" style="color:var(--ok)">Combiner only adds ✓</div>
+    Each mapper adds the vectors of the documents it processed, for the same host, and drops nothing.<br>
+    Reducer: <b>blog.io → {cloud:2, ai:2}</b>, which is correct. The threshold is applied only once, in reduce, where the totals are complete.</div>
+</div>
+<div class="exam"><span class="tag">Exam answer</span>
+A word that is rare on <i>each</i> mapper can still be frequent <i>overall</i>: ai has 1 + 1 = 2. A combiner only sees one mapper's partial counts, so dropping words there throws away data the reducer needed. Adding vectors is commutative and associative, so <b>a combiner that only adds is safe</b>; the filter must stay in reduce. (In a real job each map task processes thousands of pages from the same host, so this combiner saves a lot of shuffle traffic.)</div>
+
+<h4>(d) Composite-key alternative</h4>
+<div class="exam"><span class="tag">Exam answer</span>
+Map emits <code>((host, word), 1)</code> for every word. Reduce sums and outputs the pair if the total is at least 2: <code>(news.pk, cricket) 3</code>, <code>(blog.io, cloud) 2</code>, <code>(blog.io, ai) 2</code>. This is word count with a two-part key, and a sum combiner works. The difference: the output is one row per (host, word) instead of one vector per host. If the partitioner uses <i>only the host part</i> of the key, all of a host's rows land in the same sorted output file, next to each other.</div>
+<div class="pit"><span class="tag">Traps</span><ul>
+  <li>Using the full URL as the key: you get one vector per <i>page</i>, not per host.</li>
+  <li>Using the word as the key: you get, for each word, which hosts use it. That's the wrong grouping.</li>
+  <li>Filtering in the combiner: as shown in (c), partial counts can't tell you what's rare overall.</li>
+</ul></div>
+</div></details>
+
+<h2 id="q4">Q4 · Distributed sort</h2>
+
+<p>Sorting looks like the opposite of what MapReduce does: there's nothing to add up. But the framework <b>already sorts</b> every reducer's input by key during the shuffle. So a sort job writes almost no code: map pulls out the key, reduce copies the records through unchanged, and the only real decision is <b>which reducer gets which range of keys</b>.</p>
+<div class="q"><span class="tag">Q4 · Practice · 18 marks</span>
+Nine records are stored in three splits. Each record <code>rK</code> has sort key K (the rest of the record is omitted): <code>Split 1 → 47 12 85</code> · <code>Split 2 → 33 91 5</code> · <code>Split 3 → 60 28 74</code>. Sort all records by key using 3 map tasks and 2 reduce tasks.
+<ol type="a">
+  <li>Write map and reduce. Why is reduce the identity function, and who actually does the sorting? <span class="marks">[3]</span></li>
+  <li>With the <b>default hash partitioner</b> (use <code>key mod 2</code> as a stand-in for the hash), what are the two output files? Is the result sorted? <span class="marks">[3]</span></li>
+  <li>Now use a <b>range partitioner</b>: key &lt; 50 → Reducer 1, key ≥ 50 → Reducer 2. Show the full flow and the output. <span class="marks">[7]</span></li>
+  <li>How should the split point (50) be chosen for a real data set? What happens if almost every key is below 50? <span class="marks">[3]</span></li>
+  <li>The paper sorts 10<sup>10</sup> records of 100 bytes with 64 MB splits. Compute M. Why can't a combiner reduce the shuffle traffic for sort? <span class="marks">[2]</span></li>
+</ol></div>
+<p class="hint">Before opening: in a sort, what must be true about every key in file 1 compared with every key in file 2?</p>
+<details class="sol"><summary>Show solution to Q4</summary><div class="in">
+<h4>(a) Identity code</h4>
+<pre>map(offset, record):                     reduce(key, records):        # identity
+    key = extractKey(record)                 for each r in records:
+    emit(key, record)                            emit(key, r)
+
+partition(key):  return 1 if key &lt; 50 else 2     # range partitioner (part c)</pre>
+<div class="exam"><span class="tag">Exam answer</span>
+The framework sorts each reducer's input by key during the shuffle, and the paper guarantees that within a partition, keys are processed in increasing order (the <b>ordering guarantee</b>). So each reducer's output file is already sorted; reduce has nothing left to do except copy the records out. The sorting is done by the <b>framework</b>, not by user code.</div>
+
+<h4>(b) Default hash partitioning: sorted files, unsorted result</h4>
+<div class="cols3">
+  <div class="card b0"><div class="h">part-1 (even keys)</div><span class="mono">12 28 60 74</span></div>
+  <div class="card b1"><div class="h">part-2 (odd keys)</div><span class="mono">5 33 47 85 91</span></div>
+  <div class="card bad"><div class="h" style="color:var(--warn)">part-1 then part-2</div><span class="mono">12 28 60 74 <b>5</b> 33 47 85 91</span> ✗</div>
+</div>
+<div class="exam"><span class="tag">Exam answer</span>
+Each file is sorted, but <b>the files overlap in range</b> (part-1 contains 74, part-2 contains 5), so putting them together is not sorted. You would need an extra merge step, or R = 1, which gives up parallel reducing. Hash partitioning spreads keys evenly but scatters neighbouring keys across files.</div>
+
+<h4>(c) Range partitioning: the full flow</h4>
+<figure><svg viewBox="0 0 795 372" role="img" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<marker id="m0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f63b5"/></marker>
+<marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c25e0a"/></marker>
+<marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1d7a4a"/></marker>
+<marker id="mg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5b6672"/></marker>
+</defs>
+<text x="69" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#1f4e8c" letter-spacing=".5">1 · INPUT</text>
+<text x="231" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#1f4e8c" letter-spacing=".5">2 · MAP OUTPUT</text>
+<text x="359" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#1f4e8c" letter-spacing=".5">3 · SHUFFLE</text>
+<text x="526" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#1f4e8c" letter-spacing=".5">4 · REDUCE INPUT</text>
+<text x="726" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#1f4e8c" letter-spacing=".5">5 · OUTPUT</text>
+<text x="359" y="37" text-anchor="middle" font-size="10.5" fill="#6b7683">RANGE partitioner</text>
+<text x="359" y="51" text-anchor="middle" font-size="10.5" fill="#6b7683">key &lt; 50 → R1 · key ≥ 50 → R2</text>
+<rect x="10.0" y="58.0" width="118.0" height="88.0" rx="8" fill="#f4f6f9" stroke="#9aa5b1" stroke-width="1.6"/>
+<text x="22.0" y="79.0" font-size="12.5" font-weight="700" fill="#1d232b">Split 1</text>
+<text class="m" x="22.0" y="97.0" font-size="12" fill="#1d232b" xml:space="preserve" style="white-space:pre">47  12  85</text>
+<rect x="172.0" y="58.0" width="118.0" height="88.0" rx="8" fill="#ffffff" stroke="#1d232b" stroke-width="1.6"/>
+<text x="184.0" y="79.0" font-size="12.5" font-weight="700" fill="#1d232b">Map 1</text>
+<text class="m" x="184.0" y="97.0" font-size="12" fill="#1f63b5" xml:space="preserve" style="white-space:pre">(47, r47)</text>
+<text class="m" x="184.0" y="115.0" font-size="12" fill="#1f63b5" xml:space="preserve" style="white-space:pre">(12, r12)</text>
+<text class="m" x="184.0" y="133.0" font-size="12" fill="#c25e0a" xml:space="preserve" style="white-space:pre">(85, r85)</text>
+<path d="M128.0 102.0 L169.0 102.0" stroke="#5b6672" stroke-width="1.6" fill="none" marker-end="url(#mg)"/>
+<rect x="10.0" y="164.0" width="118.0" height="88.0" rx="8" fill="#f4f6f9" stroke="#9aa5b1" stroke-width="1.6"/>
+<text x="22.0" y="185.0" font-size="12.5" font-weight="700" fill="#1d232b">Split 2</text>
+<text class="m" x="22.0" y="203.0" font-size="12" fill="#1d232b" xml:space="preserve" style="white-space:pre">33  91  5</text>
+<rect x="172.0" y="164.0" width="118.0" height="88.0" rx="8" fill="#ffffff" stroke="#1d232b" stroke-width="1.6"/>
+<text x="184.0" y="185.0" font-size="12.5" font-weight="700" fill="#1d232b">Map 2</text>
+<text class="m" x="184.0" y="203.0" font-size="12" fill="#1f63b5" xml:space="preserve" style="white-space:pre">(33, r33)</text>
+<text class="m" x="184.0" y="221.0" font-size="12" fill="#c25e0a" xml:space="preserve" style="white-space:pre">(91, r91)</text>
+<text class="m" x="184.0" y="239.0" font-size="12" fill="#1f63b5" xml:space="preserve" style="white-space:pre">(5, r5)</text>
+<path d="M128.0 208.0 L169.0 208.0" stroke="#5b6672" stroke-width="1.6" fill="none" marker-end="url(#mg)"/>
+<rect x="10.0" y="270.0" width="118.0" height="88.0" rx="8" fill="#f4f6f9" stroke="#9aa5b1" stroke-width="1.6"/>
+<text x="22.0" y="291.0" font-size="12.5" font-weight="700" fill="#1d232b">Split 3</text>
+<text class="m" x="22.0" y="309.0" font-size="12" fill="#1d232b" xml:space="preserve" style="white-space:pre">60  28  74</text>
+<rect x="172.0" y="270.0" width="118.0" height="88.0" rx="8" fill="#ffffff" stroke="#1d232b" stroke-width="1.6"/>
+<text x="184.0" y="291.0" font-size="12.5" font-weight="700" fill="#1d232b">Map 3</text>
+<text class="m" x="184.0" y="309.0" font-size="12" fill="#c25e0a" xml:space="preserve" style="white-space:pre">(60, r60)</text>
+<text class="m" x="184.0" y="327.0" font-size="12" fill="#1f63b5" xml:space="preserve" style="white-space:pre">(28, r28)</text>
+<text class="m" x="184.0" y="345.0" font-size="12" fill="#c25e0a" xml:space="preserve" style="white-space:pre">(74, r74)</text>
+<path d="M128.0 314.0 L169.0 314.0" stroke="#5b6672" stroke-width="1.6" fill="none" marker-end="url(#mg)"/>
+<rect x="428.0" y="73.0" width="195.2" height="124.0" rx="8" fill="#e8f0fb" stroke="#1f63b5" stroke-width="1.6"/>
+<text x="440.0" y="94.0" font-size="12.5" font-weight="700" fill="#1f63b5">Reducer 1 · keys &lt; 50</text>
+<text class="m" x="440.0" y="112.0" font-size="12" fill="#1d232b" xml:space="preserve" style="white-space:pre">sorted by the framework:</text>
+<text class="m" x="440.0" y="130.0" font-size="12" fill="#1d232b" xml:space="preserve" style="white-space:pre">(5,r5) (12,r12)</text>
+<text class="m" x="440.0" y="148.0" font-size="12" fill="#1d232b" xml:space="preserve" style="white-space:pre">(28,r28) (33,r33)</text>
+<text class="m" x="440.0" y="166.0" font-size="12" fill="#1d232b" xml:space="preserve" style="white-space:pre">(47,r47)</text>
+<text class="s" x="440.0" y="184.0" font-size="10.8" fill="#6b7683" xml:space="preserve" style="white-space:pre">5 pairs</text>
+<rect x="667.2" y="73.0" width="118.0" height="124.0" rx="8" fill="#ffffff" stroke="#9aa5b1" stroke-width="1.6"/>
+<text x="679.2" y="94.0" font-size="12.5" font-weight="700" fill="#1f63b5">part-1</text>
+<text class="m" x="679.2" y="112.0" font-size="12" fill="#1d232b" xml:space="preserve" style="white-space:pre">5 12 28 33 47</text>
+<path d="M623.2 135.0 L664.2 135.0" stroke="#5b6672" stroke-width="1.6" fill="none" marker-end="url(#mg)"/>
+<rect x="428.0" y="237.0" width="195.2" height="106.0" rx="8" fill="#fdf0e4" stroke="#c25e0a" stroke-width="1.6"/>
+<text x="440.0" y="258.0" font-size="12.5" font-weight="700" fill="#c25e0a">Reducer 2 · keys ≥ 50</text>
+<text class="m" x="440.0" y="276.0" font-size="12" fill="#1d232b" xml:space="preserve" style="white-space:pre">sorted by the framework:</text>
+<text class="m" x="440.0" y="294.0" font-size="12" fill="#1d232b" xml:space="preserve" style="white-space:pre">(60,r60) (74,r74)</text>
+<text class="m" x="440.0" y="312.0" font-size="12" fill="#1d232b" xml:space="preserve" style="white-space:pre">(85,r85) (91,r91)</text>
+<text class="s" x="440.0" y="330.0" font-size="10.8" fill="#6b7683" xml:space="preserve" style="white-space:pre">4 pairs</text>
+<rect x="667.2" y="237.0" width="118.0" height="106.0" rx="8" fill="#ffffff" stroke="#9aa5b1" stroke-width="1.6"/>
+<text x="679.2" y="258.0" font-size="12.5" font-weight="700" fill="#c25e0a">part-2</text>
+<text class="m" x="679.2" y="276.0" font-size="12" fill="#1d232b" xml:space="preserve" style="white-space:pre">60 74 85 91</text>
+<path d="M623.2 290.0 L664.2 290.0" stroke="#5b6672" stroke-width="1.6" fill="none" marker-end="url(#mg)"/>
+<path d="M290.0 102.0 C365.9 102.0 349.1 112.0 425.0 112.0" stroke="#1f63b5" stroke-width="1.8" fill="none" marker-end="url(#m0)"/>
+<path d="M290.0 217.0 C365.9 217.0 349.1 135.0 425.0 135.0" stroke="#1f63b5" stroke-width="1.8" fill="none" marker-end="url(#m0)"/>
+<path d="M290.0 323.0 C365.9 323.0 349.1 158.0 425.0 158.0" stroke="#1f63b5" stroke-width="1.8" fill="none" marker-end="url(#m0)"/>
+<path d="M290.0 129.0 C365.9 129.0 349.1 271.5 425.0 271.5" stroke="#c25e0a" stroke-width="1.8" fill="none" marker-end="url(#m1)"/>
+<path d="M290.0 233.0 C365.9 233.0 349.1 290.0 425.0 290.0" stroke="#c25e0a" stroke-width="1.8" fill="none" marker-end="url(#m1)"/>
+<path d="M290.0 339.0 C365.9 339.0 349.1 308.5 425.0 308.5" stroke="#c25e0a" stroke-width="1.8" fill="none" marker-end="url(#m1)"/>
+<text x="296.0" y="97.0" font-size="10.5" fill="#1f63b5" font-weight="700" stroke="#fbfcfd" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">2 pairs</text>
+<text x="296.0" y="212.0" font-size="10.5" fill="#1f63b5" font-weight="700" stroke="#fbfcfd" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">2 pairs</text>
+<text x="296.0" y="318.0" font-size="10.5" fill="#1f63b5" font-weight="700" stroke="#fbfcfd" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">1 pair</text>
+<text x="296.0" y="142.0" font-size="10.5" fill="#c25e0a" font-weight="700" stroke="#fbfcfd" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">1 pair</text>
+<text x="296.0" y="246.0" font-size="10.5" fill="#c25e0a" font-weight="700" stroke="#fbfcfd" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">1 pair</text>
+<text x="296.0" y="352.0" font-size="10.5" fill="#c25e0a" font-weight="700" stroke="#fbfcfd" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">2 pairs</text>
+</svg>
+<figcaption><b>Figure Q4.</b> Map just tags each record with its key. The range partitioner sends small keys to Reducer 1 and large keys to Reducer 2. The framework's sort puts each reducer's keys in order, and reduce copies them out.</figcaption></figure>
+<div class="exam"><span class="tag">Exam answer</span>
+part-1 = <code>5 12 28 33 47</code>, part-2 = <code>60 74 85 91</code>. Each file is sorted <b>and</b> every key in part-1 is smaller than every key in part-2, so reading part-1 then part-2 gives the full sorted order <code>5 12 28 33 47 60 74 85 91</code>. The load is also balanced: 5 records versus 4.</div>
+
+<h4>(d) Choosing split points</h4>
+<div class="exam"><span class="tag">Exam answer</span>
+Split points should divide the data into <b>equal-sized</b> ranges, not equal-width ranges. For a general sort you first run a quick <b>sampling pass</b>: read a small random sample of keys, sort the sample, and choose the R − 1 split points that cut it into equal parts. (The paper's benchmark partitioner had the key distribution built in, and the paper says a general sort would add exactly this sampling pre-pass.) If almost every key is below 50, Reducer 1 gets nearly all the data and Reducer 2 sits idle. The output is still correct, but the job loses its parallelism and Reducer 1 becomes a straggler.</div>
+
+<h4>(e) Paper numbers</h4>
+<div class="exam"><span class="tag">Exam answer</span>
+10<sup>10</sup> × 100 B = 10<sup>12</sup> B ≈ 1 TB. 10<sup>12</sup> ÷ 64 MB (2<sup>26</sup> B) ≈ 14,901, so <b>M ≈ 15,000</b> (the paper used M = 15,000 and R = 4,000; the job took 891 s). A combiner can't help because there is <b>nothing to aggregate</b>: every record must reach the output unchanged, so the shuffle moves the whole 1 TB.</div>
+<div class="pit"><span class="tag">Traps</span><ul>
+  <li>Writing a sort routine inside reduce. The framework already sorted the input; reduce is the identity.</li>
+  <li>Saying the hash-partitioned output is "sorted". It's sorted <b>within each file</b> only.</li>
+  <li>Choosing split points by value range (0–50, 50–100) without looking at the data. Use sampling so the reducers get equal amounts.</li>
+</ul></div>
+</div></details>
+
+<h2 id="q5">Q5 · The design pattern: choose the key</h2>
+
+<p>All four programs above are the same three steps. Only one decision changes between them: <b>what the intermediate key is</b>. The shuffle groups by key, so <b>the key you choose decides which records end up together</b>, and therefore what reduce can compute.</p>
+<figure>
+<div class="lbl sans" style="font-size:9pt;font-weight:700;color:var(--muted);letter-spacing:.4px;text-transform:uppercase;margin-bottom:6px">Six web-log records (user, page)</div>
+<div style="margin-bottom:12px"><span class="chip">(u1, /home)</span><span class="chip">(u2, /cart)</span><span class="chip">(u1, /cart)</span><span class="chip">(u3, /home)</span><span class="chip">(u2, /home)</span><span class="chip">(u1, /pay)</span></div>
+<div class="cols2">
+  <div class="card b0"><div class="h">Key = page → "hits per page"</div>
+    <span class="mono">/home ← [u1, u3, u2]</span> → 3<br><span class="mono">/cart ← [u2, u1]</span> → 2<br><span class="mono">/pay&nbsp; ← [u1]</span> → 1</div>
+  <div class="card b1"><div class="h">Key = user → "pages per user"</div>
+    <span class="mono">u1 ← [/home, /cart, /pay]</span><br><span class="mono">u2 ← [/cart, /home]</span><br><span class="mono">u3 ← [/home]</span></div>
+</div>
+<figcaption><b>Figure Q5.</b> The same six records, grouped by two different keys, answer two different questions. Nothing else in the job changes.</figcaption>
+</figure>
+<div class="note"><span class="tag">The rule</span>
+<p><b>Key</b> = the thing the output has <i>one answer per</i>. <b>Value</b> = the smallest piece of information reduce needs to build that answer. If the answer is a sum, max, min or count, a combiner is usually allowed. If it's an average, combine (sum, count) and divide only in reduce.</p></div>
+
+<div class="q"><span class="tag">Q5 · Practice · 14 marks (2 each)</span>
+For each task, give the intermediate key k2, the value v2, what reduce does, and whether a combiner can be used.
+<ol type="a">
+  <li>Number of visits to each URL, from web-server logs.</li>
+  <li>Total bytes downloaded by each user, from logs of <code>(user, file, bytes)</code>.</li>
+  <li>Average order value per country, from orders <code>(orderID, country, amount)</code>.</li>
+  <li>Find all groups of anagrams in a dictionary (e.g. listen, silent, enlist).</li>
+  <li>Distributed grep: output every line in a huge log that contains "ERROR".</li>
+  <li>Count every pair of adjacent words (bigrams) in a corpus, e.g. "big data" appears 40 times.</li>
+  <li>For each word, the <b>number of documents</b> that contain it (document frequency).</li>
+</ol></div>
+<details class="sol"><summary>Show solution to Q5</summary><div class="in">
+<table>
+  <tr><th>Task</th><th>Key k2</th><th>Value v2</th><th>Reduce</th><th>Combiner?</th></tr>
+  <tr><td>(a) visits per URL</td><td>URL</td><td>1</td><td>sum</td><td class="okc">✓ sum</td></tr>
+  <tr><td>(b) bytes per user</td><td>user</td><td>bytes</td><td>sum</td><td class="okc">✓ sum</td></tr>
+  <tr><td>(c) average order per country</td><td>country</td><td>(amount, 1)</td><td>add both parts, then divide sum ÷ count</td><td class="okc">✓ only as (sum, count)</td></tr>
+  <tr><td>(d) anagram groups</td><td>the word's letters sorted: listen → <code>eilnst</code></td><td>the word</td><td>output the list if it has 2 or more words</td><td>not needed</td></tr>
+  <tr><td>(e) distributed grep</td><td>the matching line (map emits only lines that match)</td><td>empty</td><td>identity: copy through</td><td>not needed; R = 1 is fine</td></tr>
+  <tr><td>(f) bigram count</td><td>composite <code>(w1, w2)</code></td><td>1</td><td>sum</td><td class="okc">✓ sum</td></tr>
+  <tr><td>(g) document frequency</td><td>word</td><td>docID</td><td>count the <b>distinct</b> docIDs</td><td>✓ only to remove duplicates; ✗ if it counts</td></tr>
+</table>
+<div class="exam"><span class="tag">Why these keys</span><ul>
+  <li><b>(c)</b> An average of averages is wrong when groups differ in size. Carrying (sum, count) lets partial results be added safely.</li>
+  <li><b>(d)</b> Anagrams have the same letters, so sorting the letters gives every anagram the <i>same key</i>. The shuffle then puts them together automatically. This is the cleverest key on the list.</li>
+  <li><b>(e)</b> Grep has nothing to group: map does all the work (filtering), and reduce just copies. The paper describes grep exactly this way.</li>
+  <li><b>(f)</b> A key can have several parts. Grouping by <code>(w1, w2)</code> counts pairs the same way word count counts single words.</li>
+  <li><b>(g)</b> If a combiner turned <code>(the, D1) (the, D1) (the, D2)</code> into <code>(the, 2)</code>, reduce couldn't tell which documents were already counted on other mappers. It must emit distinct docIDs, not counts.</li>
+</ul></div>
+<div class="pit"><span class="tag">Traps</span><ul>
+  <li>Choosing the key from what's in the <i>input</i> instead of what the <i>output</i> is grouped by.</li>
+  <li>Putting the answer in the key, e.g. key = count. The key is what you group by; the answer is computed in reduce.</li>
+</ul></div>
+</div></details>
+
+<h2 id="sum">All four programs side by side</h2>
+
+<table>
+  <tr><th>Program</th><th>map emits (k2, v2)</th><th>Key = one answer per…</th><th>reduce</th><th>Partitioner</th><th>Combiner</th><th>Main risk</th></tr>
+  <tr><td><b>Word count</b> (reference)</td><td><code>(word, 1)</code></td><td>word</td><td>sum</td><td>hash</td><td class="okc">✓ sum</td><td>—</td></tr>
+  <tr><td><b>Inverted index</b></td><td><code>(word, docID)</code></td><td>word</td><td>sort + remove duplicate docIDs</td><td>hash</td><td class="okc">✓ remove duplicates</td><td>very common words give huge lists</td></tr>
+  <tr><td><b>Reverse link graph</b></td><td><code>(target, source)</code></td><td>target page</td><td>list the sources</td><td>hash</td><td>little gain</td><td>popular pages are hot keys</td></tr>
+  <tr><td><b>Term vector per host</b></td><td><code>(host, vector)</code></td><td>host</td><td>add vectors, drop rare words</td><td>hash</td><td class="okc">✓ add only</td><td>huge hosts; filtering in the combiner</td></tr>
+  <tr><td><b>Distributed sort</b></td><td><code>(key, record)</code></td><td>the sort key</td><td>identity</td><td><b>range</b>, from sampling</td><td class="badc">✗ nothing to add</td><td>bad split points; the shuffle moves all the data</td></tr>
+</table>
+<div class="note"><span class="tag">One sentence to remember</span>
+<p>Every program is "map tags each record with a key, the shuffle brings equal keys together, reduce turns each group into one answer". You design a MapReduce job by choosing <b>the key</b>, and occasionally <b>the partitioner</b> (for sort).</p></div>
+
+
+<script>
+  const sols = () => document.querySelectorAll('details.sol');
+  document.getElementById('openall').onclick = () => sols().forEach(d => d.open = true);
+  document.getElementById('closeall').onclick = () => sols().forEach(d => d.open = false);
+  window.addEventListener('beforeprint', () => sols().forEach(d => d.open = true));
+</script>
+</body></html>

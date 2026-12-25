@@ -1,0 +1,420 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MPI key functions and their arguments: a memory guide</title><style>
+  @page { size: A4; margin: 13mm 12mm; }
+  :root { --ink:#1d232b; --muted:#5b6672; --line:#d9dee4; --soft:#f4f6f9; --accent:#1f4e8c;
+    --d:#1f63b5; --dbg:#e8f0fb; --w:#1d7a4a; --wbg:#e6f4ec; --c:#6b46c1; --cbg:#f0ebfa; --o:#c25e0a; --obg:#fdf0e4; --out:#5b6672; --outbg:#eceff3;
+    --warn:#a3361f; --warnbg:#fcefeb; }
+  * { box-sizing:border-box; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  body { margin:0; color:var(--ink); background:#fff; font:10.2pt/1.5 Charter, "Iowan Old Style", Georgia, serif; }
+  h1,h2,h3,h4,.sans,button,th,.cname,.cap,.pl { font-family:"Helvetica Neue", Helvetica, Arial, sans-serif; }
+  h1 { font-size:22pt; line-height:1.15; margin:0 0 6px; letter-spacing:-.3px; }
+  h2 { font-size:15pt; color:var(--accent); margin:30px 0 10px; padding-bottom:5px; border-bottom:2px solid var(--accent); break-after:avoid; }
+  h3 { font-size:11.5pt; margin:16px 0 6px; break-after:avoid; }
+  p { margin:0 0 7px; } ul,ol { margin:0 0 8px; padding-left:22px; } li { margin-bottom:3px; }
+  code,.mono { font-family:Menlo,"SF Mono",Consolas,monospace; font-size:8.9pt; }
+  code { background:var(--soft); padding:0 4px; border-radius:3px; }
+  pre { font-family:Menlo,"SF Mono",Consolas,monospace; font-size:8.9pt; line-height:1.5; background:var(--soft); border:1px solid var(--line); border-radius:6px; padding:8px 11px; margin:6px 0 10px; white-space:pre-wrap; break-inside:avoid; }
+  .sub { color:var(--muted); font-size:10.5pt; margin-bottom:10px; }
+  .eyebrow { font:9pt "Helvetica Neue",Arial,sans-serif; color:var(--muted); letter-spacing:.8px; text-transform:uppercase; margin-bottom:6px; }
+  table { border-collapse:collapse; width:100%; margin:6px 0 12px; font-size:9.3pt; break-inside:avoid; }
+  th,td { border:1px solid var(--line); padding:4px 8px; text-align:left; vertical-align:top; }
+  th { background:var(--soft); font-size:8.3pt; text-transform:uppercase; letter-spacing:.4px; color:var(--muted); }
+
+  /* argument colours */
+  .arg { font-family:Menlo,"SF Mono",Consolas,monospace; font-size:9.3pt; padding:1px 5px; border-radius:4px; white-space:nowrap; }
+  .arg.d { color:var(--d); background:var(--dbg); } .arg.w { color:var(--w); background:var(--wbg); }
+  .arg.c { color:var(--c); background:var(--cbg); } .arg.o { color:var(--o); background:var(--obg); }
+  .arg.out { color:var(--out); background:var(--outbg); font-style:italic; } .arg.x { color:var(--ink); background:#fff6d6; }
+  .legend .arg { margin-right:4px; }
+  .sig { font-family:Menlo,"SF Mono",Consolas,monospace; font-size:9.4pt; line-height:2.05; background:#fbfcfd; border:1px solid var(--line); border-radius:6px; padding:5px 10px; margin:6px 0; }
+  .sig .fn { font-weight:700; color:var(--ink); }
+  .sig .gap { color:#b3bcc6; }
+  .signote { font:8.8pt "Helvetica Neue",Arial,sans-serif; color:var(--muted); margin:-2px 0 6px 2px; }
+
+  .box { border:1px solid var(--line); border-radius:8px; padding:11px 14px; margin:12px 0; break-inside:avoid; }
+  .box h3:first-child { margin-top:0; }
+  .trick { border:1px solid var(--line); border-left:5px solid var(--accent); border-radius:0 8px 8px 0; padding:9px 13px; margin:10px 0; background:#fff; break-inside:avoid; }
+  .trick .tn { font:700 9pt "Helvetica Neue",Arial,sans-serif; color:var(--accent); letter-spacing:.5px; text-transform:uppercase; }
+  .trick .tt { font:700 11.5pt "Helvetica Neue",Arial,sans-serif; margin:1px 0 5px; }
+  .trick p:last-child { margin-bottom:0; }
+
+  .card { border:1px solid var(--line); border-radius:9px; padding:10px 14px 8px; margin:12px 0; background:#fff; break-inside:avoid; }
+  .ct { display:flex; justify-content:space-between; align-items:baseline; gap:10px; flex-wrap:wrap; }
+  .cname { font-weight:700; font-size:12pt; }
+  .asked { font:700 8pt "Helvetica Neue",Arial,sans-serif; background:var(--accent); color:#fff; padding:1px 8px; border-radius:9px; }
+  .what { margin:3px 0 4px; }
+  .hook { font-size:9.6pt; background:#eef6ff; border-left:3px solid var(--d); padding:5px 10px; border-radius:0 5px 5px 0; margin:6px 0; }
+  .trap { font-size:9.6pt; background:var(--warnbg); border-left:3px solid var(--warn); padding:5px 10px; border-radius:0 5px 5px 0; margin:6px 0; }
+
+  /* collective diagrams */
+  .coll { display:flex; align-items:center; gap:10px; margin:8px 0 4px; padding:8px 10px; background:#fbfcfd; border:1px dashed var(--line); border-radius:7px; flex-wrap:wrap; }
+  .side { display:flex; flex-direction:column; gap:3px; }
+  .cap { font-size:8pt; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; margin-bottom:1px; }
+  .prow { display:flex; align-items:center; gap:3px; }
+  .pl { font-size:8.6pt; font-weight:700; color:var(--muted); width:20px; }
+  .cell { display:inline-block; min-width:30px; text-align:center; font-family:Menlo,monospace; font-size:8.8pt; padding:2px 5px; border:1.3px solid #9aa5b1; border-radius:4px; background:#fff; }
+  .cell.empty { border-style:dashed; border-color:#d0d6dd; background:transparent; }
+  .cell.hl { border-color:var(--d); background:var(--dbg); color:var(--d); font-weight:700; }
+  .cell.hl2 { border-color:var(--o); background:var(--obg); color:var(--o); font-weight:700; }
+  .mid { text-align:center; min-width:110px; max-width:170px; }
+  .midarrow { font-size:20pt; color:var(--accent); line-height:1; }
+  .midtxt { font:8.6pt "Helvetica Neue",Arial,sans-serif; color:var(--muted); }
+
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  details.ans { border:1.3px solid var(--w); border-radius:7px; margin:8px 0; background:#fff; break-inside:avoid; }
+  details.ans > summary { cursor:pointer; padding:6px 12px; font:700 9.5pt "Helvetica Neue",Arial,sans-serif; color:var(--w); background:var(--wbg); border-radius:6px; }
+  details.ans > div { padding:6px 12px 8px; }
+  .toolbar { position:sticky; top:0; z-index:5; background:rgba(255,255,255,.96); border-bottom:1px solid var(--line); padding:8px 0; margin:6px 0 4px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; font:9.3pt "Helvetica Neue",Arial,sans-serif; }
+  .toolbar button { border:1px solid var(--accent); background:var(--accent); color:#fff; border-radius:6px; padding:5px 12px; cursor:pointer; font-size:9.3pt; }
+  .toolbar button.ghost { background:#fff; color:var(--accent); }
+  .toolbar .tip { color:var(--muted); }
+  .toc a { color:var(--accent); text-decoration:none; margin-right:12px; white-space:nowrap; } .toc a:hover { text-decoration:underline; }
+
+  /* quiz mode: hide argument names until clicked */
+  body.quiz .sig .arg:not(.shown) { color:transparent !important; text-shadow:none; position:relative; cursor:pointer; min-width:3.2em; display:inline-block; }
+  body.quiz .sig .arg:not(.shown)::after { content:"?"; position:absolute; left:0; right:0; text-align:center; color:#9aa5b1; }
+
+  @media screen {
+    html { background:#eef0f3; }
+    body { max-width:1000px; margin:24px auto; padding:30px 40px 56px; font-size:10.8pt; border-radius:10px; box-shadow:0 1px 6px rgba(0,0,0,.08); }
+  }
+  @media screen and (max-width:760px) { body { margin:0; padding:16px 12px 40px; border-radius:0; box-shadow:none; } .grid2 { grid-template-columns:1fr; } }
+  @media print { .toolbar { display:none; } h2 { break-before:auto; } }
+</style></head><body>
+
+<div class="eyebrow">Parallel &amp; Distributed Computing · CS3006 · MPI · Lectures 14–18</div>
+<h1>MPI key functions and their arguments</h1>
+<p class="sub">Every MPI function you need, with its arguments colour-coded by <b>role</b>. You don't memorise 30 signatures: you learn <b>one pattern</b> and a few rules for how each function changes it. Use <b>quiz mode</b> to hide the arguments and test yourself.</p>
+
+<div class="box legend">
+  <h3>Colour key: every argument has one of six roles</h3>
+  <span class="arg d">buf, count, type</span> <b>the data</b>: what, how many, what kind &nbsp;
+  <span class="arg w">dest / source / root, tag</span> <b>who and which</b> &nbsp;
+  <span class="arg c">comm</span> <b>the group</b> &nbsp;
+  <span class="arg o">op</span> <b>the operation</b> (reductions) &nbsp;
+  <span class="arg out">status, request…</span> <b>output</b>, written by MPI &nbsp;
+  <span class="arg x">other</span> special inputs
+</div>
+
+<div class="box">
+  <h3>How much do exams expect you to memorise?</h3>
+  <ul>
+    <li><b>Spring 2026 Q2(d):</b> "write the function name and its key arguments… <i>exact argument order will not be penalised</i>."</li>
+    <li><b>Spring 2024 Q4:</b> "name the collective… <i>you do not need to give the full function call or arguments</i>."</li>
+    <li><b>Spring 2025 Q4b/c:</b> "rewrite the code to avoid the deadlock" means writing <code>MPI_Send</code>/<code>MPI_Recv</code> calls, usually by rearranging the ones given.</li>
+  </ul>
+  <p style="margin:0"><b>So:</b> know every function's <b>name</b> and <b>what it does to the data</b>, know <code>MPI_Send</code>/<code>MPI_Recv</code> by heart, and know the <b>roles</b> of the other arguments. The six tricks below give you all of that.</p>
+</div>
+
+<div class="toolbar">
+  <button id="quiz">Quiz mode: hide arguments</button>
+  <button class="ghost" id="reveal">Reveal all</button>
+  <span class="tip">In quiz mode, click a <b>?</b> to reveal one argument.</span>
+</div>
+<p class="toc sans" style="font-size:9.5pt"><a href="#tricks">The 6 tricks</a><a href="#setup">Setup</a><a href="#p2p">Point-to-point</a><a href="#nb">Non-blocking</a><a href="#coll">Collectives</a><a href="#comm">Communicators &amp; hybrid</a><a href="#const">Constants</a><a href="#drill">Self-test</a><a href="#one">One-page summary</a></p>
+
+<h2 id="tricks">The 6 tricks that make the arguments memorable</h2>
+
+<div class="trick"><div class="tn">Trick 1 · the base pattern</div><div class="tt">A message is like a parcel: what's inside, then the address label</div>
+<p>Every point-to-point call is <b>3 arguments for the data + 3 for the address</b>, always in this order:</p>
+<div class="sig"><span class="fn">MPI_Send</span>(<span class="arg d" tabindex="0">buf</span>, <span class="arg d" tabindex="0">count</span>, <span class="arg d" tabindex="0">type</span> <span class="gap">│</span> <span class="arg w" tabindex="0">dest</span>, <span class="arg w" tabindex="0">tag</span>, <span class="arg c" tabindex="0">comm</span>)</div>
+<p>Read it as a sentence: <b>"Send <i>this buffer</i>, <i>this many</i> items of <i>this type</i>, <i>to this rank</i>, <i>labelled with this tag</i>, <i>in this group</i>."</b> &nbsp;Mnemonic for the order: <b>B</b>ig <b>C</b>ats <b>T</b>ravel · <b>D</b>own <b>T</b>he <b>C</b>orridor (buf count type · dest tag comm).</p>
+</div>
+
+<div class="trick"><div class="tn">Trick 2 · outputs go last</div><div class="tt">If MPI writes something back to you, it's the last argument, passed with &amp;</div>
+<p><code>MPI_Recv</code> is Send's 6 arguments (with <span class="arg w">source</span> in place of dest) <b>plus</b> <span class="arg out">status</span> at the end. The same rule gives <span class="arg out">request</span> in Isend, <span class="arg out">newcomm</span> in Comm_split and <span class="arg out">provided</span> in Init_thread. Rank and size are outputs too: <code>MPI_Comm_rank(comm, &amp;rank)</code>, so comm comes first and the answer last.</p>
+</div>
+
+<div class="trick"><div class="tn">Trick 3 · collectives drop the tag and use root</div><div class="tt">Everyone calls a collective together, so there's no "to whom" and no tag; just a root</div>
+<p>Take Trick 1, <b>delete the tag</b>, and replace dest/source with <span class="arg w">root</span>, the one special process. Everything ends with <span class="arg c">comm</span>:</p>
+<div class="sig"><span class="fn">MPI_Bcast</span>(<span class="arg d" tabindex="0">buf</span>, <span class="arg d" tabindex="0">count</span>, <span class="arg d" tabindex="0">type</span> <span class="gap">│</span> <span class="arg w" tabindex="0">root</span>, <span class="arg c" tabindex="0">comm</span>)</div>
+<p>Functions whose name starts with <b>All</b> (Allreduce, Allgather, Alltoall) <b>also drop root</b>, because everyone gets the result, so nobody is special.</p>
+</div>
+
+<div class="trick"><div class="tn">Trick 4 · data that changes shape needs two triples</div><div class="tt">Scatter, Gather, Allgather, Alltoall: a send triple, then a receive triple</div>
+<div class="sig"><span class="fn">MPI_Scatter</span>(<span class="arg d" tabindex="0">sendbuf</span>, <span class="arg d" tabindex="0">sendcount</span>, <span class="arg d" tabindex="0">sendtype</span> <span class="gap">│</span> <span class="arg d" tabindex="0">recvbuf</span>, <span class="arg d" tabindex="0">recvcount</span>, <span class="arg d" tabindex="0">recvtype</span> <span class="gap">│</span> <span class="arg w" tabindex="0">root</span>, <span class="arg c" tabindex="0">comm</span>)</div>
+<p>The data is split up or combined, so the outgoing and incoming buffers differ, and you describe each with its own (buf, count, type). <b>Counts are per process</b>, never the total: in Scatter to 4 processes of 1 int each, sendcount = <b>1</b>, not 4.</p>
+</div>
+
+<div class="trick"><div class="tn">Trick 5 · reductions insert op before root</div><div class="tt">Reduce family: two buffers, one count and type, then op</div>
+<div class="sig"><span class="fn">MPI_Reduce</span>(<span class="arg d" tabindex="0">sendbuf</span>, <span class="arg d" tabindex="0">recvbuf</span>, <span class="arg d" tabindex="0">count</span>, <span class="arg d" tabindex="0">type</span> <span class="gap">│</span> <span class="arg o" tabindex="0">op</span>, <span class="arg w" tabindex="0">root</span>, <span class="arg c" tabindex="0">comm</span>)</div>
+<p>The input and output are the same size and type, so only <b>one</b> count and type are needed after the two buffers. Then <span class="arg o">op</span> (MPI_SUM, MPI_MAX…), then root, then comm. Allreduce and Scan are the same with no root.</p>
+</div>
+
+<div class="trick"><div class="tn">Trick 6 · variants are the base call plus a small change</div><div class="tt">Learn the family rules, not new functions</div>
+<table>
+  <tr><th>Variant</th><th>Rule</th><th>Example</th></tr>
+  <tr><td><b>Ssend</b> (synchronous)</td><td>identical arguments to Send</td><td><code>MPI_Ssend(buf, count, type, dest, tag, comm)</code></td></tr>
+  <tr><td><b>I</b> = immediate (non-blocking)</td><td>same arguments, + <span class="arg out">request</span> at the end; finish later with Wait</td><td><code>MPI_Isend(…, comm, &amp;req)</code></td></tr>
+  <tr><td><b>Sendrecv</b></td><td>Send's first 5 + Recv's first 5, then comm and status (12 total)</td><td>see below</td></tr>
+  <tr><td><b>_replace</b></td><td>one buffer used for both directions</td><td><code>MPI_Sendrecv_replace</code></td></tr>
+  <tr><td><b>v</b> = vector (uneven counts)</td><td>the root's single count becomes <span class="arg x">counts[]</span> + <span class="arg x">displs[]</span></td><td><code>MPI_Scatterv</code>, <code>MPI_Gatherv</code></td></tr>
+  <tr><td><b>All</b>…</td><td>same as the base collective, minus root</td><td><code>MPI_Allreduce</code>, <code>MPI_Allgather</code></td></tr>
+</table>
+</div>
+
+<h2 id="setup">1 · Setup: start, identify, stop</h2>
+<div class="card"><div class="ct"><span class="cname">MPI_Init / MPI_Finalize</span>
+</div>
+<p class="what">Init starts MPI; it must come before any other MPI call. Finalize shuts it down; no MPI calls after it.</p>
+<div class="sig"><span class="fn">MPI_Init</span>(<span class="arg x" tabindex="0">&amp;argc</span>, <span class="arg x" tabindex="0">&amp;argv</span>)</div><div class="signote">Pass <code>NULL, NULL</code> if you don't use the command-line arguments.</div>
+<div class="sig"><span class="fn">MPI_Finalize</span>()</div>
+<div class="hook"><b>Memory hook:</b> Init takes the <i>addresses</i> of main's own parameters: <code>main(int argc, char** argv)</code> → <code>MPI_Init(&amp;argc, &amp;argv)</code>.</div>
+<div class="trap"><b>Exam trap:</b> Code after <code>MPI_Finalize</code> still runs on <b>every</b> process: a printf there prints p times.</div>
+</div>
+<div class="card"><div class="ct"><span class="cname">MPI_Comm_size / MPI_Comm_rank</span>
+<span class="asked">Asked: 2025 Q4a</span>
+</div>
+<p class="what">size = how many processes are in the group. rank = my ID, from 0 to size − 1.</p>
+<div class="sig"><span class="fn">MPI_Comm_size</span>(<span class="arg c" tabindex="0">comm</span>, <span class="arg out" tabindex="0">&amp;size</span>)</div>
+<div class="sig"><span class="fn">MPI_Comm_rank</span>(<span class="arg c" tabindex="0">comm</span>, <span class="arg out" tabindex="0">&amp;rank</span>)</div>
+<div class="hook"><b>Memory hook:</b> "<i>In this group</i>, tell me <i>my</i> number": group first, answer last (Trick 2). Almost always called with <code>MPI_COMM_WORLD</code>.</div>
+<div class="trap"><b>Exam trap:</b> Rank runs from <b>0</b>. With 4 processes the ranks are 0–3, so <code>rank == size</code> is never true.</div>
+</div>
+<div class="card"><div class="ct"><span class="cname">MPI_Abort</span>
+<span class="asked">In code: 2024 Q5</span>
+</div>
+<p class="what">Kills every process in the group immediately, for example when the program needs exactly 2 processes and gets 3.</p>
+<div class="sig"><span class="fn">MPI_Abort</span>(<span class="arg c" tabindex="0">comm</span>, <span class="arg x" tabindex="0">errorcode</span>)</div>
+</div>
+<h2 id="p2p">2 · Point-to-point: one sender, one receiver</h2>
+<div class="card"><div class="ct"><span class="cname">MPI_Send</span>
+<span class="asked">Asked: 2025 Q4b/c · 2026 Q2</span>
+</div>
+<p class="what">Sends <i>count</i> items of <i>type</i> from <i>buf</i> to process <i>dest</i>, labelled <i>tag</i>.</p>
+<div class="sig"><span class="fn">MPI_Send</span>(<span class="arg d" tabindex="0">buf</span>, <span class="arg d" tabindex="0">count</span>, <span class="arg d" tabindex="0">type</span>, <span class="arg w" tabindex="0">dest</span>, <span class="arg w" tabindex="0">tag</span>, <span class="arg c" tabindex="0">comm</span>)</div>
+<div class="hook"><b>Memory hook:</b> The base pattern (Trick 1). Every other signature is built from this one.</div>
+<div class="trap"><b>Exam trap:</b> Send is <b>blocking</b>: it may wait until a matching Recv starts. If two processes both Send to each other first, both can wait forever (a <b>deadlock</b>).</div>
+</div>
+<div class="card"><div class="ct"><span class="cname">MPI_Recv</span>
+<span class="asked">Asked: 2025 Q4c</span>
+</div>
+<p class="what">Waits for a message from <i>source</i> with a matching <i>tag</i> and puts it in <i>buf</i>.</p>
+<div class="sig"><span class="fn">MPI_Recv</span>(<span class="arg d" tabindex="0">buf</span>, <span class="arg d" tabindex="0">count</span>, <span class="arg d" tabindex="0">type</span>, <span class="arg w" tabindex="0">source</span>, <span class="arg w" tabindex="0">tag</span>, <span class="arg c" tabindex="0">comm</span>, <span class="arg out" tabindex="0">&amp;status</span>)</div><div class="signote">Use <code>MPI_STATUS_IGNORE</code> instead of &amp;status if you don't need it.</div>
+<div class="hook"><b>Memory hook:</b> Send's arguments with <b>source</b> in place of dest, plus status as the output at the end. <code>count</code> is the <b>maximum</b> you can accept.</div>
+<div class="trap"><b>Exam trap:</b> The message is received only if <b>source, tag and comm all match</b>. A tag mismatch (sender uses 0, receiver waits for 1) means Recv waits forever.</div>
+</div>
+<div class="card"><div class="ct"><span class="cname">Wildcards and the status object</span>
+<span class="asked">Asked: 2025 Q4d</span>
+</div>
+<p class="what">Wildcards accept a message from <i>any</i> sender or with <i>any</i> tag. The status tells you afterwards who actually sent it, which tag it had, and (with Get_count) how much arrived.</p>
+<div class="sig"><span class="arg w">MPI_ANY_SOURCE</span> &nbsp; <span class="arg w">MPI_ANY_TAG</span> &nbsp;→ after Recv: &nbsp;<span class="arg out">status.MPI_SOURCE</span> &nbsp;<span class="arg out">status.MPI_TAG</span></div>
+<div class="sig"><span class="fn">MPI_Get_count</span>(<span class="arg out" tabindex="0">&amp;status</span>, <span class="arg d" tabindex="0">type</span>, <span class="arg out" tabindex="0">&amp;count</span>)</div><div class="signote">The status goes in, the actual number of items received comes out.</div>
+<div class="hook"><b>Memory hook:</b> Wildcard <b>in</b>, status <b>out</b>: "I'll take anyone; tell me afterwards who it was."</div>
+<div class="trap"><b>Exam trap:</b> "With MPI_ANY_SOURCE can the receiver know the sender?" <b>Yes</b>: read <code>status.MPI_SOURCE</code> after the Recv. (That's why status exists.)</div>
+</div>
+<div class="card"><div class="ct"><span class="cname">MPI_Ssend</span>
+</div>
+<p class="what">Synchronous send: returns only once the matching receive has <b>started</b>. Same arguments as Send.</p>
+<div class="sig"><span class="fn">MPI_Ssend</span>(<span class="arg d" tabindex="0">buf</span>, <span class="arg d" tabindex="0">count</span>, <span class="arg d" tabindex="0">type</span>, <span class="arg w" tabindex="0">dest</span>, <span class="arg w" tabindex="0">tag</span>, <span class="arg c" tabindex="0">comm</span>)</div>
+<div class="hook"><b>Memory hook:</b> <b>S</b> = <b>S</b>ynchronous = <b>S</b>ame arguments.</div>
+<div class="trap"><b>Exam trap:</b> Plain Send <i>may</i> appear to work if MPI buffers the message; Ssend never buffers, so it exposes a hidden deadlock. If code deadlocks with Ssend, it is <b>unsafe</b> with Send.</div>
+</div>
+<div class="card"><div class="ct"><span class="cname">MPI_Sendrecv</span>
+<span class="asked">Asked: 2023 Q8 · 2022 Q4</span>
+</div>
+<p class="what">Sends one message and receives another in a single call. MPI handles the ordering, so it <b>cannot deadlock</b> the way Send+Send can.</p>
+<div class="sig"><span class="fn">MPI_Sendrecv</span>(<span class="arg d" tabindex="0">sendbuf</span>, <span class="arg d" tabindex="0">sendcount</span>, <span class="arg d" tabindex="0">sendtype</span>, <span class="arg w" tabindex="0">dest</span>, <span class="arg w" tabindex="0">sendtag</span> <span class="gap">│</span> <span class="arg d" tabindex="0">recvbuf</span>, <span class="arg d" tabindex="0">recvcount</span>, <span class="arg d" tabindex="0">recvtype</span>, <span class="arg w" tabindex="0">source</span>, <span class="arg w" tabindex="0">recvtag</span> <span class="gap">│</span> <span class="arg c" tabindex="0">comm</span>, <span class="arg out" tabindex="0">&amp;status</span>)</div>
+<div class="hook"><b>Memory hook:</b> Glue together <b>Send's first 5</b> (minus comm) and <b>Recv's first 5</b>, then the shared <b>comm</b> and Recv's <b>status</b>. 5 + 5 + 2 = 12.</div>
+<div class="trap"><b>Exam trap:</b> dest and source can be <b>different</b>: in a ring shift you send to <code>(rank+1)%p</code> and receive from <code>(rank−1+p)%p</code>.</div>
+</div>
+<div class="card"><div class="ct"><span class="cname">MPI_Sendrecv_replace</span>
+</div>
+<p class="what">Like Sendrecv, but one buffer: what you send is overwritten by what you receive.</p>
+<div class="sig"><span class="fn">MPI_Sendrecv_replace</span>(<span class="arg d" tabindex="0">buf</span>, <span class="arg d" tabindex="0">count</span>, <span class="arg d" tabindex="0">type</span>, <span class="arg w" tabindex="0">dest</span>, <span class="arg w" tabindex="0">sendtag</span>, <span class="arg w" tabindex="0">source</span>, <span class="arg w" tabindex="0">recvtag</span>, <span class="arg c" tabindex="0">comm</span>, <span class="arg out" tabindex="0">&amp;status</span>)</div>
+<div class="hook"><b>Memory hook:</b> One buffer means one data triple, followed by both addresses (send's, then recv's).</div>
+</div>
+<h2 id="nb">3 · Non-blocking: start now, finish later</h2>
+<div class="card"><div class="ct"><span class="cname">MPI_Isend / MPI_Irecv</span>
+</div>
+<p class="what">Start the transfer and return <b>immediately</b>, so you can compute while the message moves. The request is a ticket you use later to check on it.</p>
+<div class="sig"><span class="fn">MPI_Isend</span>(<span class="arg d" tabindex="0">buf</span>, <span class="arg d" tabindex="0">count</span>, <span class="arg d" tabindex="0">type</span>, <span class="arg w" tabindex="0">dest</span>, <span class="arg w" tabindex="0">tag</span>, <span class="arg c" tabindex="0">comm</span>, <span class="arg out" tabindex="0">&amp;request</span>)</div>
+<div class="sig"><span class="fn">MPI_Irecv</span>(<span class="arg d" tabindex="0">buf</span>, <span class="arg d" tabindex="0">count</span>, <span class="arg d" tabindex="0">type</span>, <span class="arg w" tabindex="0">source</span>, <span class="arg w" tabindex="0">tag</span>, <span class="arg c" tabindex="0">comm</span>, <span class="arg out" tabindex="0">&amp;request</span>)</div>
+<div class="hook"><b>Memory hook:</b> <b>I</b> = <b>I</b>mmediate. Same arguments + a <b>request</b> ticket at the end. Irecv has no status yet, because nothing has arrived. The status comes from Wait.</div>
+<div class="trap"><b>Exam trap:</b> You must <b>not touch the buffer</b> until Wait (or a successful Test) says the operation is done.</div>
+</div>
+<div class="card"><div class="ct"><span class="cname">MPI_Wait / MPI_Test / MPI_Waitall</span>
+</div>
+<p class="what">Wait blocks until the operation finishes. Test only checks (flag = 1 if done) and returns at once. Waitall waits for a whole array of requests.</p>
+<div class="sig"><span class="fn">MPI_Wait</span>(<span class="arg out" tabindex="0">&amp;request</span>, <span class="arg out" tabindex="0">&amp;status</span>)</div>
+<div class="sig"><span class="fn">MPI_Test</span>(<span class="arg out" tabindex="0">&amp;request</span>, <span class="arg out" tabindex="0">&amp;flag</span>, <span class="arg out" tabindex="0">&amp;status</span>)</div>
+<div class="sig"><span class="fn">MPI_Waitall</span>(<span class="arg x" tabindex="0">count</span>, <span class="arg out" tabindex="0">requests[]</span>, <span class="arg out" tabindex="0">statuses[]</span>)</div>
+<div class="hook"><b>Memory hook:</b> Hand in the ticket (request), get back the receipt (status). Test adds a yes/no <b>flag</b> in the middle.</div>
+</div>
+<h2 id="coll">4 · Collectives: every process in the group calls the same function</h2>
+<div class="box"><b>Rules for all collectives:</b> (1) <b>every</b> process in the communicator must call it, or the program hangs; (2) <b>no tags</b>; (3) the root's buffer is the one that matters for "one-to-many" or "many-to-one" calls; (4) counts are <b>per process</b>. In the diagrams, each row is a process and each box is one item.</div>
+<div class="card"><div class="ct"><span class="cname">MPI_Barrier</span>
+</div>
+<p class="what">No process leaves the barrier until every process has arrived. No data moves.</p>
+<div class="sig"><span class="fn">MPI_Barrier</span>(<span class="arg c" tabindex="0">comm</span>)</div>
+<div class="hook"><b>Memory hook:</b> The shortest signature: only the group, because there's no data.</div>
+<div class="trap"><b>Exam trap:</b> A barrier does <b>not</b> make printf output appear in rank order. Output from different processes can still interleave.</div>
+</div>
+<div class="card"><div class="ct"><span class="cname">MPI_Bcast: one-to-all broadcast</span>
+<span class="asked">Asked: 2024 Q4 · 2025 Q5a</span>
+</div>
+<p class="what">The root's buffer is copied to every process.</p>
+<div class="sig"><span class="fn">MPI_Bcast</span>(<span class="arg d" tabindex="0">buf</span>, <span class="arg d" tabindex="0">count</span>, <span class="arg d" tabindex="0">type</span>, <span class="arg w" tabindex="0">root</span>, <span class="arg c" tabindex="0">comm</span>)</div>
+<div class="coll"><div class="side"><div class="cap">before</div><div class="prow"><span class="pl">P0</span><span class="cell hl">A</span></div><div class="prow"><span class="pl">P1</span><span class="cell empty">&nbsp;</span></div><div class="prow"><span class="pl">P2</span><span class="cell empty">&nbsp;</span></div><div class="prow"><span class="pl">P3</span><span class="cell empty">&nbsp;</span></div></div><div class="mid"><div class="midarrow">⟶</div><div class="midtxt">root = P0<br>same data to everyone</div></div><div class="side"><div class="cap">after</div><div class="prow"><span class="pl">P0</span><span class="cell ">A</span></div><div class="prow"><span class="pl">P1</span><span class="cell ">A</span></div><div class="prow"><span class="pl">P2</span><span class="cell ">A</span></div><div class="prow"><span class="pl">P3</span><span class="cell ">A</span></div></div></div>
+<div class="hook"><b>Memory hook:</b> Only <b>one</b> buffer: on the root it is the <i>input</i>, on everyone else it is the <i>output</i>. It's Send's pattern with tag removed and dest replaced by root (Trick 3).</div>
+<div class="trap"><b>Exam trap:</b> Non-root processes must <b>also</b> call MPI_Bcast (not MPI_Recv) to receive the data.</div>
+</div>
+<div class="card"><div class="ct"><span class="cname">MPI_Scatter: one-to-all personalised</span>
+<span class="asked">Asked: 2025 Q5a (vs broadcast)</span>
+</div>
+<p class="what">The root splits its buffer into p equal pieces; process i receives piece i.</p>
+<div class="sig"><span class="fn">MPI_Scatter</span>(<span class="arg d" tabindex="0">sendbuf</span>, <span class="arg d" tabindex="0">sendcount</span>, <span class="arg d" tabindex="0">sendtype</span>, <span class="arg d" tabindex="0">recvbuf</span>, <span class="arg d" tabindex="0">recvcount</span>, <span class="arg d" tabindex="0">recvtype</span>, <span class="arg w" tabindex="0">root</span>, <span class="arg c" tabindex="0">comm</span>)</div>
+<div class="coll"><div class="side"><div class="cap">before</div><div class="prow"><span class="pl">P0</span><span class="cell hl">A</span><span class="cell hl">B</span><span class="cell hl">C</span><span class="cell hl">D</span></div><div class="prow"><span class="pl">P1</span><span class="cell empty">&nbsp;</span></div><div class="prow"><span class="pl">P2</span><span class="cell empty">&nbsp;</span></div><div class="prow"><span class="pl">P3</span><span class="cell empty">&nbsp;</span></div></div><div class="mid"><div class="midarrow">⟶</div><div class="midtxt">root = P0<br>a different piece to each</div></div><div class="side"><div class="cap">after</div><div class="prow"><span class="pl">P0</span><span class="cell ">A</span></div><div class="prow"><span class="pl">P1</span><span class="cell ">B</span></div><div class="prow"><span class="pl">P2</span><span class="cell ">C</span></div><div class="prow"><span class="pl">P3</span><span class="cell ">D</span></div></div></div>
+<div class="hook"><b>Memory hook:</b> Two triples (Trick 4): <b>send side</b> (only meaningful on the root), then <b>receive side</b>, then root and comm. Bcast vs Scatter: Bcast gives everyone the <i>same</i> thing, Scatter gives each process <i>its own</i> piece.</div>
+<div class="trap"><b>Exam trap:</b> sendcount is the number of items sent <b>to each process</b> (1 here), not the total (4).</div>
+</div>
+<div class="card"><div class="ct"><span class="cname">MPI_Gather: all-to-one</span>
+<span class="asked">Asked: 2025 Q4f</span>
+</div>
+<p class="what">The reverse of Scatter: every process sends its piece, and the root stores them in rank order.</p>
+<div class="sig"><span class="fn">MPI_Gather</span>(<span class="arg d" tabindex="0">sendbuf</span>, <span class="arg d" tabindex="0">sendcount</span>, <span class="arg d" tabindex="0">sendtype</span>, <span class="arg d" tabindex="0">recvbuf</span>, <span class="arg d" tabindex="0">recvcount</span>, <span class="arg d" tabindex="0">recvtype</span>, <span class="arg w" tabindex="0">root</span>, <span class="arg c" tabindex="0">comm</span>)</div>
+<div class="coll"><div class="side"><div class="cap">before</div><div class="prow"><span class="pl">P0</span><span class="cell ">A</span></div><div class="prow"><span class="pl">P1</span><span class="cell ">B</span></div><div class="prow"><span class="pl">P2</span><span class="cell ">C</span></div><div class="prow"><span class="pl">P3</span><span class="cell ">D</span></div></div><div class="mid"><div class="midarrow">⟶</div><div class="midtxt">root = P0<br>pieces in rank order</div></div><div class="side"><div class="cap">after</div><div class="prow"><span class="pl">P0</span><span class="cell hl">A</span><span class="cell hl">B</span><span class="cell hl">C</span><span class="cell hl">D</span></div><div class="prow"><span class="pl">P1</span><span class="cell empty">&nbsp;</span></div><div class="prow"><span class="pl">P2</span><span class="cell empty">&nbsp;</span></div><div class="prow"><span class="pl">P3</span><span class="cell empty">&nbsp;</span></div></div></div>
+<div class="hook"><b>Memory hook:</b> Exactly the same argument list as Scatter, because Gather is Scatter run backwards. The receive side now matters only on the root.</div>
+<div class="trap"><b>Exam trap:</b> recvcount is the amount received <b>from each process</b>. If every process sends a different amount (e.g. sendcount = rank + 1), plain Gather gives wrong results: you need <b>Gatherv</b>.</div>
+</div>
+<div class="card"><div class="ct"><span class="cname">MPI_Allgather: all-to-all broadcast</span>
+</div>
+<p class="what">Like Gather, but <b>every</b> process ends up with the full collection.</p>
+<div class="sig"><span class="fn">MPI_Allgather</span>(<span class="arg d" tabindex="0">sendbuf</span>, <span class="arg d" tabindex="0">sendcount</span>, <span class="arg d" tabindex="0">sendtype</span>, <span class="arg d" tabindex="0">recvbuf</span>, <span class="arg d" tabindex="0">recvcount</span>, <span class="arg d" tabindex="0">recvtype</span>, <span class="arg c" tabindex="0">comm</span>)</div>
+<div class="coll"><div class="side"><div class="cap">before</div><div class="prow"><span class="pl">P0</span><span class="cell ">A</span></div><div class="prow"><span class="pl">P1</span><span class="cell ">B</span></div><div class="prow"><span class="pl">P2</span><span class="cell ">C</span></div><div class="prow"><span class="pl">P3</span><span class="cell ">D</span></div></div><div class="mid"><div class="midarrow">⟶</div><div class="midtxt">no root<br>everyone gets everything</div></div><div class="side"><div class="cap">after</div><div class="prow"><span class="pl">P0</span><span class="cell ">A</span><span class="cell ">B</span><span class="cell ">C</span><span class="cell ">D</span></div><div class="prow"><span class="pl">P1</span><span class="cell ">A</span><span class="cell ">B</span><span class="cell ">C</span><span class="cell ">D</span></div><div class="prow"><span class="pl">P2</span><span class="cell ">A</span><span class="cell ">B</span><span class="cell ">C</span><span class="cell ">D</span></div><div class="prow"><span class="pl">P3</span><span class="cell ">A</span><span class="cell ">B</span><span class="cell ">C</span><span class="cell ">D</span></div></div></div>
+<div class="hook"><b>Memory hook:</b> Gather's arguments with <b>root deleted</b> ("All" rule, Trick 3). Same result as Gather followed by Bcast.</div>
+</div>
+<div class="card"><div class="ct"><span class="cname">MPI_Alltoall: all-to-all personalised (a transpose)</span>
+<span class="asked">Asked: 2025 Q4e · 2024 Q4 · 2023 Q5</span>
+</div>
+<p class="what">Every process sends a different piece to every other process: piece j of process i goes to process j, slot i.</p>
+<div class="sig"><span class="fn">MPI_Alltoall</span>(<span class="arg d" tabindex="0">sendbuf</span>, <span class="arg d" tabindex="0">sendcount</span>, <span class="arg d" tabindex="0">sendtype</span>, <span class="arg d" tabindex="0">recvbuf</span>, <span class="arg d" tabindex="0">recvcount</span>, <span class="arg d" tabindex="0">recvtype</span>, <span class="arg c" tabindex="0">comm</span>)</div>
+<div class="coll"><div class="side"><div class="cap">before</div><div class="prow"><span class="pl">P0</span><span class="cell hl">A0</span><span class="cell hl">A1</span><span class="cell hl">A2</span><span class="cell hl">A3</span></div><div class="prow"><span class="pl">P1</span><span class="cell ">B0</span><span class="cell ">B1</span><span class="cell ">B2</span><span class="cell ">B3</span></div><div class="prow"><span class="pl">P2</span><span class="cell ">C0</span><span class="cell ">C1</span><span class="cell ">C2</span><span class="cell ">C3</span></div><div class="prow"><span class="pl">P3</span><span class="cell ">D0</span><span class="cell ">D1</span><span class="cell ">D2</span><span class="cell ">D3</span></div></div><div class="mid"><div class="midarrow">⟶</div><div class="midtxt">no root<br>rows become columns</div></div><div class="side"><div class="cap">after</div><div class="prow"><span class="pl">P0</span><span class="cell hl">A0</span><span class="cell hl">B0</span><span class="cell hl">C0</span><span class="cell hl">D0</span></div><div class="prow"><span class="pl">P1</span><span class="cell ">A1</span><span class="cell ">B1</span><span class="cell ">C1</span><span class="cell ">D1</span></div><div class="prow"><span class="pl">P2</span><span class="cell ">A2</span><span class="cell ">B2</span><span class="cell ">C2</span><span class="cell ">D2</span></div><div class="prow"><span class="pl">P3</span><span class="cell ">A3</span><span class="cell ">B3</span><span class="cell ">C3</span><span class="cell ">D3</span></div></div></div>
+<div class="hook"><b>Memory hook:</b> Arguments identical to Allgather. Picture it as a <b>matrix transpose</b>: row i before = column i after. It's Scatter done by every process at once.</div>
+<div class="trap"><b>Exam trap:</b> sendcount is per <b>destination</b>: with 4 processes and <code>sendbuf[4]</code>, sendcount = 1 (one item to each).</div>
+</div>
+<div class="card"><div class="ct"><span class="cname">MPI_Reduce: all-to-one reduction</span>
+<span class="asked">Asked: 2024 Q4 · 2026 Q2(d)</span>
+</div>
+<p class="what">Combines every process's value with op (sum, max…) and puts the result only on the root.</p>
+<div class="sig"><span class="fn">MPI_Reduce</span>(<span class="arg d" tabindex="0">sendbuf</span>, <span class="arg d" tabindex="0">recvbuf</span>, <span class="arg d" tabindex="0">count</span>, <span class="arg d" tabindex="0">type</span>, <span class="arg o" tabindex="0">op</span>, <span class="arg w" tabindex="0">root</span>, <span class="arg c" tabindex="0">comm</span>)</div>
+<div class="coll"><div class="side"><div class="cap">before</div><div class="prow"><span class="pl">P0</span><span class="cell ">1</span></div><div class="prow"><span class="pl">P1</span><span class="cell ">2</span></div><div class="prow"><span class="pl">P2</span><span class="cell ">3</span></div><div class="prow"><span class="pl">P3</span><span class="cell ">4</span></div></div><div class="mid"><div class="midarrow">⟶</div><div class="midtxt">op = MPI_SUM<br>root = P0</div></div><div class="side"><div class="cap">after</div><div class="prow"><span class="pl">P0</span><span class="cell hl2">10</span></div><div class="prow"><span class="pl">P1</span><span class="cell empty">&nbsp;</span></div><div class="prow"><span class="pl">P2</span><span class="cell empty">&nbsp;</span></div><div class="prow"><span class="pl">P3</span><span class="cell empty">&nbsp;</span></div></div></div>
+<div class="hook"><b>Memory hook:</b> Trick 5: two buffers, <b>one</b> count and type (input and output are the same shape), then <b>op</b>, root, comm. With arrays, the reduction is done <b>element by element</b>.</div>
+<div class="trap"><b>Exam trap:</b> Only the root's recvbuf is filled. On other processes recvbuf is unchanged, so printing it there shows garbage or the old value.</div>
+</div>
+<div class="card"><div class="ct"><span class="cname">MPI_Allreduce</span>
+<span class="asked">Asked: 2024 Q4 · 2025 Q6d (cost)</span>
+</div>
+<p class="what">Reduce, but <b>every</b> process gets the result.</p>
+<div class="sig"><span class="fn">MPI_Allreduce</span>(<span class="arg d" tabindex="0">sendbuf</span>, <span class="arg d" tabindex="0">recvbuf</span>, <span class="arg d" tabindex="0">count</span>, <span class="arg d" tabindex="0">type</span>, <span class="arg o" tabindex="0">op</span>, <span class="arg c" tabindex="0">comm</span>)</div>
+<div class="coll"><div class="side"><div class="cap">before</div><div class="prow"><span class="pl">P0</span><span class="cell ">1</span></div><div class="prow"><span class="pl">P1</span><span class="cell ">2</span></div><div class="prow"><span class="pl">P2</span><span class="cell ">3</span></div><div class="prow"><span class="pl">P3</span><span class="cell ">4</span></div></div><div class="mid"><div class="midarrow">⟶</div><div class="midtxt">op = MPI_SUM<br>no root</div></div><div class="side"><div class="cap">after</div><div class="prow"><span class="pl">P0</span><span class="cell hl2">10</span></div><div class="prow"><span class="pl">P1</span><span class="cell hl2">10</span></div><div class="prow"><span class="pl">P2</span><span class="cell hl2">10</span></div><div class="prow"><span class="pl">P3</span><span class="cell hl2">10</span></div></div></div>
+<div class="hook"><b>Memory hook:</b> Reduce with root deleted ("All" rule). Same result as Reduce followed by Bcast.</div>
+</div>
+<div class="card"><div class="ct"><span class="cname">MPI_Scan / MPI_Exscan: prefix reduction</span>
+<span class="asked">Asked: 2024 Q4</span>
+</div>
+<p class="what">Process i gets the reduction of processes 0…i (Scan, inclusive) or 0…i−1 (Exscan, exclusive).</p>
+<div class="sig"><span class="fn">MPI_Scan</span>(<span class="arg d" tabindex="0">sendbuf</span>, <span class="arg d" tabindex="0">recvbuf</span>, <span class="arg d" tabindex="0">count</span>, <span class="arg d" tabindex="0">type</span>, <span class="arg o" tabindex="0">op</span>, <span class="arg c" tabindex="0">comm</span>)</div>
+<div class="sig"><span class="fn">MPI_Exscan</span>(<span class="arg d" tabindex="0">sendbuf</span>, <span class="arg d" tabindex="0">recvbuf</span>, <span class="arg d" tabindex="0">count</span>, <span class="arg d" tabindex="0">type</span>, <span class="arg o" tabindex="0">op</span>, <span class="arg c" tabindex="0">comm</span>)</div>
+<div class="coll"><div class="side"><div class="cap">before</div><div class="prow"><span class="pl">P0</span><span class="cell ">1</span></div><div class="prow"><span class="pl">P1</span><span class="cell ">2</span></div><div class="prow"><span class="pl">P2</span><span class="cell ">3</span></div><div class="prow"><span class="pl">P3</span><span class="cell ">4</span></div></div><div class="mid"><div class="midarrow">⟶</div><div class="midtxt">MPI_Scan, SUM<br>running total</div></div><div class="side"><div class="cap">after</div><div class="prow"><span class="pl">P0</span><span class="cell ">1</span></div><div class="prow"><span class="pl">P1</span><span class="cell ">3</span></div><div class="prow"><span class="pl">P2</span><span class="cell ">6</span></div><div class="prow"><span class="pl">P3</span><span class="cell ">10</span></div></div></div>
+<div class="hook"><b>Memory hook:</b> Same arguments as Allreduce. Scan = <b>running total</b>; <b>Ex</b>scan <b>ex</b>cludes yourself (P0's result is undefined).</div>
+<div class="trap"><b>Exam trap:</b> This is the <b>prefix sum</b> from the hypercube questions; the algorithm behind it is what 2024 Q8b and 2025 Q5b ask you to trace.</div>
+</div>
+<div class="card"><div class="ct"><span class="cname">Reduction operators, including MAXLOC and MINLOC</span>
+</div>
+<p class="what">MAXLOC returns the largest value <b>and</b> the index (usually the rank) of who had it. If values tie, the smaller index wins.</p>
+<div class="sig"><span class="arg o">MPI_SUM</span> <span class="arg o">MPI_PROD</span> <span class="arg o">MPI_MAX</span> <span class="arg o">MPI_MIN</span> <span class="arg o">MPI_LAND</span> <span class="arg o">MPI_LOR</span> <span class="arg o">MPI_BAND</span> <span class="arg o">MPI_BOR</span> <span class="arg o">MPI_MAXLOC</span> <span class="arg o">MPI_MINLOC</span></div>
+<div class="sig"><span class="fn">MPI_Reduce</span>(<span class="arg d" tabindex="0">&amp;in</span>, <span class="arg d" tabindex="0">&amp;out</span>, <span class="arg d" tabindex="0">1</span>, <span class="arg d" tabindex="0">MPI_DOUBLE_INT</span>, <span class="arg o" tabindex="0">MPI_MAXLOC</span>, <span class="arg w" tabindex="0">root</span>, <span class="arg c" tabindex="0">comm</span>)</div><div class="signote">For MAXLOC/MINLOC each item is a <b>pair</b> {value, index}, with a pair type such as <code>MPI_2INT</code> or <code>MPI_DOUBLE_INT</code>.</div>
+<div class="hook"><b>Memory hook:</b> L = logical, B = bitwise. <b>LOC</b> = "and <b>where</b> was it?"</div>
+</div>
+<div class="card"><div class="ct"><span class="cname">MPI_Scatterv / MPI_Gatherv: uneven pieces</span>
+</div>
+<p class="what">Like Scatter/Gather, but each process can send or receive a <b>different</b> number of items. displs[i] says where process i's piece starts in the root's buffer.</p>
+<div class="sig"><span class="fn">MPI_Scatterv</span>(<span class="arg d" tabindex="0">sendbuf</span>, <span class="arg x" tabindex="0">sendcounts[]</span>, <span class="arg x" tabindex="0">displs[]</span>, <span class="arg d" tabindex="0">sendtype</span>, <span class="arg d" tabindex="0">recvbuf</span>, <span class="arg d" tabindex="0">recvcount</span>, <span class="arg d" tabindex="0">recvtype</span>, <span class="arg w" tabindex="0">root</span>, <span class="arg c" tabindex="0">comm</span>)</div>
+<div class="sig"><span class="fn">MPI_Gatherv</span>(<span class="arg d" tabindex="0">sendbuf</span>, <span class="arg d" tabindex="0">sendcount</span>, <span class="arg d" tabindex="0">sendtype</span>, <span class="arg d" tabindex="0">recvbuf</span>, <span class="arg x" tabindex="0">recvcounts[]</span>, <span class="arg x" tabindex="0">displs[]</span>, <span class="arg d" tabindex="0">recvtype</span>, <span class="arg w" tabindex="0">root</span>, <span class="arg c" tabindex="0">comm</span>)</div>
+<div class="coll"><div class="side"><div class="cap">before</div><div class="prow"><span class="pl">P0</span><span class="cell hl">A</span><span class="cell hl">B</span><span class="cell hl">B</span><span class="cell hl">C</span><span class="cell hl">C</span><span class="cell hl">C</span></div><div class="prow"><span class="pl">P1</span><span class="cell empty">&nbsp;</span></div><div class="prow"><span class="pl">P2</span><span class="cell empty">&nbsp;</span></div></div><div class="mid"><div class="midarrow">⟶</div><div class="midtxt">counts = {1,2,3}<br>displs = {0,1,3}</div></div><div class="side"><div class="cap">after</div><div class="prow"><span class="pl">P0</span><span class="cell ">A</span></div><div class="prow"><span class="pl">P1</span><span class="cell ">B</span><span class="cell ">B</span></div><div class="prow"><span class="pl">P2</span><span class="cell ">C</span><span class="cell ">C</span><span class="cell ">C</span></div></div></div>
+<div class="hook"><b>Memory hook:</b> "<b>v</b>" = varying. Only the <b>root's</b> single count becomes two arrays (counts + displacements); the other side keeps its normal count.</div>
+<div class="trap"><b>Exam trap:</b> This is the fix for the 2025 Q4f Gather bug (sendcount = rank + 1).</div>
+</div>
+<h2 id="comm">5 · Communicators and hybrid MPI + OpenMP</h2>
+<div class="card"><div class="ct"><span class="cname">MPI_Comm_split</span>
+</div>
+<p class="what">Splits a group into smaller groups. Processes with the same <b>color</b> end up in the same new communicator; <b>key</b> decides their rank order inside it.</p>
+<div class="sig"><span class="fn">MPI_Comm_split</span>(<span class="arg c" tabindex="0">comm</span>, <span class="arg x" tabindex="0">color</span>, <span class="arg x" tabindex="0">key</span>, <span class="arg out" tabindex="0">&amp;newcomm</span>)</div>
+<div class="coll"><div class="side"><div class="cap">before</div><div class="prow"><span class="pl">P0</span><span class="cell ">r0</span></div><div class="prow"><span class="pl">P1</span><span class="cell ">r1</span></div><div class="prow"><span class="pl">P2</span><span class="cell ">r2</span></div><div class="prow"><span class="pl">P3</span><span class="cell ">r3</span></div></div><div class="mid"><div class="midarrow">⟶</div><div class="midtxt">color = rank % 2<br>key = rank</div></div><div class="side"><div class="cap">after</div><div class="prow"><span class="pl">P0</span><span class="cell ">c0·r0</span></div><div class="prow"><span class="pl">P1</span><span class="cell ">c1·r0</span></div><div class="prow"><span class="pl">P2</span><span class="cell ">c0·r1</span></div><div class="prow"><span class="pl">P3</span><span class="cell ">c1·r1</span></div></div></div>
+<div class="hook"><b>Memory hook:</b> <b>Color = which team, key = position in the team.</b> Old comm in, new comm out (Trick 2).</div>
+<div class="trap"><b>Exam trap:</b> The new rank comes from sorting by key (ties broken by the old rank), not from the old rank itself. Above, old rank 2 becomes rank 1 in team 0.</div>
+</div>
+<div class="card"><div class="ct"><span class="cname">MPI_Init_thread</span>
+</div>
+<p class="what">Init for programs that also use threads (OpenMP). You ask for a thread-support level and MPI tells you what it can provide.</p>
+<div class="sig"><span class="fn">MPI_Init_thread</span>(<span class="arg x" tabindex="0">&amp;argc</span>, <span class="arg x" tabindex="0">&amp;argv</span>, <span class="arg x" tabindex="0">required</span>, <span class="arg out" tabindex="0">&amp;provided</span>)</div>
+<div class="hook"><b>Memory hook:</b> MPI_Init + "what I <b>require</b>" + "what you <b>provided</b>". The levels in increasing freedom: <b>SINGLE</b> (no threads) → <b>FUNNELED</b> (only the master thread calls MPI) → <b>SERIALIZED</b> (any thread, one at a time) → <b>MULTIPLE</b> (any thread, any time).</div>
+<div class="trap"><b>Exam trap:</b> Always check <code>provided</code>; it may be lower than required.</div>
+</div>
+<h2 id="const">6 · Constants you will see in code</h2>
+
+<table>
+  <tr><th>Group</th><th>Names</th><th>Remember</th></tr>
+  <tr><td>Communicator</td><td><code>MPI_COMM_WORLD</code></td><td>all processes started by mpirun</td></tr>
+  <tr><td>Datatypes</td><td><code>MPI_INT</code> <code>MPI_FLOAT</code> <code>MPI_DOUBLE</code> <code>MPI_CHAR</code> <code>MPI_BYTE</code></td><td>C type in capitals with MPI_ in front</td></tr>
+  <tr><td>Pair types (MAXLOC)</td><td><code>MPI_2INT</code> <code>MPI_DOUBLE_INT</code> <code>MPI_FLOAT_INT</code></td><td>{value, int index}</td></tr>
+  <tr><td>Wildcards</td><td><code>MPI_ANY_SOURCE</code> <code>MPI_ANY_TAG</code></td><td>receive side only</td></tr>
+  <tr><td>Ignore status</td><td><code>MPI_STATUS_IGNORE</code></td><td>in place of &amp;status</td></tr>
+  <tr><td>No-op partner</td><td><code>MPI_PROC_NULL</code></td><td>sending to or receiving from it does nothing and returns immediately (useful at the ends of a line)</td></tr>
+  <tr><td>Status fields</td><td><code>status.MPI_SOURCE</code> <code>status.MPI_TAG</code></td><td>who sent it, which tag</td></tr>
+</table>
+
+<h2 id="drill">7 · Self-test</h2>
+<p>Turn on <b>quiz mode</b> above to blank out every signature on the page. Or try these, then open the answers.</p>
+<div class="grid2">
+<details class="ans"><summary>1. Write MPI_Recv with all its arguments, in order.</summary><div><code>MPI_Recv(buf, count, type, source, tag, comm, &amp;status)</code>: Send's six arguments with source in place of dest, plus status.</div></details>
+<details class="ans"><summary>2. Which two arguments does every collective lack compared with MPI_Send?</summary><div>The <b>tag</b> (collectives have no tags), and dest is replaced by <b>root</b>. "All" collectives drop root as well.</div></details>
+<details class="ans"><summary>3. Why does MPI_Bcast have one buffer while MPI_Reduce has two?</summary><div>In Bcast the data is unchanged: the root's buffer is the input and the same buffer on everyone else is the output. In Reduce the output (the combined value) differs from each process's input, so it needs a separate recvbuf.</div></details>
+<details class="ans"><summary>4. Each of 4 processes has <code>int a[4]</code>. Process i must end up with element i from every process. Which call? What is sendcount?</summary><div><code>MPI_Alltoall(a, 1, MPI_INT, b, 1, MPI_INT, MPI_COMM_WORLD)</code>. sendcount = <b>1</b> (one item to each process), not 4.</div></details>
+<details class="ans"><summary>5. Rank 0 must send a different row of a matrix to each process. Bcast or Scatter?</summary><div><b>Scatter</b>: each process gets its own piece. Bcast would give everyone the whole matrix.</div></details>
+<details class="ans"><summary>6. Name the collective: before P0=1, P1=2, P2=3, P3=4; after P0=1, P1=3, P2=6, P3=10.</summary><div><b>MPI_Scan</b> with MPI_SUM (inclusive prefix sum).</div></details>
+<details class="ans"><summary>7. Name the collective: before only P0 has 5; after every process has 5.</summary><div><b>MPI_Bcast</b> with root 0.</div></details>
+<details class="ans"><summary>8. Name the collective: before each process has one value; after every process has all four values.</summary><div><b>MPI_Allgather</b>.</div></details>
+<details class="ans"><summary>9. Rewrite to avoid the deadlock: both ranks call MPI_Send then MPI_Recv to each other.</summary><div>Swap the order on one rank: rank 0 does Send then Recv, rank 1 does Recv then Send. Or replace both pairs with one <code>MPI_Sendrecv(…)</code> each.</div></details>
+<details class="ans"><summary>10. How do you find who sent a message received with MPI_ANY_SOURCE?</summary><div>Pass <code>&amp;status</code> to MPI_Recv and read <code>status.MPI_SOURCE</code>.</div></details>
+</div>
+<h2 id="one">8 · One-page summary</h2>
+
+<table>
+  <tr><th>Function</th><th>Arguments (colour = role)</th><th>Data movement</th></tr>
+  <tr><td><b>Send</b></td><td><div class="sig">(<span class="arg d" tabindex="0">buf</span>, <span class="arg d" tabindex="0">count</span>, <span class="arg d" tabindex="0">type</span>, <span class="arg w" tabindex="0">dest</span>, <span class="arg w" tabindex="0">tag</span>, <span class="arg c" tabindex="0">comm</span>)</div></td><td>one → one</td></tr>
+  <tr><td><b>Recv</b></td><td><div class="sig">(<span class="arg d" tabindex="0">buf</span>, <span class="arg d" tabindex="0">count</span>, <span class="arg d" tabindex="0">type</span>, <span class="arg w" tabindex="0">source</span>, <span class="arg w" tabindex="0">tag</span>, <span class="arg c" tabindex="0">comm</span>, <span class="arg out" tabindex="0">&amp;status</span>)</div></td><td>one ← one</td></tr>
+  <tr><td><b>Sendrecv</b></td><td><div class="sig">(<span class="arg d" tabindex="0">sbuf</span>, <span class="arg d" tabindex="0">scount</span>, <span class="arg d" tabindex="0">stype</span>, <span class="arg w" tabindex="0">dest</span>, <span class="arg w" tabindex="0">stag</span> <span class="gap">│</span> <span class="arg d" tabindex="0">rbuf</span>, <span class="arg d" tabindex="0">rcount</span>, <span class="arg d" tabindex="0">rtype</span>, <span class="arg w" tabindex="0">src</span>, <span class="arg w" tabindex="0">rtag</span> <span class="gap">│</span> <span class="arg c" tabindex="0">comm</span>, <span class="arg out" tabindex="0">&amp;status</span>)</div></td><td>send + receive, no deadlock</td></tr>
+  <tr><td><b>Bcast</b></td><td><div class="sig">(<span class="arg d" tabindex="0">buf</span>, <span class="arg d" tabindex="0">count</span>, <span class="arg d" tabindex="0">type</span>, <span class="arg w" tabindex="0">root</span>, <span class="arg c" tabindex="0">comm</span>)</div></td><td>root → all (same data)</td></tr>
+  <tr><td><b>Scatter / Gather</b></td><td><div class="sig">(<span class="arg d" tabindex="0">sbuf</span>, <span class="arg d" tabindex="0">scount</span>, <span class="arg d" tabindex="0">stype</span>, <span class="arg d" tabindex="0">rbuf</span>, <span class="arg d" tabindex="0">rcount</span>, <span class="arg d" tabindex="0">rtype</span>, <span class="arg w" tabindex="0">root</span>, <span class="arg c" tabindex="0">comm</span>)</div></td><td>root → each its piece / reverse</td></tr>
+  <tr><td><b>Allgather / Alltoall</b></td><td><div class="sig">(<span class="arg d" tabindex="0">sbuf</span>, <span class="arg d" tabindex="0">scount</span>, <span class="arg d" tabindex="0">stype</span>, <span class="arg d" tabindex="0">rbuf</span>, <span class="arg d" tabindex="0">rcount</span>, <span class="arg d" tabindex="0">rtype</span>, <span class="arg c" tabindex="0">comm</span>)</div></td><td>everyone gets all / transpose</td></tr>
+  <tr><td><b>Reduce</b></td><td><div class="sig">(<span class="arg d" tabindex="0">sbuf</span>, <span class="arg d" tabindex="0">rbuf</span>, <span class="arg d" tabindex="0">count</span>, <span class="arg d" tabindex="0">type</span>, <span class="arg o" tabindex="0">op</span>, <span class="arg w" tabindex="0">root</span>, <span class="arg c" tabindex="0">comm</span>)</div></td><td>all → root, combined</td></tr>
+  <tr><td><b>Allreduce / Scan</b></td><td><div class="sig">(<span class="arg d" tabindex="0">sbuf</span>, <span class="arg d" tabindex="0">rbuf</span>, <span class="arg d" tabindex="0">count</span>, <span class="arg d" tabindex="0">type</span>, <span class="arg o" tabindex="0">op</span>, <span class="arg c" tabindex="0">comm</span>)</div></td><td>all get total / running total</td></tr>
+  <tr><td><b>Barrier</b></td><td><div class="sig">(<span class="arg c" tabindex="0">comm</span>)</div></td><td>wait for everyone</td></tr>
+</table>
+<div class="box">
+<b>The whole system in five lines</b>
+<ol style="margin-bottom:0">
+  <li><b>Data, then address:</b> (buf, count, type), then (dest/source, tag), then comm.</li>
+  <li><b>Outputs last:</b> status, request, newcomm, provided, rank, size.</li>
+  <li><b>Collectives:</b> no tag; root instead of dest; "All…" means no root.</li>
+  <li><b>Data that changes shape</b> (scatter, gather, all-to-all): a send triple + a receive triple; counts are <b>per process</b>.</li>
+  <li><b>Reductions:</b> sendbuf, recvbuf, count, type, <b>op</b>, (root), comm.</li>
+</ol></div>
+
+
+<script>
+  const body = document.body;
+  document.getElementById('quiz').onclick = () => {
+    body.classList.toggle('quiz');
+    document.querySelectorAll('.sig .arg.shown').forEach(x => x.classList.remove('shown'));
+    document.getElementById('quiz').textContent = body.classList.contains('quiz') ? 'Quiz mode: on (click to turn off)' : 'Quiz mode: hide arguments';
+  };
+  document.getElementById('reveal').onclick = () => document.querySelectorAll('.sig .arg').forEach(x => x.classList.add('shown'));
+  document.addEventListener('click', e => {
+    if (body.classList.contains('quiz') && e.target.matches('.sig .arg')) e.target.classList.add('shown');
+  });
+  window.addEventListener('beforeprint', () => { body.classList.remove('quiz'); document.querySelectorAll('details.ans').forEach(d => d.open = true); });
+</script>
+</body></html>

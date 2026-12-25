@@ -1,0 +1,1335 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MapReduce Exam Questions</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 16mm 15mm;
+    @bottom-center { content: "MapReduce · Past Papers + Practice · page " counter(page); font: 8pt "Helvetica Neue", Arial, sans-serif; color: #888; }
+  }
+  :root {
+    --ink: #1d232b; --muted: #5b6672; --line: #d9dee4; --soft: #f4f6f9;
+    --accent: #1f4e8c; --r0: #1f63b5; --r0bg: #e8f0fb; --r1: #c25e0a; --r1bg: #fdf0e4;
+    --ok: #1d7a4a; --okbg: #e9f6ef; --warn: #a3361f; --warnbg: #fcefeb;
+  }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  html { background: #fff; }
+  body { margin: 0; color: var(--ink); background: #fff;
+    font: 10.2pt/1.5 Charter, "Iowan Old Style", Georgia, serif; }
+  h1, h2, h3, h4, .sans { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  h1 { font-size: 23pt; line-height: 1.15; margin: 0 0 6px; letter-spacing: -0.3px; }
+  h2 { font-size: 15pt; margin: 0 0 4px; color: var(--accent); letter-spacing: -0.2px; }
+  h3 { font-size: 11.5pt; margin: 18px 0 6px; }
+  h4 { font-size: 9.5pt; margin: 12px 0 4px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); }
+  p { margin: 0 0 8px; }
+  ul, ol { margin: 0 0 8px; padding-left: 20px; }
+  li { margin-bottom: 3px; }
+  code, .mono { font-family: Menlo, "SF Mono", Consolas, monospace; font-size: 8.8pt; }
+  code { background: var(--soft); padding: 0 3px; border-radius: 3px; }
+  pre { font-family: Menlo, "SF Mono", Consolas, monospace; font-size: 8.6pt; line-height: 1.45;
+    background: var(--soft); border: 1px solid var(--line); border-radius: 6px; padding: 9px 11px; margin: 6px 0 10px;
+    white-space: pre-wrap; break-inside: avoid; }
+  .sub { color: var(--muted); font-size: 10.5pt; margin-bottom: 14px; }
+  .paper { break-before: page; }
+  .paper-head { border-bottom: 2px solid var(--accent); padding-bottom: 6px; margin-bottom: 12px; }
+  .paper-head .meta { font: 9pt "Helvetica Neue", Arial, sans-serif; color: var(--muted); }
+  .q { border: 1px solid var(--line); border-left: 4px solid var(--accent); background: var(--soft);
+    border-radius: 0 6px 6px 0; padding: 9px 12px; margin: 14px 0 10px; break-inside: avoid; }
+  .q .tag { font: 700 8.5pt "Helvetica Neue", Arial, sans-serif; color: var(--accent); letter-spacing: .5px; text-transform: uppercase; }
+  .q p:last-child { margin-bottom: 0; }
+  .exam { border: 1.5px solid var(--ok); background: var(--okbg); border-radius: 6px; padding: 8px 12px; margin: 8px 0 10px; break-inside: avoid; }
+  .exam .tag { font: 700 8.5pt "Helvetica Neue", Arial, sans-serif; color: var(--ok); letter-spacing: .5px; text-transform: uppercase; display: block; margin-bottom: 3px; }
+  .exam p:last-child, .exam ul:last-child, .exam ol:last-child { margin-bottom: 0; }
+  .pit { border-left: 4px solid var(--warn); background: var(--warnbg); padding: 7px 12px; margin: 8px 0 10px; border-radius: 0 6px 6px 0; break-inside: avoid; }
+  .pit .tag { font: 700 8.5pt "Helvetica Neue", Arial, sans-serif; color: var(--warn); letter-spacing: .5px; text-transform: uppercase; display: block; margin-bottom: 2px; }
+  .pit p:last-child, .pit ul:last-child { margin-bottom: 0; }
+  .note { font-size: 9.2pt; color: var(--muted); }
+  table { border-collapse: collapse; width: 100%; margin: 6px 0 12px; font-size: 9.2pt; break-inside: avoid; }
+  th, td { border: 1px solid var(--line); padding: 4px 7px; text-align: left; vertical-align: top; }
+  th { background: var(--soft); font-family: "Helvetica Neue", Arial, sans-serif; font-size: 8.6pt; text-transform: uppercase; letter-spacing: .4px; color: var(--muted); }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .r0 { color: var(--r0); font-weight: 600; } .r1 { color: var(--r1); font-weight: 600; }
+  .r0bg { background: var(--r0bg); } .r1bg { background: var(--r1bg); }
+  figure { margin: 10px 0 14px; break-inside: avoid; }
+  figure svg { width: 100%; height: auto; display: block; }
+  figcaption { font: 8.8pt "Helvetica Neue", Arial, sans-serif; color: var(--muted); margin-top: 5px; }
+  figcaption b { color: var(--ink); }
+  .cover-box { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; margin: 14px 0; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .keep { break-inside: avoid; }
+  .pill { display: inline-block; font: 700 7.8pt "Helvetica Neue", Arial, sans-serif; padding: 1px 6px; border-radius: 9px; background: var(--accent); color: #fff; vertical-align: 1px; }
+  svg text { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  svg .m { font-family: Menlo, "SF Mono", Consolas, monospace; }
+
+  .q.practice { border-left-color: #6b46c1; background: #f6f3fc; }
+  .q.practice .tag { color: #6b46c1; }
+  .src { display:inline-block; font: 700 7.6pt "Helvetica Neue", Arial, sans-serif; padding: 1px 7px; border-radius: 9px; margin-left: 6px; vertical-align: 1px; letter-spacing:.3px; }
+  .src.real { background: var(--accent); color: #fff; }
+  .src.prac { background: #6b46c1; color: #fff; }
+  .qh { font: 700 12.5pt "Helvetica Neue", Arial, sans-serif; color: var(--ink); margin: 22px 0 2px; break-after: avoid; }
+  .qh .n { color: var(--accent); margin-right: 6px; }
+  .builds { font: 9pt "Helvetica Neue", Arial, sans-serif; color: var(--muted); margin: 0 0 6px; }
+  .part-intro { font-size: 10pt; color: var(--muted); margin-bottom: 4px; }
+
+  /* Screen only: keep a readable centred column instead of stretching to the window */
+  @media screen {
+    html { background: #eef0f3; }
+    body { max-width: 860px; margin: 24px auto; padding: 32px 40px 56px;
+      font-size: 11pt; border-radius: 10px; box-shadow: 0 1px 6px rgba(0,0,0,.08); }
+    figure svg { max-width: 780px; margin: 0 auto; }
+  }
+  @media screen and (max-width: 700px) {
+    body { margin: 0; padding: 18px 14px 40px; border-radius: 0; box-shadow: none; }
+    .two { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============================ COVER ============================ -->
+<section>
+  <div class="sans" style="font-size:9pt;color:var(--muted);letter-spacing:.8px;text-transform:uppercase;margin-bottom:6px">Parallel &amp; Distributed Computing · CS3006 · Final exam prep</div>
+  <h1>MapReduce: every concept, question by question</h1>
+  <p class="sub">All MapReduce questions from <i>PDC finals merged.pdf</i>, plus practice questions for every course concept the past papers have not tested yet. The questions are ordered so that each one builds on the ones before it.</p>
+
+  <div class="cover-box keep">
+    <h4 style="margin-top:0">Two kinds of question</h4>
+    <div class="two">
+      <div><span class="src real" style="margin-left:0">REAL</span> taken from a past final, with its paper, question number and marks. Graded-script comments come from the marked answer sheet in the merged PDF.</div>
+      <div><span class="src prac" style="margin-left:0">PRACTICE</span> written in the same style and mark scheme for a concept the past papers have not tested. They are based on your two course PDFs: the lecture slides and the annotated paper.</div>
+    </div>
+  </div>
+
+  <div class="cover-box keep">
+    <h4 style="margin-top:0">Real questions included</h4>
+    <table>
+      <tr><th>Paper</th><th>Question</th><th class="num">Marks</th><th>Appears as</th></tr>
+      <tr><td>Lahore Final, Spring 2026</td><td>Q3 (a)–(d), MapReduce Pipeline Design</td><td class="num">20</td><td>Q4, Q10, Q15</td></tr>
+      <tr><td>Lahore Final, Spring 2025</td><td>Q3a–f, MapReduce</td><td class="num">30</td><td>Q4, Q5, Q7, Q9</td></tr>
+      <tr><td>Lahore Final, Spring 2023</td><td>Q1 MCQ / T-F (Hadoop)</td><td class="num">≈4</td><td>Q17</td></tr>
+    </table>
+    <p class="note" style="margin:0">Spring 2022, Spring 2024 and Islamabad Spring 2025 have no MapReduce questions. Page 23 maps every course concept to the questions that cover it.</p>
+  </div>
+
+  <div class="cover-box keep">
+    <h4 style="margin-top:0">The path through the material</h4>
+    <table>
+      <tr><th>Part</th><th>Questions</th><th>You will be able to…</th></tr>
+      <tr><td><b>A · The model</b></td><td>Q1–Q3</td><td>say why MapReduce exists, write map/reduce for a task, choose the intermediate key</td></tr>
+      <tr><td><b>B · The runtime</b></td><td>Q4–Q9</td><td>trace a job through split → map → shuffle → reduce, explain the master, M and R, locality, where data lives</td></tr>
+      <tr><td><b>C · Failures and slow machines</b></td><td>Q10–Q12</td><td>explain re-execution, atomic commit, backup tasks, and the engineering refinements</td></tr>
+      <tr><td><b>D · Refinements that change the answer</b></td><td>Q13–Q14</td><td>use combiners and partitioners correctly, and sort globally</td></tr>
+      <tr><td><b>E · Putting it together</b></td><td>Q15–Q16</td><td>design a full job, spot skew, know where MapReduce stops being the right tool</td></tr>
+      <tr><td><b>F · Hadoop names</b></td><td>Q17</td><td>answer the Hadoop MCQs</td></tr>
+    </table>
+    <p class="note" style="margin:0">Each question has a <span style="color:var(--ok);font-weight:700">green exam answer</span> to write in the exam, an explanation, and a <span style="color:var(--warn);font-weight:700">red traps</span> box where marks are usually lost.</p>
+  </div>
+</section>
+
+<!-- ============================ PART A ============================ -->
+<section class="paper">
+  <div class="paper-head">
+    <h2>Part A · The model</h2>
+    <div class="meta">What MapReduce is, what you write, and the one design decision that matters: the intermediate key</div>
+  </div>
+
+  <!-- Q1 -->
+  <div class="qh"><span class="n">Q1</span>Why MapReduce exists<span class="src prac">PRACTICE · 8 marks</span></div>
+  <p class="builds">Starts from scratch. Concepts: motivation, programmer vs runtime responsibilities, what was new, MapReduce vs MPI.</p>
+  <div class="q practice">
+    <div class="tag">Q1 (a) · 3 marks</div>
+    <p>Before MapReduce, every large batch job at Google carried a lot of "infrastructure code". List what that code had to handle, and state what a MapReduce programmer writes instead.</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p>Each job had to implement for itself: <b>partitioning the input, scheduling tasks on machines, moving data between machines, load balancing, and handling machine failures</b>. This code hid the simple computation and was rewritten for every job. With MapReduce the programmer writes only two functions, <code>map</code> and <code>reduce</code>, plus a specification object naming the input and output files and optional tuning parameters (M, R, memory). The <b>runtime</b> does everything else.</p>
+  </div>
+  <div class="q practice">
+    <div class="tag">Q1 (b) · 2 marks</div>
+    <p>Map and reduce existed in Lisp decades before 2004. What was actually new in the MapReduce paper?</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p>Not the two functions but the <b>systems package</b>: a <b>restricted functional model</b> that allows automatic parallelism, <b>re-execution</b> as the main fault-tolerance mechanism, <b>locality-aware scheduling</b> and <b>backup tasks</b>, shown working on thousands of unreliable commodity PCs with production evidence. It is a systems paper, not a programming-languages paper.</p>
+  </div>
+  <div class="q practice">
+    <div class="tag">Q1 (c) · 3 marks</div>
+    <p>You studied MPI in this course. Compare how a "group by key across machines" step is written, and how a machine failure is handled, in MPI versus MapReduce. What do you give up with MapReduce?</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p>In <b>MPI</b> you write the communication yourself (for example <code>MPI_Alltoallv</code> to send each key to its owner), and one dead rank usually kills the whole job. In <b>MapReduce</b> the same step, the <b>shuffle</b>, is an all-to-all personalised exchange that the framework <i>generates</i> and makes fault tolerant: a failed task is simply re-run. The price is generality: you can only express computations that fit <b>map → shuffle by key → reduce</b>.</p>
+  </div>
+
+  <!-- Q2 -->
+  <div class="qh"><span class="n">Q2</span>The programming model: types and word count<span class="src prac">PRACTICE · 10 marks</span></div>
+  <p class="builds">Builds on Q1. Concepts: <code>map(k1,v1) → list(k2,v2)</code>, <code>reduce(k2, list(v2)) → list(v2)</code>, grouping by key, the value iterator.</p>
+  <div class="q practice">
+    <div class="tag">Q2 (a) · 2 marks</div>
+    <p>Write the type signatures of map and reduce. For word count, say what k1, v1, k2 and v2 are.</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p><code>map (k1, v1) → list(k2, v2)</code> &nbsp;and&nbsp; <code>reduce (k2, list(v2)) → list(v2)</code>.<br>
+    Word count: <b>k1</b> = document name, <b>v1</b> = document text, <b>k2</b> = a word, <b>v2</b> = a count. The input and intermediate types differ because map <i>re-keys</i> the data. Reduce returns no key: its output is implicitly keyed by k2.</p>
+  </div>
+<pre>map(String key, String value):          // key: document name, value: contents
+    for each word w in value:
+        EmitIntermediate(w, "1")
+
+reduce(String key, Iterator values):    // key: a word, values: list of counts
+    int result = 0
+    for each v in values: result += ParseInt(v)
+    Emit(AsString(result))</pre>
+  <div class="q practice">
+    <div class="tag">Q2 (b) · 4 marks</div>
+    <p>Trace word count on two input splits, doc1 = "the cat sat" and doc2 = "the dog sat", with R = 2: keys starting a–m go to reducer R0 and n–z to R1. Show each mapper's output, each reducer's grouped input, and the final output.</p>
+  </div>
+  <figure>
+    <svg viewBox="0 0 900 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Word count end to end">
+      <defs>
+        <marker id="wcg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6672"/></marker>
+        <marker id="wcb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f63b5"/></marker>
+        <marker id="wco" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c25e0a"/></marker>
+      </defs>
+      <g font-size="12" font-weight="700" fill="#1f4e8c" text-anchor="middle">
+        <text x="75" y="14">INPUT SPLITS</text><text x="280" y="14">MAP OUTPUT</text><text x="430" y="14">SHUFFLE</text><text x="580" y="14">REDUCE INPUT (sorted)</text><text x="805" y="14">OUTPUT</text>
+      </g>
+      <g font-size="11.5">
+        <rect x="5" y="30" width="140" height="70" rx="7" fill="#f4f6f9" stroke="#9aa5b1"/><text x="75" y="56" text-anchor="middle" font-weight="700">doc1</text><text x="75" y="78" text-anchor="middle">"the cat sat"</text>
+        <rect x="5" y="150" width="140" height="70" rx="7" fill="#f4f6f9" stroke="#9aa5b1"/><text x="75" y="176" text-anchor="middle" font-weight="700">doc2</text><text x="75" y="198" text-anchor="middle">"the dog sat"</text>
+        <rect x="200" y="24" width="160" height="90" rx="7" fill="#fff" stroke="#1d232b"/><text x="212" y="42" font-weight="700">map 0</text>
+        <text x="212" y="62" class="m" font-size="11" fill="#c25e0a">(the, 1)</text><text x="212" y="80" class="m" font-size="11" fill="#1f63b5">(cat, 1)</text><text x="212" y="98" class="m" font-size="11" fill="#c25e0a">(sat, 1)</text>
+        <rect x="200" y="144" width="160" height="90" rx="7" fill="#fff" stroke="#1d232b"/><text x="212" y="162" font-weight="700">map 1</text>
+        <text x="212" y="182" class="m" font-size="11" fill="#c25e0a">(the, 1)</text><text x="212" y="200" class="m" font-size="11" fill="#1f63b5">(dog, 1)</text><text x="212" y="218" class="m" font-size="11" fill="#c25e0a">(sat, 1)</text>
+        <rect x="500" y="24" width="160" height="90" rx="7" fill="#e8f0fb" stroke="#1f63b5"/><text x="512" y="42" font-weight="700" fill="#1f63b5">R0 · keys a–m</text>
+        <text x="512" y="70" class="m" font-size="11">cat: [1]</text><text x="512" y="92" class="m" font-size="11">dog: [1]</text>
+        <rect x="500" y="144" width="160" height="90" rx="7" fill="#fdf0e4" stroke="#c25e0a"/><text x="512" y="162" font-weight="700" fill="#c25e0a">R1 · keys n–z</text>
+        <text x="512" y="190" class="m" font-size="11">sat: [1, 1]</text><text x="512" y="212" class="m" font-size="11">the: [1, 1]</text>
+        <rect x="740" y="34" width="150" height="62" rx="7" fill="#fff" stroke="#9aa5b1"/><text x="752" y="52" font-weight="700">out-0</text><text x="752" y="70" class="m" font-size="11">cat 1</text><text x="752" y="87" class="m" font-size="11">dog 1</text>
+        <rect x="740" y="154" width="150" height="62" rx="7" fill="#fff" stroke="#9aa5b1"/><text x="752" y="172" font-weight="700">out-1</text><text x="752" y="190" class="m" font-size="11">sat 2</text><text x="752" y="207" class="m" font-size="11">the 2</text>
+      </g>
+      <g stroke="#5b6672" stroke-width="1.4" marker-end="url(#wcg)"><line x1="145" y1="65" x2="196" y2="65"/><line x1="145" y1="185" x2="196" y2="185"/><line x1="660" y1="65" x2="736" y2="65"/><line x1="660" y1="185" x2="736" y2="185"/></g>
+      <g stroke="#1f63b5" stroke-width="1.5" fill="none" marker-end="url(#wcb)"><path d="M360,76 C420,76 440,60 496,60"/><path d="M360,196 C430,196 430,90 496,90"/></g>
+      <g stroke="#c25e0a" stroke-width="1.5" fill="none" marker-end="url(#wco)"><path d="M360,92 C430,92 430,180 496,180"/><path d="M360,206 C420,206 440,206 496,206"/></g>
+      <text x="450" y="245" font-size="10" fill="#5b6672" text-anchor="middle">"a–m / n–z" stands in for hash(word) mod 2 · blue → R0, orange → R1</text>
+    </svg>
+    <figcaption><b>Figure 1.</b> Word count end to end, the same example as the annotated paper. Map emits facts; it does not count globally. The shuffle routes each key to exactly one reducer, and each reducer sorts its input so that equal keys sit together.</figcaption>
+  </figure>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p>map 0 → <code>(the,1) (cat,1) (sat,1)</code>; map 1 → <code>(the,1) (dog,1) (sat,1)</code>.<br>
+    R0 receives and sorts <code>cat:[1]</code>, <code>dog:[1]</code> and outputs <b>cat 1, dog 1</b>. R1 receives <code>sat:[1,1]</code>, <code>the:[1,1]</code> and outputs <b>sat 2, the 2</b>. reduce() runs once per distinct key: 2 calls on each reducer.</p>
+  </div>
+  <div class="q practice">
+    <div class="tag">Q2 (c) · 2 marks</div>
+    <p>How does MapReduce's <i>map</i> differ from Lisp's map, and its <i>reduce</i> from Lisp's reduce?</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p>Lisp's map gives exactly one output per input. MapReduce's map can emit <b>zero or many</b> pairs, which makes it closer to flatMap. Lisp's reduce folds one whole list into one value. MapReduce's reduce is <b>group by key, then fold each group</b>: it runs once <i>per distinct key</i>. The hidden step in between, the shuffle, is where the real systems work happens.</p>
+  </div>
+  <div class="q practice">
+    <div class="tag">Q2 (d) · 2 marks</div>
+    <p>Why are the values handed to <code>reduce</code> through an <i>iterator</i> rather than as an in-memory list?</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p>One key can have far more values than fit in a worker's RAM; think of <code>("the", 1)</code> over the whole web. The iterator lets reduce <b>stream</b> the values from the sorted (possibly on-disk) intermediate data.</p>
+  </div>
+
+  <!-- Q3 -->
+  <div class="qh"><span class="n">Q3</span>Choosing the intermediate key<span class="src prac">PRACTICE · 10 marks</span></div>
+  <p class="builds">Builds on Q2. Concepts: the six example programs in the paper, and "the key is whatever the output is grouped by".</p>
+  <div class="q practice">
+    <div class="tag">Q3 (a) · 8 marks (2 each)</div>
+    <p>For each task, state what map emits and what reduce does: (i) distributed grep for a pattern; (ii) URL access frequency from web-server logs; (iii) reverse web-link graph (for every page, the list of pages linking to it); (iv) term vector per host.</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <table style="margin:0">
+      <tr><th>Task</th><th>map emits</th><th>reduce does</th></tr>
+      <tr><td>(i) Distributed grep</td><td>the line, if it matches the pattern (else nothing)</td><td><b>identity</b>: copies lines to the output</td></tr>
+      <tr><td>(ii) URL access frequency</td><td><code>(URL, 1)</code> per log entry</td><td>sums the values → <code>(URL, total)</code></td></tr>
+      <tr><td>(iii) Reverse web-link graph</td><td><code>(target, source)</code> for each link found in page <i>source</i></td><td>concatenates → <code>(target, list(source))</code></td></tr>
+      <tr><td>(iv) Term vector per host</td><td><code>(hostname, term vector of the document)</code></td><td>adds the vectors, drops infrequent terms → <code>(hostname, vector)</code></td></tr>
+    </table>
+  </div>
+  <figure>
+    <svg viewBox="0 0 900 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Reverse web-link graph">
+      <defs>
+        <marker id="rlg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6672"/></marker>
+      </defs>
+      <text x="0" y="16" font-size="11" font-weight="700">Web pages (links)</text>
+      <g font-size="13" font-weight="700" text-anchor="middle">
+        <circle cx="40" cy="80" r="20" fill="#e8f0fb" stroke="#1f63b5"/><text x="40" y="85">A</text>
+        <circle cx="150" cy="45" r="20" fill="#e8f0fb" stroke="#1f63b5"/><text x="150" y="50">B</text>
+        <circle cx="150" cy="130" r="20" fill="#e8f0fb" stroke="#1f63b5"/><text x="150" y="135">C</text>
+      </g>
+      <g stroke="#1f63b5" stroke-width="1.5" marker-end="url(#rlg)"><line x1="59" y1="73" x2="129" y2="51"/><line x1="58" y1="90" x2="130" y2="122"/><line x1="150" y1="65" x2="150" y2="108"/></g>
+      <g font-size="11">
+        <rect x="250" y="30" width="230" height="110" rx="7" fill="#fff" stroke="#1d232b"/>
+        <text x="262" y="50" font-weight="700">map(page, contents)</text>
+        <text x="262" y="72" class="m" font-size="10.5">A → emits (B, A), (C, A)</text>
+        <text x="262" y="94" class="m" font-size="10.5">B → emits (C, B)</text>
+        <text x="262" y="116" class="m" font-size="10.5">C → emits nothing</text>
+        <text x="262" y="133" font-size="9.5" fill="#5b6672">key = link TARGET</text>
+        <rect x="560" y="30" width="200" height="110" rx="7" fill="#e9f6ef" stroke="#1d7a4a"/>
+        <text x="572" y="50" font-weight="700" fill="#1d7a4a">reduce(target, sources)</text>
+        <text x="572" y="80" class="m" font-size="10.5">B ← [A]</text>
+        <text x="572" y="104" class="m" font-size="10.5">C ← [A, B]</text>
+        <text x="780" y="70" font-size="10" fill="#5b6672">same shape as</text><text x="780" y="84" font-size="10" fill="#5b6672">inverted index:</text><text x="780" y="98" font-size="10" fill="#5b6672">(word, doc) ↔</text><text x="780" y="112" font-size="10" fill="#5b6672">(target, source)</text>
+      </g>
+      <g stroke="#5b6672" stroke-width="1.4" marker-end="url(#rlg)"><line x1="190" y1="85" x2="246" y2="85"/><line x1="480" y1="85" x2="556" y2="85"/></g>
+    </svg>
+    <figcaption><b>Figure 2.</b> Reverse web-link graph. Swapping the pair to <code>(target, source)</code> is the whole trick: grouping by target gives the incoming links. The inverted index in Q5 is the same program.</figcaption>
+  </figure>
+  <div class="q practice">
+    <div class="tag">Q3 (b) · 2 marks</div>
+    <p>A weather agency has records <code>(station, city, date, temperature)</code>. Design map and reduce to find the <b>maximum temperature per city</b>.</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p><b>map:</b> emit <code>(city, temperature)</code> for every record. <b>reduce(city, temps):</b> emit <code>(city, max(temps))</code>. The key is <code>city</code> because the output is "one value per city".</p>
+  </div>
+  <div class="pit">
+    <span class="tag">Traps</span>
+    <ul>
+      <li>The design rule is to <b>choose the intermediate key = what the answer is grouped by</b>. Most wrong designs pick the input key (document name, station) out of habit.</li>
+      <li>A grep reducer still exists: it is the <b>identity</b> function. "No reduce needed" loses the mark.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================ PART B ============================ -->
+<section class="paper">
+  <div class="paper-head">
+    <h2>Part B · The runtime</h2>
+    <div class="meta">How a job actually runs: stages, the master, the shuffle, M and R, locality, and where each piece of data lives</div>
+  </div>
+
+  <!-- Q4 -->
+  <div class="qh"><span class="n">Q4</span>The stages of a job<span class="src real">REAL · Spring 2026 Q3(a) 5 marks + Spring 2025 Q3a 4 marks</span></div>
+  <p class="builds">Builds on Q2: the word-count trace is the pipeline; now name its parts.</p>
+  <div class="q">
+    <div class="tag">Spring 2026 Q3 (a) · 5 marks</div>
+    <p>Describe MapReduce: (i) name the two main computation phases, (ii) describe in 2–3 sentences what happens in each phase, (iii) what happens to intermediate key-value pairs between the two phases?</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p><b>(i)</b> <b>Map</b> and <b>Reduce</b>.</p>
+    <p><b>(ii) Map:</b> the input is split into <i>M</i> pieces (16–64 MB each) and each map task reads one split. It calls the user's <code>map(k1, v1)</code> once per record, and each call emits zero or more intermediate pairs <code>(k2, v2)</code>. These are buffered and written to the map worker's <b>local disk</b>, divided into <i>R</i> regions, one per reducer.<br>
+    <b>Reduce:</b> each of the <i>R</i> reduce tasks owns one partition of the key space. It calls <code>reduce(k2, list(v2))</code> once per distinct key and writes its results to one output file in GFS.</p>
+    <p><b>(iii) Between the phases:</b> <b>partition</b> (<code>hash(k2) mod R</code> picks the reducer, so equal keys go to the same place) → <b>shuffle</b> (the master tells reducers where map outputs are, and each reducer fetches its region from <i>every</i> mapper over the network) → <b>sort and group</b> by key (so equal keys arrive together as <code>(k2, [v2, …])</code>). An optional <b>combiner</b> pre-aggregates on the map side (Q13).</p>
+  </div>
+  <div class="q">
+    <div class="tag">Spring 2025 Q3a · 4 marks</div>
+    <p>A MapReduce job can be divided into 4 major stages. Name those 4 stages.</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p><b>1. Splitting</b> (input → M splits) → <b>2. Mapping</b> (emit intermediate pairs) → <b>3. Shuffling</b> (partition, transfer, sort and group) → <b>4. Reducing</b> (aggregate per key, write output). <span class="note">The graded script wrote exactly this and got 4/4.</span></p>
+  </div>
+  <figure>
+    <svg viewBox="0 0 900 312" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="MapReduce execution pipeline">
+      <defs>
+        <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5b6672"/></marker>
+        <marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f63b5"/></marker>
+        <marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c25e0a"/></marker>
+      </defs>
+      <!-- stage headers -->
+      <g font-size="12" font-weight="700" fill="#1f4e8c" text-anchor="middle">
+        <text x="80" y="22">1 · SPLIT</text><text x="290" y="22">2 · MAP</text>
+        <text x="460" y="22">3 · SHUFFLE &amp; SORT</text><text x="635" y="22">4 · REDUCE</text><text x="822" y="22">OUTPUT</text>
+      </g>
+      <!-- input file -->
+      <text x="80" y="44" font-size="10.5" fill="#5b6672" text-anchor="middle">input files (GFS)</text>
+      <rect x="20" y="52" width="120" height="198" rx="6" fill="#f4f6f9" stroke="#9aa5b1"/>
+      <line x1="20" y1="118" x2="140" y2="118" stroke="#9aa5b1" stroke-dasharray="4 3"/>
+      <line x1="20" y1="184" x2="140" y2="184" stroke="#9aa5b1" stroke-dasharray="4 3"/>
+      <g font-size="11.5" text-anchor="middle" fill="#1d232b"><text x="80" y="89">split 0</text><text x="80" y="155">split 1</text><text x="80" y="221">split 2</text></g>
+      <!-- split -> map arrows -->
+      <g stroke="#5b6672" stroke-width="1.4" marker-end="url(#ah)">
+        <line x1="140" y1="85" x2="216" y2="85"/><line x1="140" y1="151" x2="216" y2="151"/><line x1="140" y1="217" x2="216" y2="217"/>
+      </g>
+      <!-- map tasks -->
+      <g font-size="11.5">
+        <g transform="translate(220,52)"><rect width="140" height="62" rx="6" fill="#fff" stroke="#1d232b"/><text x="10" y="18" font-weight="700">Map task 0</text><text x="10" y="33" font-size="9.5" fill="#5b6672">local disk:</text>
+          <rect x="62" y="24" width="30" height="14" fill="#e8f0fb" stroke="#1f63b5"/><text x="77" y="35" font-size="9" text-anchor="middle" fill="#1f63b5">R0</text>
+          <rect x="98" y="24" width="30" height="14" fill="#fdf0e4" stroke="#c25e0a"/><text x="113" y="35" font-size="9" text-anchor="middle" fill="#c25e0a">R1</text>
+          <text x="10" y="54" font-size="9.5" fill="#5b6672">map() per record</text></g>
+        <g transform="translate(220,118)"><rect width="140" height="62" rx="6" fill="#fff" stroke="#1d232b"/><text x="10" y="18" font-weight="700">Map task 1</text><text x="10" y="33" font-size="9.5" fill="#5b6672">local disk:</text>
+          <rect x="62" y="24" width="30" height="14" fill="#e8f0fb" stroke="#1f63b5"/><text x="77" y="35" font-size="9" text-anchor="middle" fill="#1f63b5">R0</text>
+          <rect x="98" y="24" width="30" height="14" fill="#fdf0e4" stroke="#c25e0a"/><text x="113" y="35" font-size="9" text-anchor="middle" fill="#c25e0a">R1</text>
+          <text x="10" y="54" font-size="9.5" fill="#5b6672">map() per record</text></g>
+        <g transform="translate(220,184)"><rect width="140" height="62" rx="6" fill="#fff" stroke="#1d232b"/><text x="10" y="18" font-weight="700">Map task 2</text><text x="10" y="33" font-size="9.5" fill="#5b6672">local disk:</text>
+          <rect x="62" y="24" width="30" height="14" fill="#e8f0fb" stroke="#1f63b5"/><text x="77" y="35" font-size="9" text-anchor="middle" fill="#1f63b5">R0</text>
+          <rect x="98" y="24" width="30" height="14" fill="#fdf0e4" stroke="#c25e0a"/><text x="113" y="35" font-size="9" text-anchor="middle" fill="#c25e0a">R1</text>
+          <text x="10" y="54" font-size="9.5" fill="#5b6672">map() per record</text></g>
+      </g>
+      <!-- shuffle arrows: R0 regions -> reducer 0, R1 regions -> reducer 1 -->
+      <g stroke="#1f63b5" stroke-width="1.4" fill="none" marker-end="url(#ahb)">
+        <path d="M360,80 C440,80 480,95 556,95"/>
+        <path d="M360,146 C440,146 480,110 556,110"/>
+        <path d="M360,212 C440,212 480,125 556,125"/>
+      </g>
+      <g stroke="#c25e0a" stroke-width="1.4" fill="none" marker-end="url(#aho)">
+        <path d="M360,94 C440,94 480,190 556,190"/>
+        <path d="M360,160 C440,160 480,205 556,205"/>
+        <path d="M360,226 C440,226 480,220 556,220"/>
+      </g>
+      <text x="460" y="260" font-size="9.5" fill="#5b6672" text-anchor="middle">each reducer pulls its region</text>
+      <text x="460" y="273" font-size="9.5" fill="#5b6672" text-anchor="middle">from every mapper (network)</text>
+      <!-- reducers -->
+      <g font-size="11.5">
+        <g transform="translate(560,72)"><rect width="150" height="74" rx="6" fill="#e8f0fb" stroke="#1f63b5"/><text x="10" y="18" font-weight="700" fill="#1f63b5">Reduce task 0</text>
+          <text x="10" y="36" font-size="9.5">fetch → sort → group</text><text x="10" y="52" font-size="9.5" class="m">reduce(k,[v…])</text><text x="10" y="67" font-size="9.5" fill="#5b6672">once per distinct key</text></g>
+        <g transform="translate(560,168)"><rect width="150" height="74" rx="6" fill="#fdf0e4" stroke="#c25e0a"/><text x="10" y="18" font-weight="700" fill="#c25e0a">Reduce task 1</text>
+          <text x="10" y="36" font-size="9.5">fetch → sort → group</text><text x="10" y="52" font-size="9.5" class="m">reduce(k,[v…])</text><text x="10" y="67" font-size="9.5" fill="#5b6672">once per distinct key</text></g>
+      </g>
+      <g stroke="#5b6672" stroke-width="1.4" marker-end="url(#ah)"><line x1="710" y1="109" x2="758" y2="109"/><line x1="710" y1="205" x2="758" y2="205"/></g>
+      <g font-size="11"><rect x="762" y="88" width="120" height="42" rx="6" fill="#f4f6f9" stroke="#9aa5b1"/><text x="822" y="106" text-anchor="middle" font-weight="700">part-0</text><text x="822" y="121" text-anchor="middle" font-size="9.5" fill="#5b6672">in GFS (replicated)</text>
+        <rect x="762" y="184" width="120" height="42" rx="6" fill="#f4f6f9" stroke="#9aa5b1"/><text x="822" y="202" text-anchor="middle" font-weight="700">part-1</text><text x="822" y="217" text-anchor="middle" font-size="9.5" fill="#5b6672">in GFS (replicated)</text></g>
+      <!-- master -->
+      <rect x="160" y="284" width="580" height="24" rx="5" fill="#fff" stroke="#1f4e8c" stroke-dasharray="5 3"/>
+      <text x="450" y="300" font-size="10.5" text-anchor="middle" fill="#1f4e8c"><tspan font-weight="700">Master:</tspan> assigns M map + R reduce tasks · tracks idle / in-progress / completed · tells reducers where map regions are</text>
+    </svg>
+    <figcaption><b>Figure 3.</b> The full pipeline with M = 3 and R = 2. Map output stays on the mapper's local disk, already partitioned into R regions. Reducer <i>r</i> pulls region <i>r</i> from every mapper. Only the final output goes to GFS.</figcaption>
+  </figure>
+  <p><b>The same job as the paper's 7 numbered steps</b> (Figure 1 in the paper). Know these, because "describe the execution" questions are marked against them:</p>
+  <table>
+    <tr><th>#</th><th>Step</th><th>Stage</th></tr>
+    <tr><td>1</td><td>The library splits the input into M pieces (16–64 MB) and forks copies of the program onto the cluster</td><td>Split</td></tr>
+    <tr><td>2</td><td>One copy is the <b>master</b>; it assigns M map tasks and R reduce tasks to idle workers</td><td>—</td></tr>
+    <tr><td>3</td><td>A map worker reads its split, parses records, calls map; output is buffered in memory</td><td>Map</td></tr>
+    <tr><td>4</td><td>Buffered pairs are periodically written to <b>local disk</b>, partitioned into R regions; their locations go to the master</td><td>Map / partition</td></tr>
+    <tr><td>5</td><td>Reducers, told the locations by the master, fetch their regions by <b>RPC</b>, then <b>sort</b> by key (external sort if needed)</td><td>Shuffle &amp; sort</td></tr>
+    <tr><td>6</td><td>The reducer calls reduce once per distinct key and appends the output to its <b>final output file</b> (GFS)</td><td>Reduce</td></tr>
+    <tr><td>7</td><td>When all tasks finish, the master wakes the user program; the result is <b>R output files</b></td><td>Output</td></tr>
+  </table>
+  <div class="pit">
+    <span class="tag">Traps</span>
+    <ul>
+      <li>The shuffle does not go through the master. The master forwards only <i>locations</i>; the data moves from worker to worker by RPC.</li>
+      <li>The lecture uses a 6-step view (split, map, partition, shuffle, reduce, output). If a question asks for 4 stages, fold partition and sort into Shuffling.</li>
+    </ul>
+  </div>
+
+  <!-- Q5 -->
+  <div class="qh"><span class="n">Q5</span>Run a whole job by hand: the inverted index<span class="src real">REAL · Spring 2025 Q3b 19 marks + Q3c 1 mark</span></div>
+  <p class="builds">Builds on Q3 (choosing the key: <code>(word, doc)</code>, the same shape as the reverse link graph) and Q4 (the stages).</p>
+  <div class="q">
+    <div class="tag">Spring 2025 Q3b · 19 marks</div>
+    <p>Build an <b>inverted index</b> using MapReduce: map each word to the list of documents containing it (e.g. <code>data → doc1.txt, doc3.txt</code>). Input: <code>Doc1.txt</code> → Big Data Hadoop · <code>Doc2.txt</code> → Map Reduce Big · <code>Doc3.txt</code> → Big Data Analytics. <i>Pictorially</i> show the flow using 3 Map instances (one per file) and 2 Reduce instances: words starting with [a–m] or [A–M] go to the first Reduce bucket, and words starting with [n–z] or [N–Z] go to the second.</p>
+  </div>
+<pre>map(docName, contents):              reduce(word, docList):
+    for each word w in contents:         emit(word, sorted(unique(docList)))
+        emit(w, docName)</pre>
+  <table>
+    <tr><th>Map task</th><th>Emitted pair</th><th>First letter</th><th>Goes to</th></tr>
+    <tr class="r0bg"><td>Map 1</td><td class="mono">(Big, Doc1.txt)</td><td>B ∈ [A–M]</td><td class="r0">Reducer 1</td></tr>
+    <tr class="r0bg"><td>Map 1</td><td class="mono">(Data, Doc1.txt)</td><td>D ∈ [A–M]</td><td class="r0">Reducer 1</td></tr>
+    <tr class="r0bg"><td>Map 1</td><td class="mono">(Hadoop, Doc1.txt)</td><td>H ∈ [A–M]</td><td class="r0">Reducer 1</td></tr>
+    <tr class="r0bg"><td>Map 2</td><td class="mono">(Map, Doc2.txt)</td><td>M ∈ [A–M]</td><td class="r0">Reducer 1</td></tr>
+    <tr class="r1bg"><td>Map 2</td><td class="mono">(Reduce, Doc2.txt)</td><td>R ∈ [N–Z]</td><td class="r1">Reducer 2</td></tr>
+    <tr class="r0bg"><td>Map 2</td><td class="mono">(Big, Doc2.txt)</td><td>B ∈ [A–M]</td><td class="r0">Reducer 1</td></tr>
+    <tr class="r0bg"><td>Map 3</td><td class="mono">(Big, Doc3.txt)</td><td>B ∈ [A–M]</td><td class="r0">Reducer 1</td></tr>
+    <tr class="r0bg"><td>Map 3</td><td class="mono">(Data, Doc3.txt)</td><td>D ∈ [A–M]</td><td class="r0">Reducer 1</td></tr>
+    <tr class="r0bg"><td>Map 3</td><td class="mono">(Analytics, Doc3.txt)</td><td>A ∈ [A–M]</td><td class="r0">Reducer 1</td></tr>
+  </table>
+  <figure>
+    <svg viewBox="0 0 900 590" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Inverted index MapReduce flow">
+      <defs>
+        <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6672"/></marker>
+        <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f63b5"/></marker>
+        <marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c25e0a"/></marker>
+      </defs>
+      <!-- headers -->
+      <g font-size="12" font-weight="700" fill="#1f4e8c" text-anchor="middle">
+        <text x="70" y="22">1 · SPLIT</text><text x="270" y="22">2 · MAP</text><text x="420" y="22">3 · SHUFFLE</text>
+        <text x="572" y="22">4 · REDUCE (input)</text><text x="800" y="22">OUTPUT (index)</text>
+      </g>
+      <g font-size="10" fill="#5b6672" text-anchor="middle"><text x="420" y="36">partition by first letter</text></g>
+
+      <!-- inputs -->
+      <g font-size="12">
+        <rect x="8" y="70" width="124" height="74" rx="7" fill="#f4f6f9" stroke="#9aa5b1"/><text x="70" y="96" text-anchor="middle" font-weight="700">Doc1.txt</text><text x="70" y="120" text-anchor="middle" font-size="11">Big Data Hadoop</text>
+        <rect x="8" y="250" width="124" height="74" rx="7" fill="#f4f6f9" stroke="#9aa5b1"/><text x="70" y="276" text-anchor="middle" font-weight="700">Doc2.txt</text><text x="70" y="300" text-anchor="middle" font-size="11">Map Reduce Big</text>
+        <rect x="8" y="430" width="124" height="74" rx="7" fill="#f4f6f9" stroke="#9aa5b1"/><text x="70" y="456" text-anchor="middle" font-weight="700">Doc3.txt</text><text x="70" y="480" text-anchor="middle" font-size="11">Big Data Analytics</text>
+      </g>
+      <g stroke="#5b6672" stroke-width="1.5" marker-end="url(#g)"><line x1="132" y1="107" x2="178" y2="107"/><line x1="132" y1="287" x2="178" y2="287"/><line x1="132" y1="467" x2="178" y2="467"/></g>
+
+      <!-- maps -->
+      <g font-size="11.5">
+        <rect x="182" y="52" width="176" height="110" rx="7" fill="#fff" stroke="#1d232b"/><text x="194" y="72" font-weight="700">Map 1</text>
+        <text x="194" y="96" class="m" font-size="11" fill="#1f63b5">(Big, Doc1)</text><text x="194" y="118" class="m" font-size="11" fill="#1f63b5">(Data, Doc1)</text><text x="194" y="140" class="m" font-size="11" fill="#1f63b5">(Hadoop, Doc1)</text>
+        <rect x="182" y="232" width="176" height="110" rx="7" fill="#fff" stroke="#1d232b"/><text x="194" y="252" font-weight="700">Map 2</text>
+        <text x="194" y="276" class="m" font-size="11" fill="#1f63b5">(Map, Doc2)</text><text x="194" y="298" class="m" font-size="11" fill="#c25e0a" font-weight="700">(Reduce, Doc2)</text><text x="194" y="320" class="m" font-size="11" fill="#1f63b5">(Big, Doc2)</text>
+        <rect x="182" y="412" width="176" height="110" rx="7" fill="#fff" stroke="#1d232b"/><text x="194" y="432" font-weight="700">Map 3</text>
+        <text x="194" y="456" class="m" font-size="11" fill="#1f63b5">(Big, Doc3)</text><text x="194" y="478" class="m" font-size="11" fill="#1f63b5">(Data, Doc3)</text><text x="194" y="500" class="m" font-size="11" fill="#1f63b5">(Analytics, Doc3)</text>
+      </g>
+
+      <!-- shuffle arrows -->
+      <g stroke="#1f63b5" stroke-width="1.6" fill="none" marker-end="url(#b)">
+        <path d="M358,107 C420,107 430,110 476,110"/>
+        <path d="M358,280 C420,280 430,200 476,200"/>
+        <path d="M358,462 C425,462 425,300 476,300"/>
+      </g>
+      <g stroke="#c25e0a" stroke-width="1.8" fill="none" marker-end="url(#o)">
+        <path d="M358,300 C430,300 420,470 476,470"/>
+      </g>
+      <g font-size="10" font-weight="700">
+        <text x="380" y="99" fill="#1f63b5">3 pairs</text>
+        <text x="362" y="268" fill="#1f63b5">2 pairs</text>
+        <text x="362" y="452" fill="#1f63b5">3 pairs</text>
+        <text x="446" y="392" fill="#c25e0a">1 pair</text>
+      </g>
+
+      <!-- reducers -->
+      <g font-size="11.5">
+        <rect x="480" y="52" width="190" height="292" rx="7" fill="#e8f0fb" stroke="#1f63b5"/>
+        <text x="492" y="73" font-weight="700" fill="#1f63b5">Reducer 1 · keys A–M</text>
+        <text x="492" y="90" font-size="9.5" fill="#5b6672">8 pairs, sorted &amp; grouped:</text>
+        <g class="m" font-size="10.5">
+          <text x="492" y="122">Analytics ← [Doc3]</text>
+          <text x="492" y="160">Big ← [Doc1,Doc2,Doc3]</text>
+          <text x="492" y="198">Data ← [Doc1,Doc3]</text>
+          <text x="492" y="236">Hadoop ← [Doc1]</text>
+          <text x="492" y="274">Map ← [Doc2]</text>
+        </g>
+        <text x="492" y="318" font-size="9.5" fill="#5b6672">reduce() called 5 times</text>
+        <text x="492" y="333" font-size="9.5" fill="#5b6672">(once per distinct key)</text>
+
+        <rect x="480" y="412" width="190" height="110" rx="7" fill="#fdf0e4" stroke="#c25e0a"/>
+        <text x="492" y="433" font-weight="700" fill="#c25e0a">Reducer 2 · keys N–Z</text>
+        <text x="492" y="450" font-size="9.5" fill="#5b6672">1 pair:</text>
+        <text x="492" y="478" class="m" font-size="10.5">Reduce ← [Doc2]</text>
+        <text x="492" y="508" font-size="9.5" fill="#5b6672">reduce() called once</text>
+      </g>
+      <g stroke="#5b6672" stroke-width="1.5" marker-end="url(#g)"><line x1="670" y1="198" x2="708" y2="198"/><line x1="670" y1="467" x2="708" y2="467"/></g>
+
+      <!-- outputs -->
+      <g font-size="11">
+        <rect x="712" y="52" width="184" height="292" rx="7" fill="#fff" stroke="#9aa5b1"/>
+        <text x="724" y="73" font-weight="700">output file part-0</text>
+        <g class="m" font-size="10">
+          <text x="724" y="122">Analytics → doc3.txt</text>
+          <text x="724" y="156">Big → doc1.txt,</text><text x="748" y="170">doc2.txt,doc3.txt</text>
+          <text x="724" y="198">Data → doc1.txt,</text><text x="748" y="212">doc3.txt</text>
+          <text x="724" y="236">Hadoop → doc1.txt</text>
+          <text x="724" y="274">Map → doc2.txt</text>
+        </g>
+        <rect x="712" y="412" width="184" height="110" rx="7" fill="#fff" stroke="#9aa5b1"/>
+        <text x="724" y="433" font-weight="700">output file part-1</text>
+        <text x="724" y="478" class="m" font-size="10">Reduce → doc2.txt</text>
+      </g>
+
+      <!-- legend -->
+      <g font-size="10.5">
+        <rect x="182" y="552" width="14" height="10" fill="#1f63b5"/><text x="202" y="561">key starts with A–M → Reducer 1</text>
+        <rect x="420" y="552" width="14" height="10" fill="#c25e0a"/><text x="440" y="561">key starts with N–Z → Reducer 2</text>
+        <text x="660" y="561" fill="#5b6672">"Doc1" = Doc1.txt in the boxes</text>
+        <text x="182" y="580" fill="#5b6672">Map output sits on each mapper's local disk; the final index files go to GFS.</text>
+      </g>
+    </svg>
+    <figcaption><b>Figure 4.</b> The inverted index pipeline: 3 mappers, 2 reducers, colour showing the destination reducer. Reducer 1 receives 8 of the 9 pairs, and that imbalance is Q3c.</figcaption>
+  </figure>
+  <div class="exam">
+    <span class="tag">Exam answer: the final index (one output file per reducer)</span>
+    <p><b>part-0 (Reducer 1):</b> Analytics → doc3.txt · Big → doc1.txt, doc2.txt, doc3.txt · Data → doc1.txt, doc3.txt · Hadoop → doc1.txt · Map → doc2.txt<br>
+    <b>part-1 (Reducer 2):</b> Reduce → doc2.txt</p>
+  </div>
+  <div class="pit">
+    <span class="tag">What makes it airtight (the graded script scored 15/19)</span>
+    <ul>
+      <li>Show the <b>pairs</b> <code>(word, docName)</code>, not just words. State the <b>partition rule</b> and show which pairs cross to which reducer.</li>
+      <li>Show the reducer input as <b>sorted and grouped</b> (<code>Big ← [Doc1, Doc2, Doc3]</code>), separately from the output.</li>
+      <li>Show <b>one output file per reducer</b>, not one merged "Finalize" box. Mention <b>de-duplicating</b> document IDs, and lowercasing words.</li>
+      <li>"Map" starts with M, the last letter of the first range, so it goes to <b>Reducer 1</b>.</li>
+    </ul>
+  </div>
+  <div class="q">
+    <div class="tag">Spring 2025 Q3c · 1 mark</div>
+    <p>Your answer to the above question demonstrates a weakness in the hash function we used. What is it?</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p>It is <b>unbalanced (skewed)</b>. Keys are split by first letter, but words are not evenly spread across letters: Reducer 1 got 8 of 9 pairs and Reducer 2 got 1, so one reducer does almost all the work. A real hash, <code>hash(word) mod R</code>, spreads keys roughly evenly. <span class="note">The graded script got 1/1.</span></p>
+  </div>
+
+  <!-- Q6 -->
+  <div class="qh"><span class="n">Q6</span>Inside the runtime: the master and the M × R shuffle<span class="src prac">PRACTICE · 10 marks</span></div>
+  <p class="builds">Builds on Q4–Q5: who keeps track of all those regions, and how many are there?</p>
+  <div class="q practice">
+    <div class="tag">Q6 (a) · 3 marks</div>
+    <p>What does the master store about each task, and what extra information does it keep for each <i>completed map</i> task? Does the master ever carry intermediate data?</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p>For every map and reduce task: its <b>state</b> (idle, in-progress or completed) and, for non-idle tasks, the <b>identity of the worker</b>. For every completed map task: the <b>locations and sizes of its R intermediate regions</b>, which it pushes incrementally to the workers running reduce tasks. The master <b>never carries data</b>; it is only the conduit for <i>locations</i>.</p>
+  </div>
+  <figure>
+    <svg viewBox="0 0 900 215" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="M by R shuffle grid">
+      <defs>
+        <marker id="gb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f63b5"/></marker>
+        <marker id="go" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c25e0a"/></marker>
+      </defs>
+      <text x="0" y="16" font-size="11" font-weight="700">M = 3 map tasks, R = 2 partitions → M × R = 6 intermediate regions</text>
+      <g font-size="11">
+        <text x="0" y="56" font-weight="700">map task 0</text><text x="0" y="106" font-weight="700">map task 1</text><text x="0" y="156" font-weight="700">map task 2</text>
+        <g class="m" font-size="10.5" text-anchor="middle">
+          <rect x="90" y="38" width="80" height="28" fill="#e8f0fb" stroke="#1f63b5"/><text x="130" y="57">f(0,0)</text>
+          <rect x="175" y="38" width="80" height="28" fill="#fdf0e4" stroke="#c25e0a"/><text x="215" y="57">f(0,1)</text>
+          <rect x="90" y="88" width="80" height="28" fill="#e8f0fb" stroke="#1f63b5"/><text x="130" y="107">f(1,0)</text>
+          <rect x="175" y="88" width="80" height="28" fill="#fdf0e4" stroke="#c25e0a"/><text x="215" y="107">f(1,1)</text>
+          <rect x="90" y="138" width="80" height="28" fill="#e8f0fb" stroke="#1f63b5"/><text x="130" y="157">f(2,0)</text>
+          <rect x="175" y="138" width="80" height="28" fill="#fdf0e4" stroke="#c25e0a"/><text x="215" y="157">f(2,1)</text>
+        </g>
+        <text x="90" y="188" font-size="9.5" fill="#5b6672">f(i, j) = map i's region for reducer j,</text>
+        <text x="90" y="201" font-size="9.5" fill="#5b6672">stored on map i's LOCAL disk</text>
+        <rect x="560" y="40" width="170" height="50" rx="7" fill="#e8f0fb" stroke="#1f63b5"/><text x="645" y="62" text-anchor="middle" font-weight="700" fill="#1f63b5">reduce task 0</text><text x="645" y="78" text-anchor="middle" font-size="10">pulls column 0 → out-0</text>
+        <rect x="560" y="120" width="170" height="50" rx="7" fill="#fdf0e4" stroke="#c25e0a"/><text x="645" y="142" text-anchor="middle" font-weight="700" fill="#c25e0a">reduce task 1</text><text x="645" y="158" text-anchor="middle" font-size="10">pulls column 1 → out-1</text>
+        <rect x="760" y="60" width="135" height="90" rx="7" fill="#fff" stroke="#1f4e8c" stroke-dasharray="5 3"/><text x="827" y="80" text-anchor="middle" font-weight="700" fill="#1f4e8c">Master</text><text x="827" y="98" text-anchor="middle" font-size="9.5">stores locations</text><text x="827" y="112" text-anchor="middle" font-size="9.5">&amp; sizes of all</text><text x="827" y="126" text-anchor="middle" font-size="9.5">M × R regions</text><text x="827" y="140" text-anchor="middle" font-size="9.5">(≈ 1 byte each)</text>
+      </g>
+      <g stroke="#1f63b5" stroke-width="1.4" fill="none" marker-end="url(#gb)"><path d="M170,52 C380,52 430,60 556,62"/><path d="M170,102 C380,102 430,68 556,68"/><path d="M170,152 C380,152 440,76 556,76"/></g>
+      <g stroke="#c25e0a" stroke-width="1.4" fill="none" marker-end="url(#go)"><path d="M255,52 C400,52 450,134 556,134"/><path d="M255,102 C400,102 450,142 556,142"/><path d="M255,152 C400,152 450,150 556,150"/></g>
+      <text x="400" y="200" font-size="10" fill="#5b6672" text-anchor="middle">every mapper talks to every reducer: all-to-all personalised communication</text>
+    </svg>
+    <figcaption><b>Figure 5.</b> The shuffle as a grid. Each map task writes one region per reducer (one row), and each reducer pulls one column. The master holds only the grid of locations.</figcaption>
+  </figure>
+  <div class="q practice">
+    <div class="tag">Q6 (b) · 3 marks</div>
+    <p>(i) A job has M = 100 map tasks and R = 20 reduce tasks. How many logical intermediate regions are produced? (ii) The paper ran jobs with M = 200,000 and R = 5,000. Estimate the master's memory for the region table and the number of scheduling decisions.</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p><b>(i)</b> M × R = 100 × 20 = <b>2,000 regions</b> (logical regions, not necessarily 2,000 separate network transfers).<br>
+    <b>(ii)</b> O(M × R) state at about 1 byte per pair: 200,000 × 5,000 = 10<sup>9</sup> pairs ≈ <b>1 GB</b>. Scheduling decisions are O(M + R) = <b>205,000</b>. These are the practical bounds on how large M and R can be.</p>
+  </div>
+  <div class="q practice">
+    <div class="tag">Q6 (c) · 2 marks</div>
+    <p>Why must a reducer <b>sort</b> its input before calling reduce?</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p>Many different keys hash to the same reducer, and their pairs arrive mixed, from M different mappers. Sorting by key puts equal keys next to each other, so reduce can be called once per key in a single streaming pass. An <b>external (disk) sort</b> is used if the data does not fit in memory. A side effect is the per-partition ordering guarantee (Q14).</p>
+  </div>
+  <div class="q practice">
+    <div class="tag">Q6 (d) · 2 marks</div>
+    <p>A job ends with R output files. Why doesn't the framework merge them into one file?</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p>Usually the R files are the <b>input of another MapReduce job</b> (real pipelines are chains, e.g. 5–10 jobs for Google's indexer) or of a distributed program that reads partitioned input. Merging would add a serial step that nobody needs.</p>
+  </div>
+
+  <!-- Q7 -->
+  <div class="qh"><span class="n">Q7</span>Choosing M and R<span class="src real">REAL · Spring 2025 Q3d + Q3e (2 + 2 marks)</span> <span class="src prac">+ PRACTICE (f) 4 marks</span></div>
+  <p class="builds">Builds on Q6: now that you know what M and R cost the master, who picks them and how?</p>
+  <div class="q">
+    <div class="tag">Spring 2025 Q3d · 2 marks</div>
+    <p>Who decides how many Map instances should be there? (The parameter <i>M</i> in the MapReduce paper.)</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p><i>M</i> is set by how the <b>input is split</b>. The MapReduce library splits the input into M pieces of 16–64 MB, and the <b>user</b> can control the piece size through an optional parameter, so <b>M ≈ input size ÷ split size</b>. The size is chosen to match the GFS chunk so that locality works best.</p>
+  </div>
+  <div class="pit">
+    <span class="tag">Trap (the graded script got 0/2)</span>
+    <p>"The number of unique key-value pairs decides M" is wrong: keys only exist <i>after</i> mapping. M depends on <b>input size</b>, not on keys or on the number of machines.</p>
+  </div>
+  <div class="q">
+    <div class="tag">Spring 2025 Q3e · 2 marks</div>
+    <p>Who decides how many Reduce instances should be there? (The parameter <i>R</i> in the MapReduce paper.)</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p><b>The user specifies R</b>, together with the partitioning function (default <code>hash(key) mod R</code>). It is usually a small multiple of the number of workers. Users keep it modest because <b>each reduce task produces a separate output file</b>. <span class="note">The graded script got 1/2 because it never said that the user chooses R.</span></p>
+  </div>
+  <div class="q practice">
+    <div class="tag">Q7 (f) · 4 marks</div>
+    <p>(i) Why should M and R be <i>much larger</i> than the number of worker machines? (ii) The grep benchmark scanned 10<sup>10</sup> records of 100 bytes with 64 MB splits. Compute M. It used R = 1: why is that reasonable for grep?</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p><b>(i)</b> Many small tasks give <b>dynamic load balancing</b>: faster workers simply take more tasks. They also give <b>fast recovery</b>: a dead worker's roughly 100 finished map tasks are spread over all the other machines instead of being redone by one. Paper example: M = 200,000 and R = 5,000 on 2,000 workers, about 100 map tasks per worker.<br>
+    <b>(ii)</b> 10<sup>10</sup> × 100 B = 10<sup>12</sup> B; 10<sup>12</sup> ÷ 2<sup>26</sup> ≈ 14,901, so <b>M ≈ 15,000</b>. Grep's output (the matching lines) is tiny, so a single reducer and one output file is enough. In August 2004 the average job had about 3,351 map tasks and 55 reduce tasks, so M ≫ R is normal.</p>
+  </div>
+
+  <!-- Q8 -->
+  <div class="qh"><span class="n">Q8</span>Locality: move computation to the data<span class="src prac">PRACTICE · 8 marks</span></div>
+  <p class="builds">Builds on Q7: M is chosen to match GFS chunks precisely so that this works.</p>
+  <div class="q practice">
+    <div class="tag">Q8 (a) · 2 marks</div>
+    <p>The paper says "network bandwidth is a scarce resource" even though each machine had a 1 Gb/s link. Explain, using bisection bandwidth.</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p>The cluster used a <b>tree</b> of switches, so all traffic between the two halves of the cluster squeezes through the root links. <b>Bisection bandwidth</b>, the capacity across the worst cut that splits the machines in half, is far below the sum of the machines' 1 Gb/s links. Each machine's share of cross-rack bandwidth is therefore small.</p>
+  </div>
+  <figure>
+    <svg viewBox="0 0 900 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Locality scheduling across racks">
+      <g font-size="11">
+        <rect x="380" y="8" width="140" height="30" rx="6" fill="#1f4e8c"/><text x="450" y="28" text-anchor="middle" fill="#fff" font-weight="700">root switch</text>
+        <g stroke="#1f4e8c" stroke-width="5"><line x1="420" y1="38" x2="150" y2="78"/><line x1="450" y1="38" x2="450" y2="78"/><line x1="480" y1="38" x2="750" y2="78"/></g>
+        <text x="532" y="24" font-size="9.5" fill="#1f4e8c">all cross-rack traffic squeezes through</text><text x="532" y="36" font-size="9.5" fill="#1f4e8c">the root links = bisection limit</text>
+        <rect x="80" y="78" width="140" height="26" rx="5" fill="#e8f0fb" stroke="#1f4e8c"/><text x="150" y="96" text-anchor="middle" font-weight="700">rack switch 1</text>
+        <rect x="380" y="78" width="140" height="26" rx="5" fill="#e8f0fb" stroke="#1f4e8c"/><text x="450" y="96" text-anchor="middle" font-weight="700">rack switch 2</text>
+        <rect x="680" y="78" width="140" height="26" rx="5" fill="#e8f0fb" stroke="#1f4e8c"/><text x="750" y="96" text-anchor="middle" font-weight="700">rack switch 3</text>
+        <g stroke="#9aa5b1" stroke-width="1.2"><line x1="150" y1="104" x2="110" y2="130"/><line x1="150" y1="104" x2="190" y2="130"/><line x1="450" y1="104" x2="380" y2="130"/><line x1="450" y1="104" x2="450" y2="130"/><line x1="450" y1="104" x2="520" y2="130"/><line x1="750" y1="104" x2="710" y2="130"/><line x1="750" y1="104" x2="790" y2="130"/></g>
+        <!-- machines -->
+        <rect x="80" y="130" width="60" height="46" rx="5" fill="#e9f6ef" stroke="#1d7a4a"/><text x="110" y="149" text-anchor="middle" font-weight="700">A</text><text x="110" y="166" text-anchor="middle" font-size="9">replica · busy</text>
+        <rect x="160" y="130" width="60" height="46" rx="5" fill="#eee" stroke="#9aa5b1"/><text x="190" y="149" text-anchor="middle" font-weight="700">G</text><text x="190" y="166" text-anchor="middle" font-size="9">busy</text>
+        <rect x="350" y="130" width="60" height="46" rx="5" fill="#e9f6ef" stroke="#1d7a4a"/><text x="380" y="149" text-anchor="middle" font-weight="700">B</text><text x="380" y="166" text-anchor="middle" font-size="9">replica · busy</text>
+        <rect x="420" y="130" width="60" height="46" rx="5" fill="#e9f6ef" stroke="#1d7a4a"/><text x="450" y="149" text-anchor="middle" font-weight="700">C</text><text x="450" y="166" text-anchor="middle" font-size="9">replica · busy</text>
+        <rect x="490" y="130" width="60" height="46" rx="5" fill="#fff" stroke="#1d7a4a" stroke-width="2.4"/><text x="520" y="149" text-anchor="middle" font-weight="700">D</text><text x="520" y="166" text-anchor="middle" font-size="9">idle ✓ pick</text>
+        <rect x="680" y="130" width="60" height="46" rx="5" fill="#fff" stroke="#9aa5b1" stroke-dasharray="4 3"/><text x="710" y="149" text-anchor="middle" font-weight="700">E</text><text x="710" y="166" text-anchor="middle" font-size="9">idle</text>
+        <rect x="760" y="130" width="60" height="46" rx="5" fill="#eee" stroke="#9aa5b1"/><text x="790" y="149" text-anchor="middle" font-weight="700">F</text><text x="790" y="166" text-anchor="middle" font-size="9">busy</text>
+        <text x="0" y="200" font-size="10.5"><tspan font-weight="700">Split s</tspan> has GFS replicas on A, B, C (green). Preference: <tspan font-weight="700">①</tspan> a replica holder (all busy) → <tspan font-weight="700">②</tspan> same switch as a replica: <tspan font-weight="700" fill="#1d7a4a">D</tspan> → <tspan font-weight="700">③</tspan> anywhere: E.</text>
+        <text x="0" y="218" font-size="10" fill="#5b6672">Reading from D uses only rack switch 2; reading from E would cross the root switch.</text>
+      </g>
+    </svg>
+    <figcaption><b>Figure 6.</b> Locality-aware scheduling. GFS stores every chunk 3 times, so each map task has 3 "free" machines. The master tries those first, then a machine on the same switch, and only then a remote one.</figcaption>
+  </figure>
+  <div class="q practice">
+    <div class="tag">Q8 (b) · 3 marks</div>
+    <p>In Figure 6, split <i>s</i> has replicas on A, B and C, which are all busy. Idle workers are D (rack 2) and E (rack 3). Which worker gets the map task, and why? What would change if B were idle?</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p>The master's order of preference is: (1) a machine holding a replica of the split → (2) a machine <b>on the same network switch</b> as a replica → (3) any machine. All replica holders are busy, so it picks <b>D</b>, which shares rack switch 2 with B and C; the read never crosses the root switch. If <b>B</b> were idle, B would get the task and read from its own disk, using no network at all. Locality is an <i>optimisation</i>, not a correctness requirement: E could still run the task, just more slowly.</p>
+  </div>
+  <div class="q practice">
+    <div class="tag">Q8 (c) · 3 marks</div>
+    <p>In the paper's 1 TB sort, the input read rate (peak about 13 GB/s) was higher than the shuffle rate, which was higher than the output write rate. Explain each step down.</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p><b>Input is fastest</b> because of locality: most map input is read from local disk and bypasses the network. <b>Shuffle is slower</b> because it <i>must</i> cross the network: locality helps map input only. <b>Output is slowest</b> because every byte is written to GFS <b>twice</b> (2-way replicated output), so 1 TB of input becomes 2 TB written. The sort's input rate was also below grep's 30 GB/s because sort map tasks spend about half their time writing large intermediate output.</p>
+  </div>
+
+  <!-- Q9 -->
+  <div class="qh"><span class="n">Q9</span>Where each piece of data lives<span class="src real">REAL · Spring 2025 Q3f 2 marks</span></div>
+  <p class="builds">Builds on Q4 (step 4 writes to local disk, step 6 to GFS) and Q8 (the network is scarce).</p>
+  <div class="q">
+    <div class="tag">Spring 2025 Q3f · 2 marks</div>
+    <p>A MapReduce job reads its input from GFS and writes its final output to GFS. But the intermediate output (output of Maps) is only stored locally and not on GFS. Why?</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p>Intermediate data is <b>temporary</b>: reducers read it once and it is deleted when the job ends, so it does not need GFS's durability. Writing it to GFS would make <b>3 replicas over the network</b> for every map output, which is expensive on a bandwidth-limited cluster. If a mapper's disk is lost, the master simply <b>re-executes the map task</b> to regenerate it, so it is cheaper to recompute than to replicate. The final output must survive failures and be read later, so it goes to GFS.</p>
+  </div>
+  <figure>
+    <svg viewBox="0 0 900 96" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Where data lives">
+      <defs><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6672"/></marker></defs>
+      <g font-size="11">
+        <rect x="4" y="16" width="170" height="60" rx="7" fill="#f4f6f9" stroke="#9aa5b1"/><text x="89" y="40" text-anchor="middle" font-weight="700">Input</text><text x="89" y="58" text-anchor="middle" font-size="10">GFS · 3 replicas</text>
+        <rect x="244" y="16" width="120" height="60" rx="7" fill="#fff" stroke="#1d232b"/><text x="304" y="50" text-anchor="middle" font-weight="700">Map</text>
+        <rect x="434" y="16" width="190" height="60" rx="7" fill="#fdf0e4" stroke="#c25e0a"/><text x="529" y="38" text-anchor="middle" font-weight="700" fill="#c25e0a">Intermediate</text><text x="529" y="54" text-anchor="middle" font-size="10">mapper's local disk · 1 copy</text><text x="529" y="68" text-anchor="middle" font-size="10">lost? → re-run the map task</text>
+        <rect x="664" y="16" width="100" height="60" rx="7" fill="#fff" stroke="#1d232b"/><text x="714" y="50" text-anchor="middle" font-weight="700">Reduce</text>
+        <rect x="786" y="16" width="110" height="60" rx="7" fill="#f4f6f9" stroke="#9aa5b1"/><text x="841" y="40" text-anchor="middle" font-weight="700">Output</text><text x="841" y="58" text-anchor="middle" font-size="10">GFS · 3 replicas</text>
+      </g>
+      <g stroke="#5b6672" stroke-width="1.5" marker-end="url(#a4)"><line x1="174" y1="46" x2="240" y2="46"/><line x1="364" y1="46" x2="430" y2="46"/><line x1="624" y1="46" x2="660" y2="46"/><line x1="764" y1="46" x2="782" y2="46"/></g>
+      <text x="207" y="38" font-size="9" fill="#5b6672" text-anchor="middle">locality</text>
+    </svg>
+    <figcaption><b>Figure 7.</b> Durable storage at both ends and cheap local storage in the middle. This one asymmetry explains all of Part C.</figcaption>
+  </figure>
+</section>
+
+<!-- ============================ PART C ============================ -->
+<section class="paper">
+  <div class="paper-head">
+    <h2>Part C · Failures and slow machines</h2>
+    <div class="meta">Re-execution is the fault-tolerance strategy; determinism and atomic commit make it safe; backup tasks deal with the slow tail</div>
+  </div>
+
+  <!-- Q10 -->
+  <div class="qh"><span class="n">Q10</span>A worker dies: re-execution and atomic commit<span class="src real">REAL · Spring 2026 Q3(d) 4 marks</span> <span class="src prac">+ PRACTICE (e)–(g) 7 marks</span></div>
+  <p class="builds">Builds on Q6 (the master tracks task states) and Q9 (map output is local, reduce output is in GFS).</p>
+  <div class="q">
+    <div class="tag">Spring 2026 Q3 (d) · 4 marks</div>
+    <p>One worker machine crashes mid-job. Since a worker has multiple cores and each core was executing an independent map task, several map tasks are lost simultaneously. What does the MapReduce framework automatically do in response, and why does this not corrupt the final output? Reference a specific design property of MapReduce.</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p><b>What it does:</b> the master pings every worker periodically. When this one stops responding, the master marks it failed and resets <b>all map tasks it ran to <i>idle</i>, both in-progress and completed</b>, because completed map output lived on the dead machine's local disk. It reschedules them on other workers, preferably near another replica of the split, and tells every reducer the new location of that output; reducers that had not yet read from the dead worker read from the new one. In-progress reduce tasks on the machine are rescheduled too. Completed reduce tasks are not, because their output is already in GFS. Losing several tasks at once changes nothing: each is independent and simply re-queued.</p>
+    <p><b>Why the output is not corrupted:</b> map and reduce are <b>deterministic, side-effect-free functions</b>, so re-running a task produces identical output. On top of that, task output is <b>committed atomically</b>: each task writes to private temporary files; the master ignores a second completion message for an already completed map task; and a reduce task <b>atomically renames</b> its temporary file in GFS, so only one execution's output survives. Result: the output equals that of a <i>fault-free sequential execution</i>.</p>
+  </div>
+  <figure>
+    <svg viewBox="0 0 900 175" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Task state machine">
+      <defs>
+        <marker id="sm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d232b"/></marker>
+        <marker id="smr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#a3361f"/></marker>
+      </defs>
+      <g font-size="12" font-weight="700" text-anchor="middle">
+        <rect x="40" y="62" width="150" height="44" rx="22" fill="#f4f6f9" stroke="#1d232b"/><text x="115" y="89">idle</text>
+        <rect x="375" y="62" width="150" height="44" rx="22" fill="#e8f0fb" stroke="#1f63b5"/><text x="450" y="89" fill="#1f63b5">in-progress</text>
+        <rect x="710" y="62" width="150" height="44" rx="22" fill="#e9f6ef" stroke="#1d7a4a"/><text x="785" y="89" fill="#1d7a4a">completed</text>
+      </g>
+      <g stroke="#1d232b" stroke-width="1.5" fill="none" marker-end="url(#sm)"><line x1="190" y1="78" x2="371" y2="78"/><line x1="525" y1="78" x2="706" y2="78"/></g>
+      <g font-size="10.5" text-anchor="middle"><text x="280" y="70">master assigns task</text><text x="615" y="70">task finishes</text></g>
+      <path d="M375,96 C300,130 260,130 190,98" fill="none" stroke="#a3361f" stroke-width="1.6" marker-end="url(#smr)"/>
+      <text x="282" y="140" font-size="10.5" fill="#a3361f" text-anchor="middle">worker dies (map OR reduce)</text>
+      <path d="M760,62 C700,8 200,8 140,58" fill="none" stroke="#a3361f" stroke-width="1.6" stroke-dasharray="6 3" marker-end="url(#smr)"/>
+      <text x="450" y="44" font-size="10.5" fill="#a3361f" text-anchor="middle">worker dies AND task is a MAP (its output lived on the dead local disk)</text>
+      <text x="785" y="128" font-size="10" fill="#1d7a4a" text-anchor="middle">a completed REDUCE never goes back:</text>
+      <text x="785" y="142" font-size="10" fill="#1d7a4a" text-anchor="middle">its output is already safe in GFS</text>
+    </svg>
+    <figcaption><b>Figure 8.</b> The task state machine kept by the master. The dashed arrow is the asymmetry that every fault-tolerance question tests.</figcaption>
+  </figure>
+  <figure>
+    <svg viewBox="0 0 900 175" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Recovery after worker crash">
+      <defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6672"/></marker></defs>
+      <g font-size="11">
+        <rect x="4" y="18" width="210" height="122" rx="7" fill="#fcefeb" stroke="#a3361f"/>
+        <text x="14" y="38" font-weight="700" fill="#a3361f">Worker W7 (crashed)</text>
+        <text x="14" y="60" class="m" font-size="10">m12  completed</text>
+        <text x="14" y="78" class="m" font-size="10">m13  completed</text>
+        <text x="14" y="96" class="m" font-size="10">m14  in progress</text>
+        <text x="14" y="114" class="m" font-size="10">m15  in progress</text>
+        <text x="14" y="132" font-size="9.5" fill="#a3361f">local disk lost → completed output gone</text>
+        <line x1="150" y1="22" x2="206" y2="58" stroke="#a3361f" stroke-width="3"/><line x1="206" y1="22" x2="150" y2="58" stroke="#a3361f" stroke-width="3"/>
+
+        <rect x="290" y="18" width="250" height="122" rx="7" fill="#fff" stroke="#1f4e8c"/>
+        <text x="300" y="38" font-weight="700" fill="#1f4e8c">Master</text>
+        <text x="300" y="58" font-size="10.5">1. ping to W7 times out</text>
+        <text x="300" y="76" font-size="10.5">2. m12, m13, m14, m15 → idle</text>
+        <text x="300" y="94" font-size="10.5">    (completed ones too!)</text>
+        <text x="300" y="112" font-size="10.5">3. reschedule near a split replica</text>
+        <text x="300" y="130" font-size="10.5">4. tell reducers the new locations</text>
+
+        <rect x="616" y="18" width="280" height="54" rx="7" fill="#e9f6ef" stroke="#1d7a4a"/>
+        <text x="626" y="38" font-weight="700" fill="#1d7a4a">Worker W2</text><text x="626" y="58" class="m" font-size="10">re-runs m12, m14</text>
+        <rect x="616" y="86" width="280" height="54" rx="7" fill="#e9f6ef" stroke="#1d7a4a"/>
+        <text x="626" y="106" font-weight="700" fill="#1d7a4a">Worker W9</text><text x="626" y="126" class="m" font-size="10">re-runs m13, m15</text>
+      </g>
+      <g stroke="#5b6672" stroke-width="1.5" marker-end="url(#a3)">
+        <line x1="214" y1="79" x2="286" y2="79"/><line x1="540" y1="60" x2="612" y2="45"/><line x1="540" y1="98" x2="612" y2="113"/>
+      </g>
+      <text x="450" y="166" font-size="10.5" text-anchor="middle" fill="#1d7a4a">Same split + deterministic map() ⇒ identical output · the first completion is accepted, duplicates are ignored</text>
+    </svg>
+    <figcaption><b>Figure 9.</b> The 2026 scenario: completed <i>and</i> in-progress map tasks on the dead worker are re-run elsewhere, and reducers are told the new locations.</figcaption>
+  </figure>
+  <div class="q practice">
+    <div class="tag">Q10 (e) · 2 marks</div>
+    <p>What happens if the <b>master</b> fails, and why did the authors accept this?</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p>The original implementation <b>aborts the job</b>, and the client can check for this and retry. Periodic checkpoints of the master's data structures would be easy, but there is only one master, so its failure is rare. It was a deliberate keep-it-simple trade-off.</p>
+  </div>
+  <div class="q practice">
+    <div class="tag">Q10 (f) · 2 marks</div>
+    <p>In the sort benchmark, 200 of 1,746 worker processes were killed several minutes in. The job took 933 s instead of 891 s. What percentage slowdown is that, and what does it show?</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p>933 ÷ 891 = 1.047, about <b>+5%</b>. Killing 11% of the workers cost only 5% because the lost map work is redone quickly, spread over the many other machines. The input-rate graph even dips <i>below zero</i>, showing completed map work disappearing and being redone.</p>
+  </div>
+  <div class="q practice">
+    <div class="tag">Q10 (g) · 3 marks</div>
+    <p>The guarantee "output = a fault-free sequential run" needs deterministic functions. What weaker guarantee holds if a map function is <b>non-deterministic</b> (e.g. random sampling)? Explain with two reducers.</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p>Each reduce task's output still matches <b>some</b> sequential execution, but <b>different reducers may match different executions</b>. Example: map task M runs on worker A, and reducer R1 reads its output; then A dies, M is re-run on B with a different random sample, and reducer R2 reads <i>that</i> output. R1's file reflects "world 1" and R2's file reflects "world 2", so a record sampled only in world 1 appears only in R1's file.</p>
+  </div>
+  <div class="pit">
+    <span class="tag">Traps</span>
+    <ul>
+      <li>"Only in-progress tasks are re-run" loses marks. For <b>map</b>, completed tasks are re-run too; for <b>reduce</b>, completed tasks are not.</li>
+      <li>Name the property: <b>deterministic, side-effect-free functions + atomic commit</b>. Re-execution alone is not safe if map writes to an external database (Q12c).</li>
+    </ul>
+  </div>
+
+  <!-- Q11 -->
+  <div class="qh"><span class="n">Q11</span>Stragglers and backup tasks<span class="src prac">PRACTICE · 8 marks</span></div>
+  <p class="builds">Builds on Q10: running a task twice is safe for the same reason re-execution is safe.</p>
+  <div class="q practice">
+    <div class="tag">Q11 (a) · 2 marks</div>
+    <p>What is a straggler? Give two causes reported in the paper.</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p>A machine that takes unusually long to finish one of the <b>last few</b> map or reduce tasks, so the whole job waits for it. Causes: a <b>bad disk</b> with correctable errors (reads drop from 30 MB/s to 1 MB/s); <b>competition</b> from other tasks the cluster scheduler placed on the machine (CPU, memory, disk, network); and a machine-initialisation bug that <b>disabled processor caches</b>, making it over 100× slower.</p>
+  </div>
+  <div class="q practice">
+    <div class="tag">Q11 (b) · 2 marks</div>
+    <p>Describe the backup-task mechanism and its cost.</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p>When the job is <b>close to completion</b>, the master schedules <b>backup executions</b> of the remaining in-progress tasks. A task counts as completed when <b>either</b> the primary or the backup finishes. It is tuned to add no more than a <b>few percent</b> extra compute resources.</p>
+  </div>
+  <figure>
+    <svg viewBox="0 0 900 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Straggler and backup task timeline">
+      <g font-size="10.5">
+        <text x="0" y="14" font-weight="700" font-size="11">Last tasks of the sort job (schematic)</text>
+        <text x="0" y="42">task 1</text><rect x="100" y="32" width="420" height="14" fill="#9fb8d8"/>
+        <text x="0" y="64">task 2</text><rect x="100" y="54" width="456" height="14" fill="#9fb8d8"/>
+        <text x="0" y="86">task 3</text><rect x="100" y="76" width="480" height="14" fill="#9fb8d8"/>
+        <text x="0" y="108">task 4</text><rect x="100" y="98" width="504" height="14" fill="#9fb8d8"/>
+        <text x="0" y="130" fill="#a3361f" font-weight="700">task 5</text><rect x="100" y="120" width="670" height="14" fill="#a3361f"/><text x="776" y="131" fill="#a3361f">straggler</text>
+        <text x="0" y="152" fill="#1d7a4a" font-weight="700">backup of 5</text><rect x="568" y="142" width="67" height="14" fill="#1d7a4a"/><text x="642" y="153" fill="#1d7a4a">finishes first → wins</text>
+        <line x1="635" y1="24" x2="635" y2="172" stroke="#1d7a4a" stroke-dasharray="4 3"/><text x="635" y="186" fill="#1d7a4a" text-anchor="middle" font-weight="700">with backups: 891 s</text>
+        <line x1="770" y1="24" x2="770" y2="172" stroke="#a3361f" stroke-dasharray="4 3"/><text x="800" y="186" fill="#a3361f" text-anchor="middle" font-weight="700">no backups: 1283 s</text>
+        <line x1="100" y1="172" x2="880" y2="172" stroke="#5b6672"/><text x="100" y="186" fill="#5b6672">0 s</text>
+      </g>
+    </svg>
+    <figcaption><b>Figure 10.</b> Without backups, the sort's last 5 reducers took about 300 s longer than everything else. A backup copy of the slow task finishes first and the job ends at 891 s.</figcaption>
+  </figure>
+  <div class="q practice">
+    <div class="tag">Q11 (c) · 2 marks</div>
+    <p>The sort took 891 s normally, 1283 s with backup tasks disabled, and 933 s with 200 workers killed. Compute both slowdowns. Which hurt more, and what is the lesson?</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p>No backups: 1283 ÷ 891 = 1.44, so <b>+44%</b>. 200 workers killed: 933 ÷ 891 = 1.047, so <b>+5%</b>. Disabling backups hurt far more: five slow machines cost 44%, losing 11% of the workers cost 5%. <b>Slow is worse than dead</b>, because a dead worker is detected and its work redone, whereas a slow one just holds the job up.</p>
+  </div>
+  <div class="q practice">
+    <div class="tag">Q11 (d) · 2 marks</div>
+    <p>Why is it safe to run the same task twice? Would backup tasks fix the key-skew problem of Q15(c)?</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p>Safe for the same reason as Q10: <b>deterministic functions + atomic commit</b>. Both copies produce the same output, the master accepts one completion, and counters are de-duplicated. Backups do <b>not</b> fix skew: the backup copy must process the <i>same oversized partition</i>, so it is just as slow. Skew needs a combiner or a better key or partitioner.</p>
+  </div>
+
+  <!-- Q12 -->
+  <div class="qh"><span class="n">Q12</span>Engineering refinements<span class="src prac">PRACTICE · 10 marks (2 each)</span></div>
+  <p class="builds">Builds on Q10–Q11: each refinement exists because tasks can crash, be re-run or be duplicated.</p>
+  <div class="q practice">
+    <div class="tag">Q12 · short answers</div>
+    <p>(a) How does MapReduce skip a record that makes user code crash deterministically? (b) Why must the master de-duplicate <b>counter</b> values? (c) A map function writes an auxiliary file as a side effect. What must the programmer guarantee, and how? (d) A 64 MB split boundary falls in the middle of a text line. How is the line read exactly once? (e) What is "local execution" for?</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <ol type="a">
+      <li><b>Skipping bad records:</b> before calling user code, the library stores the record's sequence number in a global variable. If the code crashes (segfault or bus error), a signal handler sends a <b>"last gasp" UDP packet</b> with that number to the master. Once the master has seen <b>more than one failure on the same record</b>, it tells the next re-execution to skip it. This is useful when the bug is in a third-party library.</li>
+      <li><b>Counters:</b> re-executed and backup tasks would increment the same counters again. The master aggregates counters only from the <b>successful execution of each task</b>, so they are not double-counted. Counter values are piggybacked on ping responses.</li>
+      <li><b>Side effects:</b> they must be <b>atomic and idempotent</b>, because tasks can run more than once. Recipe: write to a temporary file, then atomically rename it. There is no multi-file atomic commit, so tasks with cross-file consistency requirements should be deterministic.</li>
+      <li><b>Input types:</b> each reader knows how to split its format at meaningful boundaries. In text mode the reader for split 0 <b>runs past</b> the boundary to finish the line, and the reader for split 1 <b>skips to the first newline</b>. Every line is read by exactly one map task.</li>
+      <li><b>Local execution:</b> a sequential, single-machine version of the library for <b>debugging and testing</b> (e.g. with gdb) on small inputs, optionally limited to particular map tasks. Its counterpart is the master's HTTP <b>status pages</b>, which show progress, rates and failed workers.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============================ PART D ============================ -->
+<section class="paper">
+  <div class="paper-head">
+    <h2>Part D · Refinements that change the answer</h2>
+    <div class="meta">Combiners and partitioners are where correct-looking designs quietly become wrong</div>
+  </div>
+
+  <!-- Q13 -->
+  <div class="qh"><span class="n">Q13</span>The combiner<span class="src prac">PRACTICE · 10 marks</span></div>
+  <p class="builds">Builds on Q2 (word count), Q8 (the network is scarce) and Q12 (things may run more than once).</p>
+  <div class="q practice">
+    <div class="tag">Q13 (a) · 3 marks</div>
+    <p>What is a combiner, where does it run, and how does it differ from a reducer? Why is word count a good case for one?</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p>A combiner is an optional <b>reducer-like function that runs on the map worker</b> and partially merges map output <i>before</i> it is sent over the network. It usually uses the same code as reduce. The <b>only difference is where its output goes</b>: a reducer writes the final output file, while a combiner writes an intermediate file that is sent to a reducer. Word frequencies follow a <b>Zipf distribution</b>, so each map task emits hundreds or thousands of <code>(the, 1)</code> records that can be summed locally.</p>
+  </div>
+  <figure>
+    <svg viewBox="0 0 900 185" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Combiner effect on network traffic">
+      <defs><marker id="cb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6672"/></marker></defs>
+      <g font-size="11">
+        <text x="0" y="14" font-weight="700">One map task over a split where "the" occurs 1,000 times and "cat" 3 times</text>
+        <text x="0" y="50" font-weight="700" fill="#a3361f">No combiner</text>
+        <rect x="110" y="30" width="190" height="34" rx="6" fill="#fff" stroke="#1d232b"/><text x="205" y="45" text-anchor="middle" class="m" font-size="10">(the,1) × 1000</text><text x="205" y="58" text-anchor="middle" class="m" font-size="10">(cat,1) × 3</text>
+        <rect x="370" y="30" width="290" height="34" rx="6" fill="#fcefeb" stroke="#a3361f"/><text x="515" y="52" text-anchor="middle" fill="#a3361f" font-weight="700">network: 1,003 records</text>
+        <rect x="730" y="30" width="160" height="34" rx="6" fill="#e9f6ef" stroke="#1d7a4a"/><text x="810" y="52" text-anchor="middle">reducer adds</text>
+        <text x="0" y="130" font-weight="700" fill="#1d7a4a">With combiner</text>
+        <rect x="110" y="110" width="190" height="34" rx="6" fill="#fff" stroke="#1d232b"/><text x="205" y="125" text-anchor="middle" class="m" font-size="10">(the,1) × 1000</text><text x="205" y="138" text-anchor="middle" class="m" font-size="10">(cat,1) × 3</text>
+        <rect x="330" y="110" width="150" height="34" rx="6" fill="#fff8e6" stroke="#b08000"/><text x="405" y="125" text-anchor="middle" font-weight="700">combiner (Adder)</text><text x="405" y="138" text-anchor="middle" font-size="9.5">on the map worker</text>
+        <rect x="510" y="110" width="190" height="34" rx="6" fill="#e9f6ef" stroke="#1d7a4a"/><text x="605" y="125" text-anchor="middle" fill="#1d7a4a" font-weight="700">network: 2 records</text><text x="605" y="138" text-anchor="middle" class="m" font-size="9.5">(the,1000) (cat,3)</text>
+        <rect x="730" y="110" width="160" height="34" rx="6" fill="#e9f6ef" stroke="#1d7a4a"/><text x="810" y="125" text-anchor="middle">reducer adds</text><text x="810" y="138" text-anchor="middle" font-size="9.5">partial sums</text>
+        <text x="450" y="176" font-size="10" fill="#5b6672" text-anchor="middle">legal only because addition is commutative and associative: partial sums can be summed again</text>
+      </g>
+      <g stroke="#5b6672" stroke-width="1.4" marker-end="url(#cb)"><line x1="300" y1="47" x2="366" y2="47"/><line x1="660" y1="47" x2="726" y2="47"/><line x1="300" y1="127" x2="326" y2="127"/><line x1="480" y1="127" x2="506" y2="127"/><line x1="700" y1="127" x2="726" y2="127"/></g>
+    </svg>
+    <figcaption><b>Figure 11.</b> The combiner shrinks what crosses the network from 1,003 records to 2. The reducer's result is unchanged.</figcaption>
+  </figure>
+  <div class="q practice">
+    <div class="tag">Q13 (b) · 3 marks</div>
+    <p>The framework may run a combiner <b>zero, one or many</b> times. What condition must a function satisfy to be used as a combiner, and what else must match?</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p>The merge must be <b>commutative and associative</b>, so that combining partial results in any grouping, any number of times (including zero), gives the same final answer. The combiner's <b>output type must equal the map output type</b>, because the reducer cannot tell combined values from raw ones. Correctness must never depend on the combiner running.</p>
+  </div>
+  <div class="q practice">
+    <div class="tag">Q13 (c) · 4 marks</div>
+    <p>For each reducer, can the reduce function itself be used as the combiner? (i) sum of counts, (ii) maximum, (iii) mean, (iv) median. Fix the one(s) that can be fixed.</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <table style="margin:0">
+      <tr><th>Reduce</th><th>As combiner?</th><th>Why</th></tr>
+      <tr><td>(i) sum</td><td><b>Yes</b></td><td>a sum of partial sums is the total</td></tr>
+      <tr><td>(ii) max</td><td><b>Yes</b></td><td>the max of partial maxima is the max</td></tr>
+      <tr><td>(iii) mean</td><td><b>No, but fixable</b></td><td>mean(mean(1,2), 3) = 2.25 ≠ mean(1,2,3) = 2. <b>Fix:</b> emit <code>(sum, count)</code>, combine by adding both, and divide only in the final reduce.</td></tr>
+      <tr><td>(iv) median</td><td><b>No</b></td><td>a median of medians is not the median, and no fixed-size partial result works. You must ship all the values or use an approximate algorithm.</td></tr>
+    </table>
+  </div>
+  <div class="pit">
+    <span class="tag">Traps</span>
+    <ul>
+      <li>"The combiner always runs, so I can rely on it" is wrong: it may run zero times.</li>
+      <li>Never apply a <b>global</b> condition (e.g. "count &gt; 10,000") in a combiner. It only sees one map task's data (Q15).</li>
+    </ul>
+  </div>
+
+  <!-- Q14 -->
+  <div class="qh"><span class="n">Q14</span>Partitioning and ordering: from "sorted files" to a global sort<span class="src prac">PRACTICE · 10 marks</span></div>
+  <p class="builds">Builds on Q5 (a custom partition rule and its skew) and Q6 (reducers sort their input).</p>
+  <div class="q practice">
+    <div class="tag">Q14 (a) · 2 marks</div>
+    <p>What is the default partitioning function? Give a case where a custom one is needed and write it.</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p>Default: <code>hash(key) mod R</code>, which gives fairly well-balanced partitions. Custom example: the keys are URLs and all pages of one host should end up in the <b>same output file</b>, so use <code>hash(Hostname(urlkey)) mod R</code>.</p>
+  </div>
+  <div class="q practice">
+    <div class="tag">Q14 (b) · 3 marks</div>
+    <p>State the ordering guarantee. With hash partitioning and R = 2, out-0 holds {apple, kiwi} and out-1 holds {banana, zebra}. Is the output sorted?</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p><b>Within each partition</b>, intermediate pairs are processed in <b>increasing key order</b>, so each output file is sorted, which is useful for lookups by key. <b>Across</b> files there is no order: out-0 ‖ out-1 = apple, kiwi, banana, zebra is <b>not</b> globally sorted, because hashing scatters keys. Per-partition order is not global order.</p>
+  </div>
+  <div class="q practice">
+    <div class="tag">Q14 (c) · 5 marks</div>
+    <p>Design a MapReduce <b>distributed sort</b> of 1 TB of records into R = 4 output files whose concatenation is globally sorted. Keys are not uniformly distributed.</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <ul>
+      <li><b>map:</b> extract the sort key and emit <code>(key, record)</code>. <b>reduce:</b> <b>identity</b>, emitting the pairs unchanged.</li>
+      <li><b>Partitioner:</b> a <b>range partitioner</b>, not a hash. Reducer <i>i</i> gets keys in range <i>i</i>, so every key in out-0 is smaller than every key in out-1, and so on.</li>
+      <li><b>Split points:</b> run a <b>sampling pre-pass</b> MapReduce that collects a sample of the keys, then take the 25/50/75% quantiles as split points so that each reducer gets about ¼ of the records, even when keys are skewed.</li>
+      <li>Each reducer's output is sorted (ordering guarantee) and the ranges are ordered, so <b>out-0 ‖ out-1 ‖ out-2 ‖ out-3 is globally sorted</b>. In the paper's TeraSort-style benchmark, M = 15,000 and R = 4,000, and the partitioner used built-in knowledge of the key distribution instead of a pre-pass.</li>
+    </ul>
+  </div>
+  <figure>
+    <svg viewBox="0 0 900 205" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Range partitioning by sampling">
+      <g font-size="10.5">
+        <text x="0" y="14" font-weight="700" font-size="11">Sampled keys (skewed toward small values) and the split points at the 25 / 50 / 75 % quantiles</text>
+        <line x1="60" y1="60" x2="860" y2="60" stroke="#5b6672"/>
+        <g fill="#1d232b">
+          <circle cx="68" cy="60" r="3.5"/><circle cx="76" cy="60" r="3.5"/><circle cx="84" cy="60" r="3.5"/><circle cx="92" cy="60" r="3.5"/><circle cx="100" cy="60" r="3.5"/><circle cx="108" cy="60" r="3.5"/>
+          <circle cx="116" cy="60" r="3.5"/><circle cx="124" cy="60" r="3.5"/><circle cx="140" cy="60" r="3.5"/><circle cx="148" cy="60" r="3.5"/><circle cx="164" cy="60" r="3.5"/><circle cx="180" cy="60" r="3.5"/>
+          <circle cx="196" cy="60" r="3.5"/><circle cx="220" cy="60" r="3.5"/><circle cx="252" cy="60" r="3.5"/><circle cx="284" cy="60" r="3.5"/><circle cx="324" cy="60" r="3.5"/><circle cx="364" cy="60" r="3.5"/>
+          <circle cx="420" cy="60" r="3.5"/><circle cx="492" cy="60" r="3.5"/><circle cx="564" cy="60" r="3.5"/><circle cx="636" cy="60" r="3.5"/><circle cx="732" cy="60" r="3.5"/><circle cx="836" cy="60" r="3.5"/>
+        </g>
+        <g stroke="#a3361f" stroke-width="2"><line x1="112" y1="40" x2="112" y2="120"/><line x1="188" y1="40" x2="188" y2="120"/><line x1="392" y1="40" x2="392" y2="120"/></g>
+        <text x="112" y="36" fill="#a3361f" text-anchor="middle">6</text><text x="188" y="36" fill="#a3361f" text-anchor="middle">16</text><text x="392" y="36" fill="#a3361f" text-anchor="middle">41</text>
+        <text x="60" y="80" fill="#5b6672">0</text><text x="850" y="80" fill="#5b6672">100</text>
+        <rect x="60" y="92" width="52" height="24" fill="#e8f0fb" stroke="#1f63b5"/><text x="86" y="108" text-anchor="middle" font-size="9.5">R0</text>
+        <rect x="112" y="92" width="76" height="24" fill="#fdf0e4" stroke="#c25e0a"/><text x="150" y="108" text-anchor="middle" font-size="9.5">R1</text>
+        <rect x="188" y="92" width="204" height="24" fill="#e9f6ef" stroke="#1d7a4a"/><text x="290" y="108" text-anchor="middle" font-size="9.5">R2: keys 17–41</text>
+        <rect x="392" y="92" width="468" height="24" fill="#f1ebfb" stroke="#6b46c1"/><text x="626" y="108" text-anchor="middle" font-size="9.5">R3: keys 42–100</text>
+        <text x="0" y="140" fill="#5b6672">narrow ranges where keys are dense, wide ranges where they are sparse → each reducer gets ≈ 6 of the 24 samples (¼ of the records)</text>
+        <rect x="60" y="156" width="150" height="30" rx="5" fill="#e8f0fb" stroke="#1f63b5"/><text x="135" y="175" text-anchor="middle">out-0 (sorted)</text>
+        <rect x="230" y="156" width="150" height="30" rx="5" fill="#fdf0e4" stroke="#c25e0a"/><text x="305" y="175" text-anchor="middle">out-1 (sorted)</text>
+        <rect x="400" y="156" width="150" height="30" rx="5" fill="#e9f6ef" stroke="#1d7a4a"/><text x="475" y="175" text-anchor="middle">out-2 (sorted)</text>
+        <rect x="570" y="156" width="150" height="30" rx="5" fill="#f1ebfb" stroke="#6b46c1"/><text x="645" y="175" text-anchor="middle">out-3 (sorted)</text>
+        <text x="740" y="175" font-weight="700" fill="#1d7a4a">‖ = globally sorted</text>
+      </g>
+    </svg>
+    <figcaption><b>Figure 12.</b> Range partitioning by sampling. The split points come from quantiles of a key sample, so the ranges are unequal in width but equal in load. Combined with the per-partition ordering guarantee, this gives a global sort.</figcaption>
+  </figure>
+</section>
+
+<!-- ============================ PART E ============================ -->
+<section class="paper">
+  <div class="paper-head">
+    <h2>Part E · Putting it together</h2>
+    <div class="meta">The 20-mark design question uses every idea above; then, where MapReduce stops being the right tool</div>
+  </div>
+
+  <!-- Q15 -->
+  <div class="qh"><span class="n">Q15</span>Design a full job, then find its bottleneck<span class="src real">REAL · Spring 2026 Q3 (b) 7 marks + (c) 4 marks</span></div>
+  <p class="builds">Uses Q3 (choose the key), Q13 (sum and count, combiner rules), Q5/Q14 (partitioning and skew) and Q11 (why backups don't help).</p>
+  <div class="q">
+    <div class="tag">Scenario (Spring 2026 Q3)</div>
+    <p>A public health agency keeps 2 billion anonymised medical records, each with <code>patient_id, city, age, diagnosis_code, visit_date</code>, about 4 TB across hundreds of files. Every month it runs: <i>for each diagnosis code, compute the average patient age, but only for cities where that diagnosis code appears more than 10,000 times in the last 12 months.</i></p>
+  </div>
+  <div class="q">
+    <div class="tag">Q3 (b) · 7 marks</div>
+    <p>Design a MapReduce job for the monthly analysis. State precisely: what a single mapper receives as input and what key-value pair(s) it emits; what the reducer receives and what it outputs. One sentence each is sufficient if precise.</p>
+  </div>
+  <p><b>Decide the key first (Q3).</b> The output is one number per diagnosis code, so <code>diagnosis_code</code> is the key. The city filter is decided per (code, city) pair, so the value carries the city. Averages cannot be combined, so carry <code>(ageSum, count)</code> (Q13).</p>
+  <div class="exam">
+    <span class="tag">Exam answer (4 sentences)</span>
+    <ol>
+      <li><b>Mapper input:</b> one input split (about 64 MB); <code>map</code> is called once per record as <code>(byte offset, "patient_id, city, age, diagnosis_code, visit_date")</code>.</li>
+      <li><b>Mapper output:</b> if <code>visit_date</code> is within the last 12 months of the run date (passed in the job configuration), emit <code>(diagnosis_code, ⟨city, age, 1⟩)</code>; otherwise emit nothing.</li>
+      <li><b>Reducer input:</b> <code>(diagnosis_code, [⟨city, age, 1⟩, …])</code>, every qualifying record for that code from all mappers.</li>
+      <li><b>Reducer output:</b> build a per-city table of <code>count</code> and <code>ageSum</code>, keep cities with <code>count &gt; 10,000</code>, and emit <code>(diagnosis_code, Σ ageSum ÷ Σ count)</code> over the kept cities, or nothing if none qualify.</li>
+    </ol>
+  </div>
+<pre>map(offset, line):
+    (pid, city, age, code, date) = parse(line)
+    if date >= RUN_DATE - 12 months: emit(code, (city, age, 1))
+combine(code, values):                  # optional; same type in and out; NO threshold here
+    per_city[city] += (s, c) for each value;  emit(code, (city, s, c)) per city
+reduce(code, values):
+    per_city[city] += (s, c) for each value
+    kept = cities with c > 10000
+    if kept: emit(code, Σ s over kept / Σ c over kept)</pre>
+  <figure>
+    <svg viewBox="0 0 900 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Health records job pipeline">
+      <defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6672"/></marker></defs>
+      <g font-size="11.5">
+        <!-- box 1 -->
+        <rect x="4" y="10" width="160" height="120" rx="7" fill="#f4f6f9" stroke="#9aa5b1"/>
+        <text x="14" y="30" font-weight="700" fill="#1f4e8c">Input split</text>
+        <text x="14" y="48" font-size="10">≈ 64 MB of records</text>
+        <text x="14" y="63" font-size="10">4 TB ÷ 64 MB ≈ 65,536</text>
+        <text x="14" y="78" font-size="10">map tasks (M)</text>
+        <text x="14" y="104" font-size="9.5" class="m" fill="#5b6672">P17,Lahore,46,</text>
+        <text x="14" y="118" font-size="9.5" class="m" fill="#5b6672">J45,2026-03-11</text>
+        <!-- box 2 -->
+        <rect x="188" y="10" width="160" height="120" rx="7" fill="#fff" stroke="#1d232b"/>
+        <text x="198" y="30" font-weight="700" fill="#1f4e8c">Map</text>
+        <text x="198" y="48" font-size="10">drop if older than</text>
+        <text x="198" y="63" font-size="10">12 months; else emit</text>
+        <text x="198" y="78" font-size="10">key = diagnosis_code</text>
+        <text x="198" y="111" font-size="9.5" class="m" fill="#5b6672">(J45,⟨Lahore,46,1⟩)</text>
+        <!-- box 3 -->
+        <rect x="372" y="10" width="160" height="120" rx="7" fill="#fff" stroke="#1d232b" stroke-dasharray="5 3"/>
+        <text x="382" y="30" font-weight="700" fill="#1f4e8c">Combine (optional)</text>
+        <text x="382" y="48" font-size="10">merge same city on</text>
+        <text x="382" y="63" font-size="10">this mapper into</text>
+        <text x="382" y="78" font-size="10">⟨city, ageSum, count⟩</text>
+        <text x="382" y="104" font-size="9.5" class="m" fill="#5b6672">(J45,⟨Lahore,</text>
+        <text x="382" y="118" font-size="9.5" class="m" fill="#5b6672">   9820,212⟩)</text>
+        <!-- box 4 -->
+        <rect x="556" y="10" width="160" height="120" rx="7" fill="#fff" stroke="#1d232b"/>
+        <text x="566" y="30" font-weight="700" fill="#1f4e8c">Shuffle &amp; sort</text>
+        <text x="566" y="48" font-size="10">hash(code) mod R</text>
+        <text x="566" y="63" font-size="10">all J45 values from all</text>
+        <text x="566" y="78" font-size="10">mappers → one reducer</text>
+        <text x="566" y="111" font-size="9.5" class="m" fill="#5b6672">J45 → [⟨…⟩,⟨…⟩,…]</text>
+        <!-- box 5 -->
+        <rect x="740" y="10" width="156" height="120" rx="7" fill="#e9f6ef" stroke="#1d7a4a"/>
+        <text x="750" y="30" font-weight="700" fill="#1d7a4a">Reduce</text>
+        <text x="750" y="48" font-size="10">table: city → (s, c)</text>
+        <text x="750" y="63" font-size="10">keep cities c &gt; 10,000</text>
+        <text x="750" y="78" font-size="10">emit Σs ÷ Σc</text>
+        <text x="750" y="111" font-size="9.5" class="m" fill="#1d7a4a">(J45, 35.43)</text>
+      </g>
+      <g stroke="#5b6672" stroke-width="1.5" marker-end="url(#a2)">
+        <line x1="164" y1="70" x2="185" y2="70"/><line x1="348" y1="70" x2="369" y2="70"/><line x1="532" y1="70" x2="553" y2="70"/><line x1="716" y1="70" x2="737" y2="70"/>
+      </g>
+      <!-- worked example table drawn in svg -->
+      <text x="4" y="160" font-size="11" font-weight="700" fill="#1d232b">Inside the reducer for J45 (illustrative numbers):</text>
+      <g font-size="10.5">
+        <rect x="4" y="168" width="892" height="56" rx="6" fill="#fff" stroke="#d9dee4"/>
+        <text x="16" y="188" class="m">Lahore   c=12,400  s=520,800  ✓ kept</text>
+        <text x="16" y="210" class="m">Karachi  c=15,000  s=450,000  ✓ kept</text>
+        <text x="330" y="188" class="m" fill="#a3361f">Multan   c=3,000   s=120,000  ✗ dropped (≤ 10,000)</text>
+        <text x="330" y="210" class="m" fill="#1d7a4a">avg = (520,800 + 450,000) ÷ (12,400 + 15,000) = 970,800 ÷ 27,400 = 35.43</text>
+      </g>
+    </svg>
+    <figcaption><b>Figure 13.</b> The job end to end, following one record. The numbers inside the reducer show why it keeps sums and counts: averaging the city averages, (42 + 30) ÷ 2 = 36, would be wrong.</figcaption>
+  </figure>
+  <div class="pit">
+    <span class="tag">Traps</span>
+    <ul>
+      <li>Never average averages; never apply the 10,000 threshold in the mapper or combiner, which only see partial counts (Q13).</li>
+      <li>State assumptions: the date filter also applies to the average, and the average is per record, not per distinct patient.</li>
+      <li>Alternative: two chained jobs. Job 1 keys on <code>(code, city)</code> and emits only cities over 10,000; job 2 keys on code and averages. It balances load better (see (c)) but costs an extra pass through GFS (Q16).</li>
+    </ul>
+  </div>
+  <div class="q">
+    <div class="tag">Q3 (c) · 4 marks</div>
+    <p>Diagnosis code Z99 appears in 800 million of the 2 billion records. (i) Name the MapReduce performance problem this situation creates. (ii) In 2 sentences explain why it degrades performance.</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p><b>(i) Data skew</b>, also called a hot key or reducer skew. It turns one reducer into a <b>straggler</b>.<br>
+    <b>(ii)</b> The partitioner sends every pair with the same key to the same reducer, so the reducer that owns Z99 receives about 40% of all intermediate data and all that shuffle traffic while the other reducers finish and sit idle. A job ends only when its slowest task ends, so this one reducer sets the running time. More machines don't help, and neither do backup tasks, because a backup must process the same huge partition (Q11d).</p>
+  </div>
+  <figure>
+    <svg viewBox="0 0 900 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Reducer load under key skew">
+      <text x="0" y="14" font-size="11" font-weight="700">Records reaching each reducer (illustrative: R = 8, no combiner, before the date filter)</text>
+      <g font-size="10.5">
+        <!-- scale: 950M -> 640px ; 150M -> 101px -->
+        <text x="0" y="38">Reducer 0</text><rect x="80" y="28" width="101" height="14" fill="#9fb8d8"/><text x="188" y="39" class="m" font-size="9.5">≈150M</text>
+        <text x="0" y="58">Reducer 1</text><rect x="80" y="48" width="101" height="14" fill="#9fb8d8"/><text x="188" y="59" class="m" font-size="9.5">≈150M</text>
+        <text x="0" y="78" font-weight="700" fill="#a3361f">Reducer 2</text><rect x="80" y="68" width="101" height="14" fill="#9fb8d8"/><rect x="181" y="68" width="539" height="14" fill="#a3361f"/><text x="728" y="79" class="m" font-size="9.5" fill="#a3361f">≈950M (Z99 = 800M)</text>
+        <text x="0" y="98">Reducer 3</text><rect x="80" y="88" width="101" height="14" fill="#9fb8d8"/>
+        <text x="0" y="118">Reducer 4</text><rect x="80" y="108" width="101" height="14" fill="#9fb8d8"/>
+        <text x="0" y="138">Reducer 5</text><rect x="80" y="128" width="101" height="14" fill="#9fb8d8"/>
+        <text x="0" y="158">Reducer 6</text><rect x="80" y="148" width="101" height="14" fill="#9fb8d8"/>
+        <text x="0" y="178">Reducer 7</text><rect x="80" y="168" width="101" height="14" fill="#9fb8d8"/>
+      </g>
+      <line x1="181" y1="24" x2="181" y2="190" stroke="#1d7a4a" stroke-dasharray="4 3"/>
+      <text x="186" y="196" font-size="9.5" fill="#1d7a4a">7 reducers done here … then idle</text>
+      <line x1="720" y1="24" x2="720" y2="190" stroke="#a3361f" stroke-dasharray="4 3"/>
+      <text x="715" y="196" font-size="9.5" fill="#a3361f" text-anchor="end">job ends only here</text>
+    </svg>
+    <figcaption><b>Figure 14.</b> Illustrative R = 8: the Z99 reducer does more than 6× the work of the others. Fixes: a combiner (the 800M values collapse to one per city per map task), a composite key <code>(code, city)</code>, or salting <code>Z99#0…Z99#k</code>.</figcaption>
+  </figure>
+
+  <!-- Q16 -->
+  <div class="qh"><span class="n">Q16</span>Where MapReduce stops being the right tool<span class="src prac">PRACTICE · 8 marks</span></div>
+  <p class="builds">Builds on everything: the restrictions that make Q10–Q11 work are also its limits.</p>
+  <div class="q practice">
+    <div class="tag">Q16 (a) · 4 marks</div>
+    <p>For each task, say whether it fits MapReduce well, and why: (i) daily page-view counts per URL from 10 TB of logs; (ii) PageRank, 30 iterations over a web graph; (iii) an interactive dashboard query that must answer in under 1 second; (iv) a map function that transfers money between bank accounts in an external database.</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <ol type="i">
+      <li><b>Fits well:</b> independent records, group by URL, sum. This is a textbook batch job.</li>
+      <li><b>Awkward:</b> every iteration is a separate job that rewrites the whole graph to replicated GFS and re-reads it next time. Iterative algorithms pay this disk cost every round (Figure 15).</li>
+      <li><b>No:</b> MapReduce is batch-oriented with about <b>a minute of start-up</b> (grep: 150 s total, about 60 s of it start-up: shipping the program and opening input files).</li>
+      <li><b>No, it is dangerous:</b> tasks can be <b>re-executed or duplicated</b> (Q10–Q11), and MapReduce is not exactly-once for external side effects, so a transfer could happen twice.</li>
+    </ol>
+  </div>
+  <figure>
+    <svg viewBox="0 0 900 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Iterative job chain through GFS">
+      <defs><marker id="it" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6672"/></marker></defs>
+      <g font-size="11" text-anchor="middle">
+        <rect x="0" y="30" width="110" height="44" rx="7" fill="#f4f6f9" stroke="#9aa5b1"/><text x="55" y="50" font-weight="700">graph</text><text x="55" y="65" font-size="9.5">in GFS</text>
+        <rect x="150" y="30" width="110" height="44" rx="7" fill="#fff" stroke="#1d232b"/><text x="205" y="50" font-weight="700">Job 1</text><text x="205" y="65" font-size="9.5">iteration 1</text>
+        <rect x="300" y="30" width="110" height="44" rx="7" fill="#fcefeb" stroke="#a3361f"/><text x="355" y="50" font-weight="700" fill="#a3361f">GFS</text><text x="355" y="65" font-size="9.5">write + replicate</text>
+        <rect x="450" y="30" width="110" height="44" rx="7" fill="#fff" stroke="#1d232b"/><text x="505" y="50" font-weight="700">Job 2</text><text x="505" y="65" font-size="9.5">re-read all</text>
+        <rect x="600" y="30" width="110" height="44" rx="7" fill="#fcefeb" stroke="#a3361f"/><text x="655" y="50" font-weight="700" fill="#a3361f">GFS</text><text x="655" y="65" font-size="9.5">write + replicate</text>
+        <text x="760" y="57" font-size="14" font-weight="700">…</text>
+        <rect x="790" y="30" width="105" height="44" rx="7" fill="#fff" stroke="#1d232b"/><text x="842" y="50" font-weight="700">Job 30</text><text x="842" y="65" font-size="9.5">+ start-up each</text>
+      </g>
+      <g stroke="#5b6672" stroke-width="1.4" marker-end="url(#it)"><line x1="110" y1="52" x2="146" y2="52"/><line x1="260" y1="52" x2="296" y2="52"/><line x1="410" y1="52" x2="446" y2="52"/><line x1="560" y1="52" x2="596" y2="52"/><line x1="710" y1="52" x2="742" y2="52"/></g>
+      <text x="450" y="104" font-size="10" fill="#5b6672" text-anchor="middle">each round materialises everything to replicated storage, which is why Spark keeps data in memory between stages (lineage-based recompute)</text>
+    </svg>
+    <figcaption><b>Figure 15.</b> An iterative algorithm as a chain of MapReduce jobs. Google's 2004 indexer was a chain of 5–10 jobs with the same cost structure.</figcaption>
+  </figure>
+  <div class="q practice">
+    <div class="tag">Q16 (b) · 2 marks</div>
+    <p>Google's indexing rewrite (20+ TB, 5–10 chained jobs) was still a big win. Give two benefits the paper reports.</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p>(1) <b>Simpler code</b>: one phase shrank from about 3,800 to about 700 lines of C++ because fault tolerance, distribution and parallelisation were hidden in the library. (2) <b>Easier to change and operate</b>: unrelated computations could stay separate (a change that took months took days), and failures, slow machines and network hiccups were handled without operators. Scaling meant adding machines.</p>
+  </div>
+  <div class="q practice">
+    <div class="tag">Q16 (c) · 2 marks</div>
+    <p>Raw MapReduce is rarely hand-written today. What replaced it, and which of its ideas survived?</p>
+  </div>
+  <div class="exam">
+    <span class="tag">Exam answer</span>
+    <p>It was replaced by <b>in-memory DAG engines</b> (Spark, using lineage-based recompute instead of writing to disk between stages), <b>SQL/DataFrame</b> layers that compile down to map, shuffle and aggregate stages, and streaming systems for low latency. What survived: <b>partition, shuffle by key, re-execute on failure, speculate on stragglers</b>.</p>
+  </div>
+</section>
+
+<!-- ============================ PART F ============================ -->
+<section class="paper">
+  <div class="paper-head">
+    <h2>Part F · Hadoop names</h2>
+    <div class="meta">Hadoop is the open-source implementation of GFS + MapReduce</div>
+  </div>
+  <div class="qh"><span class="n">Q17</span>Hadoop quick-fire<span class="src real">REAL · Spring 2023 Q1 (1 mark each)</span></div>
+  <table>
+    <tr><th style="width:44%">Question</th><th style="width:13%">Answer</th><th>Why</th></tr>
+    <tr><td><b>MCQ i.</b> Which combination is used by Hadoop for storage and processing?<br><span class="note">a. AFS and MapReduce · b. HDFS and MapReduce · c. AFS and UFIDs · d. HDFS and UFIDs</span></td><td><b>(b)</b></td><td>HDFS (Hadoop's GFS) handles storage and MapReduce handles processing. AFS and UFIDs are distributed file system concepts that are not part of Hadoop.</td></tr>
+    <tr><td><b>T/F i.</b> In HDFS, DataNode is used to maintain and manage the file system metadata.</td><td><b>False</b></td><td>The <b>NameNode</b> (the GFS master) keeps the metadata; <b>DataNodes</b> (the chunkservers) store the blocks.</td></tr>
+    <tr><td><b>T/F iii.</b> A NodeManager is a master daemon that communicates with the client, tracks resources on the cluster, and orchestrates work by assigning tasks.</td><td><b>False</b></td><td>That describes the YARN <b>ResourceManager</b>. A <b>NodeManager</b> is the per-machine worker daemon that runs and monitors containers.</td></tr>
+    <tr><td><b>MCQ vii.</b> ___ is a consensus algorithm for replicated logs. <span class="note">(a. Logical clocks · b. Byzantine · c. YARN · d. RAFT)</span></td><td><b>(d)</b></td><td>The distractor <b>YARN</b> is Hadoop 2's cluster resource manager (it schedules MapReduce jobs), not a consensus algorithm.</td></tr>
+  </table>
+  <table>
+    <tr><th>Role</th><th>Google paper</th><th>Hadoop 1</th><th>Hadoop 2+ (YARN)</th></tr>
+    <tr><td>Job coordinator</td><td>MapReduce master</td><td>JobTracker</td><td>ResourceManager + ApplicationMaster per job</td></tr>
+    <tr><td>Task executors</td><td>workers</td><td>TaskTrackers</td><td>NodeManagers (containers)</td></tr>
+    <tr><td>Storage master / nodes</td><td>GFS master / chunkservers</td><td colspan="2">NameNode / DataNodes</td></tr>
+    <tr><td>Backup tasks</td><td>backup tasks</td><td colspan="2">speculative execution</td></tr>
+  </table>
+</section>
+
+<!-- ============================ COVERAGE MAP ============================ -->
+<section class="paper">
+  <div class="paper-head">
+    <h2>Concept coverage map</h2>
+    <div class="meta">Every concept in the lecture slides and the annotated paper, and the question(s) that test it</div>
+  </div>
+  <table>
+    <tr><th>Concept</th><th>Source</th><th>Covered in</th></tr>
+    <tr><td>Motivation; programmer vs runtime; what was new; MPI comparison</td><td>Slides 3–5 · paper §1, §7</td><td>Q1</td></tr>
+    <tr><td>Types <code>map(k1,v1)→list(k2,v2)</code>, <code>reduce(k2,list(v2))→list(v2)</code>; value iterator</td><td>Slide 4 · §2, §2.2</td><td>Q2</td></tr>
+    <tr><td>Word count trace</td><td>Slide 7 · §2.1</td><td>Q2, Q13</td></tr>
+    <tr><td>Example programs; choosing the intermediate key</td><td>Slide 20 · §2.3</td><td>Q3, Q5, Q14, Q15</td></tr>
+    <tr><td>Pipeline stages; the 7 execution steps</td><td>Slides 6, 8 · §3.1</td><td><b>Q4</b> (real 2025, 2026)</td></tr>
+    <tr><td>Inverted index by hand</td><td>Slide 20 · §2.3</td><td><b>Q5</b> (real 2025)</td></tr>
+    <tr><td>Master data structures; task states; M × R regions; reducer sort; R output files</td><td>Slides 9, 12–13 · §3.1–3.2</td><td>Q6, Q10</td></tr>
+    <tr><td>Choosing M and R; task granularity; practical bounds</td><td>Slides 6, 10 · §3.5</td><td><b>Q7</b> (real 2025), Q6</td></tr>
+    <tr><td>Environment; bisection bandwidth; data locality</td><td>Slide 14 · §3, §3.4</td><td>Q8</td></tr>
+    <tr><td>Map output local vs reduce output in GFS</td><td>Slide 16 · §3.1, §3.3</td><td><b>Q9</b> (real 2025)</td></tr>
+    <tr><td>Worker failure; re-execution; atomic commit; determinism</td><td>Slide 15 · §3.3</td><td><b>Q10</b> (real 2026)</td></tr>
+    <tr><td>Master failure; non-deterministic semantics; 200-worker kill</td><td>Slide 15 · §3.3, §5.5</td><td>Q10</td></tr>
+    <tr><td>Stragglers; backup tasks; 891 / 1283 / 933 s</td><td>Slide 17 · §3.6, §5.4</td><td>Q11</td></tr>
+    <tr><td>Skip bad records; counters; side effects; input types; local execution, status pages</td><td>Slide 18 · §4.4–4.9</td><td>Q12</td></tr>
+    <tr><td>Combiner; commutative and associative; mean fix</td><td>Slides 18–19 · §4.3</td><td>Q13, Q15</td></tr>
+    <tr><td>Partitioning function (default and custom); skew</td><td>Slide 11 · §4.1</td><td>Q14, <b>Q5c</b>, <b>Q15c</b> (real)</td></tr>
+    <tr><td>Ordering guarantee; distributed sort; range partitioning by sampling</td><td>Slide 20 · §4.2, §5.3</td><td>Q14</td></tr>
+    <tr><td>Performance: grep and sort numbers; input &gt; shuffle &gt; output</td><td>Slide 21 · §5</td><td>Q7, Q8, Q11</td></tr>
+    <tr><td>Designing a job end to end; key skew; hot keys</td><td>Slides 11, 22–23</td><td><b>Q15</b> (real 2026)</td></tr>
+    <tr><td>Caveats: iterative jobs, batch latency, side effects, no global view</td><td>Slide 22 · annotated p.12</td><td>Q16</td></tr>
+    <tr><td>Experience: indexing rewrite; what replaced MapReduce</td><td>§6.1 · annotated p.2, p.12</td><td>Q16</td></tr>
+    <tr><td>Hadoop names (HDFS, NameNode, YARN)</td><td>Slide 5</td><td><b>Q17</b> (real 2023)</td></tr>
+  </table>
+  <p class="note">The lecture's own discussion questions (slide 23) are all answered: same-key routing (Q4, Q14); re-running completed maps but not reduces (Q10); one key with 70% of the values (Q15c); why a combiner must be optional (Q13); 100 × 20 = 2,000 regions (Q6); speculative execution vs resource efficiency (Q11).</p>
+</section>
+
+<!-- ============================ REVISION SHEET ============================ -->
+<section class="paper">
+  <div class="paper-head">
+    <h2>Revision sheet</h2>
+    <div class="meta">Everything above on one page</div>
+  </div>
+  <div class="two">
+    <div class="keep">
+      <h3 style="margin-top:0">Model</h3>
+      <ul>
+        <li><code>map(k1,v1) → list(k2,v2)</code>; <code>reduce(k2,list(v2)) → list(v2)</code>; values arrive through an iterator.</li>
+        <li>Key = whatever the output is grouped by. Carry <code>(sum, count)</code>, never averages.</li>
+        <li>split → map → (combine) → partition → shuffle → sort → reduce → R output files.</li>
+      </ul>
+      <h3>Runtime</h3>
+      <ul>
+        <li>Master: task state (idle / in-progress / completed) + worker id; locations and sizes of M × R regions (≈ 1 B each). It never moves data.</li>
+        <li>M ≈ input ÷ 16–64 MB (library; the user can tune the split size). R is set by the user, a small multiple of the workers. M ≫ machines.</li>
+        <li>Paper: M = 200,000, R = 5,000, 2,000 workers. Grep: M = 15,000, R = 1. Sort: M = 15,000, R = 4,000.</li>
+        <li>Locality: replica holder → same switch → anywhere. It helps map input only; the shuffle always crosses the network.</li>
+        <li>Map output → local disk (temporary, recomputable). Reduce output → GFS (replicated).</li>
+      </ul>
+      <h3>Hadoop</h3>
+      <ul><li>HDFS + MapReduce · NameNode = metadata · DataNode = blocks · ResourceManager = master · NodeManager = per-node worker.</li></ul>
+    </div>
+    <div class="keep">
+      <h3 style="margin-top:0">Failures and the slow tail</h3>
+      <ul>
+        <li>Worker dies → its <b>completed and in-progress maps</b> and in-progress reduces go back to idle. Completed reduces stay done.</li>
+        <li>Safe because of <b>deterministic functions + atomic commit</b> (duplicate map completions ignored; reduce output atomically renamed).</li>
+        <li>Master dies → the job aborts and the client retries.</li>
+        <li>Backup tasks near the end: 891 s vs 1283 s (+44%). 200 workers killed: 933 s (+5%). Slow is worse than dead. Backups don't fix skew.</li>
+        <li>Skip bad records (last-gasp UDP, skip after more than one failure) · counters de-duplicated · side effects atomic and idempotent.</li>
+      </ul>
+      <h3>Refinements</h3>
+      <ul>
+        <li>Combiner: on the map side, may run 0, 1 or many times; needs commutative and associative merging and the same type in and out. Sum and max yes; mean only as (sum, count); median no.</li>
+        <li>Partitioner: default <code>hash(key) mod R</code>; custom <code>hash(Hostname(url)) mod R</code>; range partitioner by sampling for a global sort.</li>
+        <li>Ordering is per partition, not global.</li>
+      </ul>
+      <h3>Limits</h3>
+      <ul><li>Batch only (about 1 min start-up) · iterative jobs re-materialise each round · not exactly-once for external side effects · hot keys cause skew.</li></ul>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

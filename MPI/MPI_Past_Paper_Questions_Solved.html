@@ -1,0 +1,925 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MPI Exam Guide + Solved Past Papers</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 16mm 15mm;
+    @bottom-center { content: "MPI & Communication · Exam Guide + Past Papers · page " counter(page); font: 8pt "Helvetica Neue", Arial, sans-serif; color: #888; }
+  }
+  :root {
+    --ink: #1d232b; --muted: #5b6672; --line: #d9dee4; --soft: #f4f6f9;
+    --accent: #1f4e8c; --ok: #1d7a4a; --okbg: #e9f6ef; --warn: #a3361f; --warnbg: #fcefeb;
+    --hl: #fff4c2;
+  }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  html { background: #fff; }
+  body { margin: 0; color: var(--ink); background: #fff; font: 10.2pt/1.5 Charter, "Iowan Old Style", Georgia, serif; }
+  h1, h2, h3, h4, .sans { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  h1 { font-size: 23pt; line-height: 1.15; margin: 0 0 6px; letter-spacing: -0.3px; }
+  h2 { font-size: 15pt; margin: 0 0 4px; color: var(--accent); letter-spacing: -0.2px; }
+  h3 { font-size: 11.5pt; margin: 18px 0 6px; break-after: avoid; }
+  h4 { font-size: 9.5pt; margin: 12px 0 4px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); break-after: avoid; }
+  p { margin: 0 0 8px; }
+  ul, ol { margin: 0 0 8px; padding-left: 20px; }
+  li { margin-bottom: 3px; }
+  code, .mono { font-family: Menlo, "SF Mono", Consolas, monospace; font-size: 8.8pt; }
+  code { background: var(--soft); padding: 0 3px; border-radius: 3px; }
+  pre { font-family: Menlo, "SF Mono", Consolas, monospace; font-size: 8.4pt; line-height: 1.45;
+    background: var(--soft); border: 1px solid var(--line); border-radius: 6px; padding: 9px 11px; margin: 6px 0 10px;
+    white-space: pre-wrap; break-inside: avoid; }
+  pre .c { color: #6a737d; } pre .k { color: #1f4e8c; font-weight: 700; } pre .bad { background: #f9d6cd; } pre .good { background: #cdeedb; }
+  .sub { color: var(--muted); font-size: 10.5pt; margin-bottom: 14px; }
+  .paper { break-before: page; }
+  .paper-head { border-bottom: 2px solid var(--accent); padding-bottom: 6px; margin-bottom: 12px; }
+  .paper-head .meta { font: 9pt "Helvetica Neue", Arial, sans-serif; color: var(--muted); }
+  .q { border: 1px solid var(--line); border-left: 4px solid var(--accent); background: var(--soft);
+    border-radius: 0 6px 6px 0; padding: 9px 12px; margin: 14px 0 10px; break-inside: avoid; }
+  .q .tag { font: 700 8.5pt "Helvetica Neue", Arial, sans-serif; color: var(--accent); letter-spacing: .5px; text-transform: uppercase; }
+  .q p:last-child, .q pre:last-child { margin-bottom: 0; }
+  .exam { border: 1.5px solid var(--ok); background: var(--okbg); border-radius: 6px; padding: 8px 12px; margin: 8px 0 10px; break-inside: avoid; }
+  .exam .tag { font: 700 8.5pt "Helvetica Neue", Arial, sans-serif; color: var(--ok); letter-spacing: .5px; text-transform: uppercase; display: block; margin-bottom: 3px; }
+  .exam p:last-child, .exam ul:last-child, .exam ol:last-child, .exam pre:last-child { margin-bottom: 0; }
+  .pit { border-left: 4px solid var(--warn); background: var(--warnbg); padding: 7px 12px; margin: 8px 0 10px; border-radius: 0 6px 6px 0; break-inside: avoid; }
+  .pit .tag { font: 700 8.5pt "Helvetica Neue", Arial, sans-serif; color: var(--warn); letter-spacing: .5px; text-transform: uppercase; display: block; margin-bottom: 2px; }
+  .pit p:last-child, .pit ul:last-child { margin-bottom: 0; }
+  .note { font-size: 9.2pt; color: var(--muted); }
+  table { border-collapse: collapse; width: 100%; margin: 6px 0 12px; font-size: 9.2pt; break-inside: avoid; }
+  th, td { border: 1px solid var(--line); padding: 4px 7px; text-align: left; vertical-align: top; }
+  th { background: var(--soft); font-family: "Helvetica Neue", Arial, sans-serif; font-size: 8.6pt; text-transform: uppercase; letter-spacing: .4px; color: var(--muted); }
+  td.c, th.c { text-align: center; }
+  td.hl { background: var(--hl); font-weight: 700; }
+  table.cov { break-inside: auto; } table.cov tr { break-inside: avoid; }
+  figure { margin: 10px 0 14px; break-inside: avoid; }
+  figure svg { width: 100%; height: auto; display: block; }
+  figcaption { font: 8.8pt "Helvetica Neue", Arial, sans-serif; color: var(--muted); margin-top: 5px; }
+  figcaption b { color: var(--ink); }
+  svg text { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  .cover-box { border: 1px solid var(--line); border-radius: 8px; padding: 10px 13px; margin: 12px 0; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .keep { break-inside: avoid; }
+  .src { display:inline-block; font: 700 7.6pt "Helvetica Neue", Arial, sans-serif; padding: 1px 7px; border-radius: 9px; margin-left: 6px; vertical-align: 1px; letter-spacing:.3px; background: var(--accent); color: #fff; }
+  .src.alt { background: #0f7c86; }
+  .qh { font: 700 12.5pt "Helvetica Neue", Arial, sans-serif; color: var(--ink); margin: 22px 0 2px; break-after: avoid; }
+  .qh .n { color: var(--accent); margin-right: 6px; }
+  .yes { color: var(--ok); font-weight: 700; } .no { color: var(--warn); font-weight: 700; }
+  .toc { columns: 2; column-gap: 22px; font-size: 9.6pt; }
+  .toc li { break-inside: avoid; }
+  @media screen {
+    html { background: #eef0f3; }
+    body { max-width: 860px; margin: 24px auto; padding: 32px 40px 56px; font-size: 11pt; border-radius: 10px; box-shadow: 0 1px 6px rgba(0,0,0,.08); }
+    figure svg { max-width: 780px; margin: 0 auto; }
+  }
+  @media screen and (max-width: 700px) {
+    body { margin: 0; padding: 18px 14px 40px; border-radius: 0; box-shadow: none; }
+    .two { grid-template-columns: 1fr !important; } .toc { columns: 1; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============================== COVER ============================== -->
+<section class="cover">
+  <h1>MPI &amp; Communication Operations</h1>
+  <div class="sub">PDC (CS3006) final exam guide, with every MPI, collective, topology and communication-cost question from the 2022–2026 finals solved step by step.</div>
+
+  <div class="cover-box">
+    <h4 style="margin-top:0">Why this topic matters</h4>
+    <p>In the <b>Lahore Final 2026</b>, two of the four questions were MPI questions: <b>Q1 on communication cost and topologies (20 marks)</b> and <b>Q2 on reading, diagnosing and fixing MPI C code (20 marks)</b>. That is 40 of the 80 marks. In the <b>Lahore Final 2025</b>, Q4, Q5 and Q6 were MPI questions, worth roughly 100 of the 180 marks. Every paper from 2022 to 2026 asks the same five kinds of question:</p>
+    <ol>
+      <li><b>Predict the output</b> of a short MPI program (Send/Recv, Sendrecv, Alltoall, Gather).</li>
+      <li><b>Find a deadlock or bug and fix it</b>: Send/Send ordering, mismatched tags, <code>MPI_Ssend</code> to self, wrong counts in <code>MPI_Gather</code>.</li>
+      <li><b>Name or use a collective</b>: Bcast, Scatter, Gather(v), Reduce, Allreduce, Scan, Alltoall.</li>
+      <li><b>Topology metrics</b>: diameter, bisection width, arc connectivity and link cost for a ring, mesh, hypercube or tree.</li>
+      <li><b>Run a communication algorithm by hand and give its cost</b>: recursive-doubling broadcast, prefix sum on a hypercube, all-to-all broadcast on a mesh, all-to-all personalized on a ring, and choosing between All-Reduce algorithms.</li>
+    </ol>
+  </div>
+
+  <h4>MPI questions in each paper (all solved in Part B)</h4>
+  <table class="cov">
+    <tr><th>Paper</th><th>Question</th><th>Kind</th><th class="c">Marks</th></tr>
+    <tr><td rowspan="2"><b>Lahore Final 2026</b></td><td>Q1 8×32 mesh, all-to-all, hypercube</td><td>Topology + cost</td><td class="c">20</td></tr>
+    <tr><td>Q2 Parallel sum code: <code>MPI_Ssend</code> to self</td><td>Diagnose + fix + collectives</td><td class="c">20</td></tr>
+    <tr><td rowspan="3"><b>Lahore Final 2025</b></td><td>Q4 a–f: rank/size, 2 deadlocks, ANY_SOURCE, Alltoall, Gather</td><td>Code</td><td class="c">30</td></tr>
+    <tr><td>Q5 Broadcast vs scatter; prefix sum on a 3-D hypercube</td><td>Collectives + algorithm</td><td class="c">30</td></tr>
+    <tr><td>Q6 Recursive doubling on a ring, p not a power of 2, All-Reduce A vs B</td><td>Algorithm + cost</td><td class="c">30</td></tr>
+    <tr><td><b>Islamabad Final 2025</b></td><td>Q5 Distribute matrix rows, "guilty" process</td><td>Code completion</td><td class="c">20</td></tr>
+    <tr><td rowspan="3"><b>Lahore Final 2024</b></td><td>Q3 FBR taxpayer lookup: MPI or OpenMP?</td><td>Design</td><td class="c">15</td></tr>
+    <tr><td>Q4 Name the collective from before/after data</td><td>Collectives</td><td class="c">6</td></tr>
+    <tr><td>Q5 Ping-pong output; Q8 all-to-all on a 3×3 mesh + hypercube prefix sum</td><td>Code + cost</td><td class="c">19</td></tr>
+    <tr><td rowspan="2"><b>Lahore Final 2023</b></td><td>Q2c Binary tree metrics; Q5 matrix transpose on a 4-node ring</td><td>Topology + algorithm</td><td class="c">10</td></tr>
+    <tr><td>Q8 <code>MPI_Sendrecv</code> neighbour-difference output (8 processes)</td><td>Code</td><td class="c">10</td></tr>
+    <tr><td rowspan="2"><b>Lahore Final 2022</b></td><td>MCQs 2, 3, 7, 8, 12 (hypercube, ring broadcast, mesh)</td><td>MCQ</td><td class="c">6</td></tr>
+    <tr><td>Q4 Sendrecv ring shift; Q5 4×4 mesh metrics + broadcast</td><td>Code + topology</td><td class="c">23</td></tr>
+  </table>
+
+  <h4>Contents</h4>
+  <ol class="toc">
+    <li>Part A1 · MPI program skeleton</li>
+    <li>Part A2 · Point-to-point: Send, Recv, Ssend, Sendrecv, status</li>
+    <li>Part A3 · The four deadlock patterns</li>
+    <li>Part A4 · Collective operations (with before/after pictures)</li>
+    <li>Part A5 · Topology metrics and formulas</li>
+    <li>Part A6 · Cost model and cost table</li>
+    <li>Part A7 · Communication algorithms by hand</li>
+    <li>Part B1 · Lahore Final 2026</li>
+    <li>Part B2 · Lahore Final 2025</li>
+    <li>Part B3 · Islamabad Final 2025</li>
+    <li>Part B4 · Lahore Final 2024</li>
+    <li>Part B5 · Lahore Final 2023</li>
+    <li>Part B6 · Lahore Final 2022</li>
+    <li>Last-minute checklist</li>
+  </ol>
+</section>
+
+<!-- ============================== PART A ============================== -->
+<section class="paper">
+  <div class="paper-head"><h2>Part A · The guide</h2><div class="meta">Everything the solutions in Part B rely on</div></div>
+
+  <h3>A1 · MPI program skeleton</h3>
+  <p>MPI follows the <b>SPMD</b> model (single program, multiple data). The same program runs as <i>p</i> separate processes, each with its own memory, and the only way they share data is by sending messages. Each process uses its <b>rank</b> (0 to p−1) to decide what to do.</p>
+<pre><span class="k">#include</span> &lt;mpi.h&gt;
+int main(int argc, char **argv) {
+    MPI_Init(&amp;argc, &amp;argv);                    <span class="c">// must come before any other MPI call</span>
+    int rank, size;
+    MPI_Comm_rank(MPI_COMM_WORLD, &amp;rank);      <span class="c">// who am I?  0 .. size-1</span>
+    MPI_Comm_size(MPI_COMM_WORLD, &amp;size);      <span class="c">// how many processes?</span>
+    if (rank == 0) { <span class="c">/* root's work */</span> } else { <span class="c">/* workers' work */</span> }
+    MPI_Finalize();                            <span class="c">// last MPI call</span>
+    return 0;
+}</pre>
+  <div class="exam"><span class="tag">Exam answer (2025 Q4a, 2 marks)</span>
+    <p>Rank: <code>MPI_Comm_rank(MPI_COMM_WORLD, &amp;rank)</code>. Size: <code>MPI_Comm_size(MPI_COMM_WORLD, &amp;size)</code>.</p></div>
+
+  <h3>A2 · Point-to-point communication</h3>
+<pre>int MPI_Send(void *buf, int count, MPI_Datatype type, int <b>dest</b>,   int <b>tag</b>, MPI_Comm comm);
+int MPI_Recv(void *buf, int count, MPI_Datatype type, int <b>source</b>, int <b>tag</b>, MPI_Comm comm, MPI_Status *status);
+int MPI_Sendrecv(void *sbuf, int scount, MPI_Datatype stype, int dest,   int stag,
+                 void *rbuf, int rcount, MPI_Datatype rtype, int source, int rtag,
+                 MPI_Comm comm, MPI_Status *status);</pre>
+  <p><b>Matching rule.</b> A receive matches a send only when all three of these agree: <b>communicator</b>, <b>source</b> (the sender's rank) and <b>tag</b>. The receiver may use the wildcards <code>MPI_ANY_SOURCE</code> and <code>MPI_ANY_TAG</code>; the sender can never use them. The receive count may be <i>larger</i> than the amount actually sent, but not smaller (a smaller count gives a truncation error).</p>
+
+  <table>
+    <tr><th>Call</th><th>Returns when…</th><th>What it means in the exam</th></tr>
+    <tr><td><code>MPI_Send</code></td><td>the send buffer can safely be reused. The library may copy a small message into its own buffer and return at once, or wait for the matching receive.</td><td>Code that is only correct because of buffering is <b>unsafe</b>. Treat <code>MPI_Send</code> as possibly blocking until the receiver posts its receive.</td></tr>
+    <tr><td><code>MPI_Ssend</code></td><td>the matching receive has <b>started</b>. It is synchronous and never buffered.</td><td><code>MPI_Ssend</code> to yourself, followed later by the matching <code>Recv</code> = guaranteed deadlock (2026 Q2).</td></tr>
+    <tr><td><code>MPI_Recv</code></td><td>the message has arrived in <code>buf</code>. It always blocks.</td><td>Waits forever if no send ever matches it (wrong tag or wrong source).</td></tr>
+    <tr><td><code>MPI_Isend / MPI_Irecv</code></td><td>immediately (non-blocking). You must call <code>MPI_Wait</code> before touching the buffer.</td><td>Standard way to break circular waits.</td></tr>
+    <tr><td><code>MPI_Sendrecv</code></td><td>both the send and the receive have finished. MPI orders them internally so they cannot deadlock.</td><td>Ring shifts and neighbour exchanges (2022 Q4, 2023 Q8).</td></tr>
+  </table>
+
+  <p><b>MPI_Status.</b> If you pass <code>&amp;status</code> instead of <code>MPI_STATUS_IGNORE</code>, then after the receive <code>status.MPI_SOURCE</code> holds the sender's rank and <code>status.MPI_TAG</code> holds the tag. <code>MPI_Get_count(&amp;status, type, &amp;n)</code> gives how many elements arrived. This is how a receiver using <code>MPI_ANY_SOURCE</code> finds out who sent the message (2025 Q4d).</p>
+
+  <h3>A3 · The four deadlock patterns</h3>
+  <table>
+    <tr><th>#</th><th>Pattern</th><th>Why it hangs</th><th>Fix</th></tr>
+    <tr><td>1</td><td><b>Both send first</b><br><code>P0: Send→P1; Recv←P1</code><br><code>P1: Send→P0; Recv←P0</code></td><td>Each <code>Send</code> may wait for the other side's <code>Recv</code>, which is never reached. This is a circular wait. It only works when MPI happens to buffer the messages, so it is unsafe.</td><td>Reverse the order on one side (P0 sends then receives, P1 receives then sends), or use <code>MPI_Sendrecv</code> or <code>Isend</code> + <code>Recv</code> + <code>Wait</code>.</td></tr>
+    <tr><td>2</td><td><b>Both receive first</b></td><td>Both block in <code>Recv</code> and no message is ever sent. This always deadlocks.</td><td>Same fixes as pattern 1.</td></tr>
+    <tr><td>3</td><td><b>Mismatch</b>: different tag, wrong source or destination rank, or different communicator</td><td>The receive never matches, so the receiver waits forever. The send may finish through buffering, which hides the bug.</td><td>Make tag, source and destination agree, or use <code>MPI_ANY_TAG</code> / <code>MPI_ANY_SOURCE</code>.</td></tr>
+    <tr><td>4</td><td><b>Synchronous send to self</b> (or to any process that receives later)<br><code>Ssend(→0)</code> … <code>Recv(←0)</code> on rank 0</td><td><code>Ssend</code> waits for a receive that the same process would only post afterwards, so it never returns.</td><td>Don't send to yourself: use the local value directly, or use <code>Isend</code> + <code>Wait</code> after the receive, or use a collective.</td></tr>
+  </table>
+  <div class="pit"><span class="tag">Common mistake</span><p>"Since <code>MPI_Send</code> with count = 1 is usually buffered, it won't deadlock." Examiners want the <b>MPI-standard answer</b>: the code is unsafe because it relies on buffering. If the question says the program hangs, explain the circular wait.</p></div>
+</section>
+
+<section class="paper">
+  <h3 style="margin-top:0">A4 · Collective operations</h3>
+  <p>A collective must be called by <b>every process in the communicator</b>, with matching arguments. Counts in Scatter, Gather and Alltoall are <b>per process</b>: <code>recvcount</code> means "how many elements I get from <i>each</i> process", not the total.</p>
+
+  <table>
+    <tr><th style="width:17%">Operation</th><th style="width:36%">Before → After (4 processes; A, B, C, D are their data)</th><th>Call</th></tr>
+    <tr><td><b>Broadcast</b> (one-to-all)</td><td class="mono">P0:[A] P1:[ ] P2:[ ] P3:[ ]<br>→ every process: [A]</td><td><code>MPI_Bcast(buf, n, type, root, comm)</code></td></tr>
+    <tr><td><b>Scatter</b> (one-to-all personalized)</td><td class="mono">P0:[A0 A1 A2 A3]<br>→ P0:[A0] P1:[A1] P2:[A2] P3:[A3]</td><td><code>MPI_Scatter(sbuf, n, type, rbuf, n, type, root, comm)</code></td></tr>
+    <tr><td><b>Gather</b> (all-to-one)</td><td class="mono">P0:[A] P1:[B] P2:[C] P3:[D]<br>→ P0:[A B C D]</td><td><code>MPI_Gather(sbuf, n, type, rbuf, n, type, root, comm)</code></td></tr>
+    <tr><td><b>Gatherv / Scatterv</b></td><td>Like Gather/Scatter, but each process may send a different number of elements</td><td><code>MPI_Gatherv(sbuf, scount, type, rbuf, recvcounts[], displs[], type, root, comm)</code></td></tr>
+    <tr><td><b>Allgather</b> (all-to-all broadcast)</td><td class="mono">P0:[A] P1:[B] P2:[C] P3:[D]<br>→ every process: [A B C D]</td><td><code>MPI_Allgather(sbuf, n, type, rbuf, n, type, comm)</code></td></tr>
+    <tr><td><b>Reduce</b> (all-to-one reduction)</td><td class="mono">P0:[a] P1:[b] P2:[c] P3:[d]<br>→ P0:[a+b+c+d]</td><td><code>MPI_Reduce(sbuf, rbuf, n, type, MPI_SUM, root, comm)</code></td></tr>
+    <tr><td><b>Allreduce</b></td><td class="mono">→ every process: [a+b+c+d]</td><td><code>MPI_Allreduce(sbuf, rbuf, n, type, MPI_SUM, comm)</code></td></tr>
+    <tr><td><b>Scan</b> (prefix sum, inclusive)</td><td class="mono">→ P0:[a] P1:[a+b] P2:[a+b+c] P3:[a+b+c+d]</td><td><code>MPI_Scan(sbuf, rbuf, n, type, MPI_SUM, comm)</code> (<code>MPI_Exscan</code> is the exclusive version)</td></tr>
+    <tr><td><b>Alltoall</b> (all-to-all personalized; a "transpose")</td><td class="mono">P0:[A0 A1 A2 A3] P1:[B0 B1 B2 B3] …<br>→ P0:[A0 B0 C0 D0] P1:[A1 B1 C1 D1] …</td><td><code>MPI_Alltoall(sbuf, n, type, rbuf, n, type, comm)</code></td></tr>
+    <tr><td><b>Barrier</b></td><td>No data moves. No process continues until all have arrived.</td><td><code>MPI_Barrier(comm)</code></td></tr>
+  </table>
+
+  <div class="two">
+    <div class="pit"><span class="tag">Gather vs Gatherv</span><p>In <code>MPI_Gather</code> every process must send the <b>same</b> count, and it must equal the root's <code>recvcount</code>. If counts differ per rank (for example <code>sendcount = rank+1</code>), you need <code>MPI_Gatherv</code> with <code>recvcounts[]</code> and <code>displs[]</code> (2025 Q4f).</p></div>
+    <div class="pit"><span class="tag">Alltoall counts</span><p><code>MPI_Alltoall(sbuf, 1, …, rbuf, 1, …)</code> sends 1 element to each process and receives 1 element from each process. A process's receive buffer must hold <code>size × recvcount</code> elements, and the send and receive amounts must match for every pair of processes (2025 Q4e).</p></div>
+  </div>
+
+  <h4>How to recognise each collective from before/after data</h4>
+  <ul>
+    <li><b>Everyone ends up with the same values as the root</b>: Bcast.</li>
+    <li><b>Everyone ends up with the same values, each the sum of all</b>: Allreduce.</li>
+    <li><b>Process i ends up with column i of the original data</b>: Alltoall (transpose).</li>
+    <li><b>Process i ends up with the sum of processes 0..i</b>: Scan.</li>
+    <li><b>Only the root ends up with everything</b>: Gather. Only the root ends up with the sum: Reduce.</li>
+  </ul>
+</section>
+
+<section class="paper">
+  <h3 style="margin-top:0">A5 · Topology metrics</h3>
+  <table>
+    <tr><th>Metric</th><th>Definition</th><th>What it tells you</th></tr>
+    <tr><td><b>Diameter</b></td><td>The largest, over all pairs of nodes, of the shortest path length (in hops) between them</td><td>Worst-case latency: the minimum number of steps for data to reach the farthest node</td></tr>
+    <tr><td><b>Bisection width</b></td><td>The fewest links you must cut to split the network into two equal halves</td><td>Bandwidth bottleneck for traffic between the two halves (all-to-all, transpose)</td></tr>
+    <tr><td><b>Arc connectivity</b></td><td>The fewest links you must remove to disconnect the network</td><td>Fault tolerance and how many separate paths exist</td></tr>
+    <tr><td><b>Cost</b> (number of links)</td><td>Total number of links</td><td>Hardware cost and wiring</td></tr>
+  </table>
+
+  <table>
+    <tr><th>Network (p nodes)</th><th>Diameter</th><th>Bisection width</th><th>Arc connectivity</th><th>Links (cost)</th></tr>
+    <tr><td>Fully connected</td><td>1</td><td>p²/4</td><td>p−1</td><td>p(p−1)/2</td></tr>
+    <tr><td>Star</td><td>2</td><td>1</td><td>1</td><td>p−1</td></tr>
+    <tr><td>Complete binary tree</td><td>2 log((p+1)/2)</td><td>1</td><td>1</td><td>p−1</td></tr>
+    <tr><td>Linear array</td><td>p−1</td><td>1</td><td>1</td><td>p−1</td></tr>
+    <tr><td>Ring</td><td>⌊p/2⌋</td><td>2</td><td>2</td><td>p</td></tr>
+    <tr><td>2-D mesh, no wraparound, √p×√p</td><td>2(√p−1)</td><td>√p</td><td>2</td><td>2(p−√p)</td></tr>
+    <tr><td><b>2-D mesh, no wraparound, M×N</b></td><td>(M−1)+(N−1)</td><td>min(M,N)</td><td>2</td><td>2MN−(M+N)</td></tr>
+    <tr><td>2-D torus (wraparound), √p×√p</td><td>2⌊√p/2⌋</td><td>2√p</td><td>4</td><td>2p</td></tr>
+    <tr><td><b>Hypercube</b>, d = log p</td><td>log p</td><td>p/2</td><td>log p</td><td>(p log p)/2</td></tr>
+  </table>
+  <div class="note">Mesh arc connectivity is 2 because a corner node has only 2 links. A mesh's bisection cuts across the longer side, so it cuts min(M,N) links. In a hypercube, two nodes are linked exactly when their binary labels differ in one bit, and the distance between two nodes is the number of bits that differ (the Hamming distance).</div>
+
+  <h3>A6 · Communication cost model</h3>
+  <p>Cost of sending an <i>m</i>-word message over <i>l</i> links: <b>store-and-forward</b> t = t<sub>s</sub> + (m·t<sub>w</sub> + t<sub>h</sub>)·l. <b>Cut-through</b> t = t<sub>s</sub> + l·t<sub>h</sub> + m·t<sub>w</sub>. Because t<sub>h</sub> is small, the course uses the simplified form <b>t = t<sub>s</sub> + t<sub>w</sub>·m</b> for each message.</p>
+  <p class="note">t<sub>s</sub> = startup time (preparing the message, a fixed cost per message). t<sub>w</sub> = time to transfer one word. t<sub>h</sub> = time per hop. m = message size in words. p = number of nodes.</p>
+
+  <table>
+    <tr><th>Operation</th><th>Ring</th><th>2-D mesh (√p×√p)</th><th>Hypercube</th></tr>
+    <tr><td>One-to-all broadcast / all-to-one reduction</td><td colspan="3" class="c">(t<sub>s</sub> + t<sub>w</sub>m) log p  (recursive doubling; same on all three)</td></tr>
+    <tr><td>All-to-all broadcast / all-to-all reduction</td><td>(t<sub>s</sub> + t<sub>w</sub>m)(p−1)</td><td>2t<sub>s</sub>(√p−1) + t<sub>w</sub>m(p−1)</td><td>t<sub>s</sub> log p + t<sub>w</sub>m(p−1)</td></tr>
+    <tr><td>All-reduce</td><td colspan="2" class="c">—</td><td>(t<sub>s</sub> + t<sub>w</sub>m) log p</td></tr>
+    <tr><td>Prefix sum (scan)</td><td colspan="2" class="c">—</td><td>(t<sub>s</sub> + t<sub>w</sub>m) log p</td></tr>
+    <tr><td>Scatter / gather</td><td colspan="3" class="c">t<sub>s</sub> log p + t<sub>w</sub>m(p−1)</td></tr>
+    <tr><td>All-to-all personalized</td><td>(t<sub>s</sub> + t<sub>w</sub>mp/2)(p−1)</td><td>(2t<sub>s</sub> + t<sub>w</sub>mp)(√p−1)</td><td>(t<sub>s</sub> + t<sub>w</sub>m)(p−1)</td></tr>
+    <tr><td>Naive one-to-all broadcast (source sends p−1 messages)</td><td colspan="3" class="c">(p−1)(t<sub>s</sub> + t<sub>w</sub>m): p−1 messages, and the network is <b>underutilized</b> because only one link is busy at a time</td></tr>
+  </table>
+  <div class="pit"><span class="tag">Two lower bounds worth quoting</span><p>Every node must receive (p−1)·m words, so any all-to-all broadcast costs at least t<sub>w</sub>m(p−1). Data needs at least log p rounds to reach everyone (each round can at most double the number of nodes that have it), so the startup term is at least t<sub>s</sub> log p. This is why the hypercube algorithm is optimal for all-to-all broadcast.</p></div>
+</section>
+
+<section class="paper">
+  <h3 style="margin-top:0">A7 · Communication algorithms you must run by hand</h3>
+
+  <h4>1 · One-to-all broadcast by recursive doubling (hypercube algorithm; also works on a ring or mesh)</h4>
+<pre> 1. procedure ONE_TO_ALL_BC(d, my_id, X)          <span class="c">// d = log2 p, source is node 0</span>
+ 3.   mask := 2^d - 1;                             <span class="c">// all d bits set to 1</span>
+ 4.   for i := d-1 downto 0 do
+ 5.     mask := mask XOR 2^i;                      <span class="c">// clear bit i</span>
+ 6.     if (my_id AND mask) = 0 then               <span class="c">// lower i bits are 0: this node takes part in this round</span>
+ 7.       if (my_id AND 2^i) = 0 then              <span class="c">// bit i = 0: I already have X, so I send it</span>
+ 8.         msg_destination := my_id XOR 2^i;
+ 9.         send X to msg_destination;
+10.       else                                     <span class="c">// bit i = 1: I receive X</span>
+11.         msg_source := my_id XOR 2^i;
+12.         receive X from msg_source;</pre>
+  <p>Each round doubles the number of nodes holding X. It takes <b>log p rounds</b> and costs <b>(t<sub>s</sub> + t<sub>w</sub>m) log p</b>. On a ring, each round's messages use different links, so they don't compete. The naive method needs p−1 rounds. <b>All-to-one reduction</b> is the same algorithm run in reverse (i from 0 up to d−1, with sends and receives swapped).</p>
+
+  <h4>2 · All-to-all broadcast</h4>
+  <ul>
+    <li><b>Ring:</b> in each of the p−1 steps, every node passes the message it received in the previous step to its right-hand neighbour (it sends its own message first). Cost (t<sub>s</sub> + t<sub>w</sub>m)(p−1).</li>
+    <li><b>Mesh (√p×√p):</b> phase 1 does the ring algorithm along each row (√p−1 steps, message size m). Phase 2 does it along each column (√p−1 steps, message size √p·m, because each node now holds its whole row's data). Cost 2t<sub>s</sub>(√p−1) + t<sub>w</sub>m(p−1).</li>
+    <li><b>Hypercube:</b> in step i, every node swaps everything it has with its partner across dimension i, so message size doubles each step (m, 2m, 4m, …). Cost t<sub>s</sub> log p + t<sub>w</sub>m(p−1).</li>
+  </ul>
+
+  <h4>3 · Prefix sum on a hypercube</h4>
+<pre>result := my_value;  msg := my_value;
+for i := 0 to d-1 do
+    partner := my_id XOR 2^i;
+    send msg to partner;  receive t from partner;
+    msg := msg + t;                         <span class="c">// running total of the whole sub-cube merged so far</span>
+    if partner &lt; my_id then result := result + t;   <span class="c">// only add values that come from lower-numbered nodes</span>
+endfor</pre>
+  <p>Each node keeps two buffers: <b>result</b> (its own prefix sum) and <b>msg</b> (the total of its current sub-cube, which it forwards). It takes log p steps and costs <b>(t<sub>s</sub> + t<sub>w</sub>m) log p</b>. A complete worked example is in 2025 Q5b.</p>
+
+  <h4>4 · All-to-all personalized on a ring (used for a matrix transpose)</h4>
+  <p>Each node starts by sending one combined message, made of the p−1 pieces meant for the other nodes, to its neighbour. At every step, each node keeps the piece addressed to it and forwards the rest. After p−1 steps every piece has arrived. Message sizes are m(p−1), m(p−2), …, m, which gives a cost of <b>(t<sub>s</sub> + t<sub>w</sub>mp/2)(p−1)</b>.</p>
+
+  <h4>5 · Two All-Reduce algorithms</h4>
+  <ul>
+    <li><b>Algorithm A, recursive doubling:</b> log p rounds, and the full m-word message is exchanged in every round. Cost (t<sub>s</sub> + t<sub>w</sub>m) log p. Fewer startups.</li>
+    <li><b>Algorithm B, reduce-scatter then all-gather:</b> 2 log p rounds, but the message halves each round, so the total data sent is about 2m. Cost 2(t<sub>s</sub> log p + t<sub>w</sub>m). Its data term does not grow with p.</li>
+    <li>For <b>short messages</b>, startup time dominates, so A wins. For <b>long messages</b> on many nodes, transfer time dominates, so B wins. The exact boundary is worked out in 2025 Q6d.</li>
+  </ul>
+</section>
+
+<!-- ============================== PART B1: 2026 ============================== -->
+<section class="paper">
+  <div class="paper-head"><h2>Part B1 · Lahore Final 2026</h2><div class="meta">June 04, 2026 · 80 marks, 4 questions · Q1 and Q2 are MPI (40 marks)</div></div>
+
+  <div class="qh"><span class="n">Q1</span>MPI communication cost analysis <span class="src">2026 · 20 marks</span></div>
+  <div class="q"><span class="tag">Question</span>
+    <p>A climate simulation runs on 256 MPI processes arranged in an <b>8×32 two-dimensional mesh</b> (8 rows, 32 columns). Each process holds one tile of the grid. At every step, each process must share its boundary values with <b>all</b> other processes (an all-to-all broadcast).</p>
+    <p>(a) Give the (i) diameter, (ii) arc connectivity and (iii) bisection width. Which two of these most directly limit all-to-all broadcast performance, and why? [5] · (b) Naive approach, where each process sends directly to every other: messages per process, and total messages? [5] · (c) Two-phase approach (broadcast within each row, then across columns): derive the number of steps and explain why it is better than the naive approach. [5] · (d) Name one hypercube property that would cut the cost, and one practical reason to keep the mesh. [5]</p></div>
+
+  <div class="exam"><span class="tag">(a) Answer: assume a plain mesh without wraparound, as the question says</span>
+    <table>
+      <tr><th>Property</th><th>Formula (M×N mesh)</th><th>8×32</th></tr>
+      <tr><td>Diameter</td><td>(M−1)+(N−1)</td><td class="hl">7 + 31 = 38</td></tr>
+      <tr><td>Arc connectivity</td><td>2 (a corner node has only 2 links)</td><td class="hl">2</td></tr>
+      <tr><td>Bisection width</td><td>min(M,N): cut the 32-column dimension down the middle, which crosses one link in each of the 8 rows</td><td class="hl">8</td></tr>
+    </table>
+    <p><b>The two that limit all-to-all broadcast are bisection width and diameter.</b></p>
+    <ul>
+      <li><b>Bisection width:</b> in an all-to-all broadcast, every one of the 128 processes on one side must get its data to all 128 on the other side. All of that traffic squeezes through only 8 links, so this limits bandwidth.</li>
+      <li><b>Diameter:</b> data from one corner needs at least 38 hops to reach the opposite corner. This sets the minimum number of steps (latency).</li>
+    </ul>
+    <p>Arc connectivity is about fault tolerance, not speed.</p>
+    <p class="note">If you assume a torus (with wraparound) instead, say so: diameter 4 + 16 = 20, bisection width 2×8 = 16, arc connectivity 4.</p></div>
+
+  <div class="exam"><span class="tag">(b) Answer</span>
+    <p>(i) Each process sends <b>p − 1 = 255</b> messages. (ii) Total = p(p − 1) = 256 × 255 = <b>65,280 messages</b>. Most of them travel many hops (up to 38) and compete for the same 8 bisection links, so the network becomes congested and every message pays its own startup cost t<sub>s</sub>.</p></div>
+
+  <div class="exam"><span class="tag">(c) Answer</span>
+    <ul>
+      <li><b>Phase 1 (rows):</b> each row is a ring or linear array of 32 processes. All-to-all broadcast within the row takes <b>32 − 1 = 31 steps</b> with m-word messages. Afterwards each process holds its whole row's data: 32 tiles.</li>
+      <li><b>Phase 2 (columns):</b> each column has 8 processes. All-to-all broadcast within the column takes <b>8 − 1 = 7 steps</b>, with messages of size 32m.</li>
+      <li><b>Total = 31 + 7 = 38 steps.</b> In general, for an R×C mesh, it is (C−1)+(R−1) steps. For a square √p×√p mesh this is 2(√p−1).</li>
+    </ul>
+    <p>Cost = (31t<sub>s</sub> + 31t<sub>w</sub>m) + (7t<sub>s</sub> + 7·32·t<sub>w</sub>m) = <b>38t<sub>s</sub> + 255t<sub>w</sub>m</b>.</p>
+    <p><b>Why it is better:</b> there are only 38 startups instead of 255 per process. Every message goes to a direct neighbour (one hop), so there is no multi-hop routing and no link congestion, and all rows (then all columns) work in parallel. The 255t<sub>w</sub>m data term is already the lowest possible, because each process must receive 255 tiles whatever method is used.</p></div>
+
+  <div class="exam"><span class="tag">(d) Answer</span>
+    <p><b>A hypercube property that helps:</b> a 256-node hypercube (d = 8) has <b>diameter log p = 8</b> (vs 38) and <b>bisection width p/2 = 128</b> (vs 8). All-to-all broadcast drops to t<sub>s</sub> log p + t<sub>w</sub>m(p−1) = <b>8t<sub>s</sub> + 255t<sub>w</sub>m</b>, so only 8 startups are needed.</p>
+    <p><b>A practical reason to keep the mesh:</b></p>
+    <ul>
+      <li>Every node has a fixed degree of 4, compared with 8 ports per node in the hypercube.</li>
+      <li>The mesh has 2MN − (M+N) = <b>472 links</b>, compared with (p log p)/2 = <b>1024</b> for the hypercube. That means cheaper switches and wiring.</li>
+      <li>It maps directly onto the 2-D atmospheric grid, so boundary (halo) exchanges stay between physical neighbours.</li>
+      <li>It is easy to extend by adding a row. A hypercube must grow in powers of 2.</li>
+    </ul></div>
+
+  <div class="qh"><span class="n">Q2</span>Read, diagnose and fix MPI C code <span class="src">2026 · 20 marks</span></div>
+  <div class="q"><span class="tag">Code (size = 4)</span>
+<pre>10  int N = 1000, blk = N / size;               <span class="c">// blk = 250</span>
+11  int buf[blk], partial = 0;
+12  if (rank == 0) {
+13      int data[1000];
+14      for (int i = 0; i &lt; N; i++) data[i] = i + 1;          <span class="c">// 1 .. 1000</span>
+15      for (int i = 1; i &lt; size; i++)
+16          MPI_Send(data + i*blk, blk, MPI_INT, i, 0, MPI_COMM_WORLD);
+17      for (int j = 0; j &lt; blk; j++) partial += data[j];
+<span class="bad">18      MPI_Ssend(&amp;partial, 1, MPI_INT, 0, 1, MPI_COMM_WORLD);   // rank 0 → rank 0, tag 1</span>
+19  }
+20  if (rank != 0) {
+21      MPI_Recv(buf, blk, MPI_INT, 0, 0, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+22      for (int j = 0; j &lt; blk; j++) partial += buf[j];
+23      MPI_Send(&amp;partial, 1, MPI_INT, 0, 1, MPI_COMM_WORLD);
+24  }
+25  if (rank == 0) {
+26      int result = 0, val;
+27      for (int i = 0; i &lt; size; i++) {
+<span class="bad">28          MPI_Recv(&amp;val, 1, MPI_INT, i, 1, MPI_COMM_WORLD, MPI_STATUS_IGNORE);  // i = 0 matches line 18</span>
+29          result += val;
+30      }
+31      printf("%d\n", result);
+32  }
+33  MPI_Finalize();</pre>
+    <p>(a) What does the program intend to do? (2 sentences, no MPI names) [3] · (b) Identify the critical bug: lines, runtime behaviour, technical term [7] · (c) Fix it and explain in one sentence [5] · (d) Replace both communication phases with collectives [5]</p></div>
+
+  <div class="exam"><span class="tag">(a) Answer</span>
+    <p>It adds up the numbers 1 to 1000 in parallel. The root splits the array into four equal blocks of 250, each process sums one block, and the four partial sums are added together at the root and printed (expected output <b>500500</b>).</p>
+    <p class="note">The partial sums are 31375 (1–250), 93875 (251–500), 156375 (501–750) and 218875 (751–1000).</p></div>
+
+  <div class="exam"><span class="tag">(b) Answer</span>
+    <ul>
+      <li><b>Lines responsible:</b> line 18, together with line 28. On line 18, rank 0 does a synchronous send <code>MPI_Ssend</code> to <b>itself</b> (dest 0, tag 1). The only receive that matches it is line 28 when i = 0, and rank 0 only reaches line 28 after line 18 has returned.</li>
+      <li><b>At runtime:</b> <code>MPI_Ssend</code> only returns once the matching receive has started. Rank 0 blocks forever at line 18. Ranks 1–3 send their partial sums (line 23) and either wait in <code>MPI_Send</code> or reach <code>MPI_Finalize</code>, but rank 0 never receives them, so nothing is printed and the program hangs.</li>
+      <li><b>Technical term:</b> <b>deadlock</b>. Specifically, a self-deadlock caused by a synchronous (unbuffered) send whose matching receive is posted later by the same process. Code like this is called <i>unsafe</i>.</li>
+    </ul></div>
+
+  <div class="exam"><span class="tag">(c) Answer</span>
+<pre><span class="good">18      /* deleted: rank 0 does not send to itself */</span>
+<span class="good">26      int result = partial, val;           // start from rank 0's own partial sum</span>
+<span class="good">27      for (int i = 1; i &lt; size; i++) {     // receive only from ranks 1..size-1</span></pre>
+    <p><b>Why it works:</b> rank 0 no longer waits on a synchronous send to itself. It uses its own partial sum directly and receives only the three messages that ranks 1–3 actually send, so every receive has a matching send.</p>
+    <p class="note">Another accepted fix: replace line 18 with <code>MPI_Isend(&amp;partial, 1, MPI_INT, 0, 1, MPI_COMM_WORLD, &amp;req);</code> and call <code>MPI_Wait(&amp;req, MPI_STATUS_IGNORE);</code> after the receive loop.</p></div>
+
+  <div class="exam"><span class="tag">(d) Answer</span>
+<pre><span class="c">// Phase 1 – distribute the blocks (replaces lines 15-16 and 21):</span>
+MPI_Scatter(data, blk, MPI_INT,  buf, blk, MPI_INT,  0, MPI_COMM_WORLD);
+<span class="c">// Phase 2 – combine the partial sums (replaces lines 18, 23 and 27-30):</span>
+MPI_Reduce(&amp;partial, &amp;result, 1, MPI_INT, MPI_SUM, 0, MPI_COMM_WORLD);</pre>
+    <ul>
+      <li><b>MPI_Scatter</b>: the root sends block i (250 integers) to process i, keeping block 0 for itself. Every process then sums <code>buf</code>.</li>
+      <li><b>MPI_Reduce with MPI_SUM</b>: adds every process's <code>partial</code> into <code>result</code> on root 0, which prints it. No process sends to itself, so the deadlock cannot happen.</li>
+    </ul></div>
+</section>
+
+<!-- ============================== PART B2: 2025 Lahore ============================== -->
+<section class="paper">
+  <div class="paper-head"><h2>Part B2 · Lahore Final 2025</h2><div class="meta">June 02, 2025 · 180 marks, 6 questions · Q4, Q5 and Q6 are MPI and communication</div></div>
+
+  <div class="qh"><span class="n">Q4a</span>Rank and size <span class="src">2025 · 2 marks</span></div>
+  <div class="exam"><span class="tag">Answer</span><p><code>MPI_Comm_rank(MPI_COMM_WORLD, &amp;rank);</code> gives the process's rank. <code>MPI_Comm_size(MPI_COMM_WORLD, &amp;size);</code> gives the communicator's size.</p></div>
+
+  <div class="qh"><span class="n">Q4b</span>Deadlock: both send first <span class="src">2025 · 5 marks</span></div>
+  <div class="q"><span class="tag">Code (2 processes, hangs)</span>
+<pre>1 if(rank==0){
+2     int dest=1,tag=0, source=1, count=1;
+3     MPI_Send(&amp;data, count, MPI_INT, dest, tag, MPI_COMM_WORLD);
+4     MPI_Recv(&amp;data, count, MPI_INT, source, tag, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+5 } else if(rank==1){
+6     int dest=0,tag=0, source=0, count=1;
+7     MPI_Send(&amp;data, count, MPI_INT, dest, tag, MPI_COMM_WORLD);
+8     MPI_Recv(&amp;data, count, MPI_INT, source, tag, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+9 }</pre></div>
+  <div class="exam"><span class="tag">Answer</span>
+    <p><b>Reason:</b> both processes call <code>MPI_Send</code> first (lines 3 and 7). A blocking <code>MPI_Send</code> may not return until the destination posts a matching receive. Rank 0 waits in line 3 for rank 1's receive (line 8), and rank 1 waits in line 7 for rank 0's receive (line 4). Neither reaches its receive, so this is a <b>circular wait, which is a deadlock</b>. It only works if MPI happens to buffer the messages.</p>
+    <p><b>Fix:</b> reverse the order on one rank, so the sends and receives pair up. Receive into a separate variable <code>in</code>. If rank 1 received into <code>data</code>, it would overwrite its own value and send rank 0's value back.</p>
+<pre>int in;                      <span class="c">// separate variable for the incoming value</span>
+if (rank == 0) {
+    MPI_Send(&amp;data, 1, MPI_INT, 1, 0, MPI_COMM_WORLD);
+    MPI_Recv(&amp;in, 1, MPI_INT, 1, 0, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+} else if (rank == 1) {
+<span class="good">    MPI_Recv(&amp;in, 1, MPI_INT, 0, 0, MPI_COMM_WORLD, MPI_STATUS_IGNORE);   // receive first</span>
+<span class="good">    MPI_Send(&amp;data, 1, MPI_INT, 0, 0, MPI_COMM_WORLD);</span>
+}
+<span class="c">// or on both ranks:  MPI_Sendrecv(&amp;data,1,MPI_INT,other,0, &amp;in,1,MPI_INT,other,0, MPI_COMM_WORLD, MPI_STATUS_IGNORE);</span></pre>
+    <p class="note">With Sendrecv, use a separate receive buffer <code>in</code>, or <code>MPI_Sendrecv_replace</code>. Sending and receiving with the same buffer in Sendrecv is not allowed.</p></div>
+
+  <div class="qh"><span class="n">Q4c</span>Deadlock: tag mismatch <span class="src">2025 · 5 marks</span></div>
+  <div class="q"><span class="tag">Code (2 processes, hangs)</span>
+<pre>1 if(rank==0){
+2     int tag=1, count=1, source=1;
+3     MPI_Recv(&amp;data, count, MPI_INT, source, tag, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+4 } else if(rank==1){
+5     int tag=0, count=1, dest=0;
+6     MPI_Send(&amp;data, count, MPI_INT, dest, tag, MPI_COMM_WORLD);
+7 }</pre></div>
+  <div class="exam"><span class="tag">Answer</span>
+    <p><b>Reason:</b> rank 0 waits for a message from rank 1 with <b>tag 1</b> (lines 2–3), but rank 1 sends with <b>tag 0</b> (lines 5–6). A message only matches a receive when communicator, source and tag all agree, so rank 0's <code>MPI_Recv</code> is never satisfied and it blocks forever. Rank 1's send may finish through buffering, but rank 0 never gets past line 3.</p>
+    <p><b>Fix:</b> use the same tag on both sides, for example <code>int tag = 0;</code> on line 2, or receive with <code>MPI_ANY_TAG</code>:</p>
+<pre><span class="good">MPI_Recv(&amp;data, 1, MPI_INT, 1, MPI_ANY_TAG, MPI_COMM_WORLD, MPI_STATUS_IGNORE);</span></pre></div>
+
+  <div class="qh"><span class="n">Q4d</span>MPI_ANY_SOURCE: can the receiver know the sender? <span class="src">2025 · 5 marks</span></div>
+  <div class="exam"><span class="tag">Answer</span>
+    <p><b>Yes.</b> Pass an <code>MPI_Status</code> variable instead of <code>MPI_STATUS_IGNORE</code>. MPI fills it in when the message arrives, and <code>status.MPI_SOURCE</code> holds the sender's rank. <code>status.MPI_TAG</code> also gives the tag, and <code>MPI_Get_count</code> gives the number of elements received.</p>
+<pre>MPI_Status status;
+MPI_Recv(&amp;data, 1, MPI_INT, MPI_ANY_SOURCE, MPI_ANY_TAG, MPI_COMM_WORLD, &amp;status);
+printf("got it from %d (tag %d)\n", status.MPI_SOURCE, status.MPI_TAG);</pre></div>
+
+  <div class="qh"><span class="n">Q4e</span>Values after MPI_Alltoall <span class="src">2025 · 8 marks</span></div>
+  <div class="q"><span class="tag">Code (size = 4)</span>
+<pre>1 int sendbuf[4]={rank, rank+1, rank+2, rank+3};
+2 int recvbuf[4];
+3 MPI_Alltoall(sendbuf, 1, MPI_INT, recvbuf, 4, MPI_INT, MPI_COMM_WORLD);</pre></div>
+  <div class="exam"><span class="tag">Answer</span>
+    <p><b>How Alltoall works:</b> process i sends element <code>sendbuf[j]</code> to process j, and process j stores what it gets from process i in <code>recvbuf[i]</code>. So at process j, <code>recvbuf[i] = sendbuf<sub>i</sub>[j] = i + j</code>.</p>
+    <table>
+      <tr><th>Process</th><th>sendbuf</th><th>recvbuf (element j from each process 0..3)</th></tr>
+      <tr><td>P0</td><td class="mono">{0, 1, 2, 3}</td><td class="mono hl">{0, 1, 2, 3}</td></tr>
+      <tr><td>P1</td><td class="mono">{1, 2, 3, 4}</td><td class="mono hl">{1, 2, 3, 4}</td></tr>
+      <tr><td>P2</td><td class="mono">{2, 3, 4, 5}</td><td class="mono hl">{2, 3, 4, 5}</td></tr>
+      <tr><td>P3</td><td class="mono">{3, 4, 5, 6}</td><td class="mono hl">{3, 4, 5, 6}</td></tr>
+    </table>
+    <p>The data forms a symmetric matrix (entry i,j = i + j), so the transpose equals the original and every <code>recvbuf</code> ends up equal to its own <code>sendbuf</code>.</p></div>
+  <div class="pit"><span class="tag">Point out the count error for extra credit</span><p>The call passes <code>recvcount = 4</code> but <code>sendcount = 1</code>. In Alltoall, <code>recvcount</code> is the number of elements received <i>from each process</i>, so it must be <b>1</b>, matching what each process sends. With 4, the send and receive amounts don't match, which is an error, and <code>recvbuf</code> would need 4 × 4 = 16 slots. The table above assumes the intended <code>recvcount = 1</code>.</p></div>
+
+  <div class="qh"><span class="n">Q4f</span>Why MPI_Gather misbehaves <span class="src">2025 · 5 marks</span></div>
+  <div class="q"><span class="tag">Code (size = 4)</span>
+<pre>1 int sendcount = rank+1;
+2 int sendbuf[4] = {rank, rank, rank, rank};
+3 int recvbuf[16];
+4 MPI_Gather(sendbuf, sendcount, MPI_INT, recvbuf, sendcount, MPI_INT, 0, MPI_COMM_WORLD);</pre></div>
+  <div class="exam"><span class="tag">Answer</span>
+    <p><b>Why the output is unexpected:</b> in <code>MPI_Gather</code>, every process must send the <b>same</b> number of elements, equal to the root's <code>recvcount</code>. Here P0 sends 1, P1 sends 2, P2 sends 3 and P3 sends 4, but the root's <code>recvcount</code> is its own <code>sendcount = 1</code>. The root expects 1 element from each process, so the larger contributions don't fit: this causes a truncation error or undefined results, and data is lost or misplaced.</p>
+    <p><b>Fix: use MPI_Gatherv,</b> which accepts a different count from each process:</p>
+<pre>int recvcounts[4] = {1, 2, 3, 4};      <span class="c">// how many elements from each rank</span>
+int displs[4]     = {0, 1, 3, 6};      <span class="c">// where each rank's block starts in recvbuf</span>
+MPI_Gatherv(sendbuf, sendcount, MPI_INT,
+            recvbuf, recvcounts, displs, MPI_INT, 0, MPI_COMM_WORLD);
+<span class="c">// root's recvbuf = {0, 1,1, 2,2,2, 3,3,3,3}</span></pre>
+    <p class="note">A simpler alternative, if fixed-size blocks are acceptable: every process sends all 4 elements, <code>MPI_Gather(sendbuf, 4, MPI_INT, recvbuf, 4, MPI_INT, 0, …)</code>, and recvbuf holds 16 values.</p></div>
+</section>
+
+<section class="paper">
+  <div class="qh" style="margin-top:0"><span class="n">Q5a</span>One-to-all broadcast vs scatter <span class="src">2025 · 6 marks</span></div>
+  <div class="exam"><span class="tag">Answer</span>
+    <div class="two">
+      <div><p><b>One-to-all broadcast:</b> the root sends the <b>same</b> message M to every process. Afterwards all processes have an identical copy.</p>
+<pre>before:  P0[M]  P1[ ]  P2[ ]  P3[ ]
+after :  P0[M]  P1[M]  P2[M]  P3[M]</pre></div>
+      <div><p><b>Scatter</b> (one-to-all personalized): the root has p <b>different</b> pieces and sends piece i to process i. Each process gets only its own piece.</p>
+<pre>before:  P0[M0 M1 M2 M3]  P1[ ] P2[ ] P3[ ]
+after :  P0[M0] P1[M1] P2[M2] P3[M3]</pre></div>
+    </div>
+    <p>The difference: broadcast copies one message to everyone, while scatter splits the data into one piece per process. Their cost differs too. Broadcast costs (t<sub>s</sub> + t<sub>w</sub>m) log p because the full message moves in every round. Scatter costs t<sub>s</sub> log p + t<sub>w</sub>m(p−1) because the amount being forwarded halves each round. Gather is the reverse of scatter.</p></div>
+
+  <div class="qh"><span class="n">Q5b</span>Prefix sum on a 3-D hypercube <span class="src">2025 · 24 marks</span></div>
+  <div class="q"><span class="tag">Question</span><p>Node i holds the value 8 − i, so the values are node 0 = 8, 1 = 7, 2 = 6, 3 = 5, 4 = 4, 5 = 3, 6 = 2, 7 = 1. Show each round of messages, the values each node stores, and the value each node computes.</p></div>
+  <div class="exam"><span class="tag">Method</span>
+    <p>Each node keeps <b>msg</b> (the running total of its sub-cube, which it forwards) and <b>result</b> (its own prefix sum). In round i it swaps <b>msg</b> with its partner, the node whose label differs in bit i (id XOR 2<sup>i</sup>). Then <code>msg += received</code>, and <code>result += received</code> only if the partner has a <b>lower</b> id.</p></div>
+
+  <table>
+    <tr><th>Node</th><th class="c">0</th><th class="c">1</th><th class="c">2</th><th class="c">3</th><th class="c">4</th><th class="c">5</th><th class="c">6</th><th class="c">7</th></tr>
+    <tr><td colspan="9"><b>Initial</b>: msg = result = own value</td></tr>
+    <tr><td>msg</td><td class="c">8</td><td class="c">7</td><td class="c">6</td><td class="c">5</td><td class="c">4</td><td class="c">3</td><td class="c">2</td><td class="c">1</td></tr>
+    <tr><td>result</td><td class="c">8</td><td class="c">7</td><td class="c">6</td><td class="c">5</td><td class="c">4</td><td class="c">3</td><td class="c">2</td><td class="c">1</td></tr>
+    <tr><td colspan="9"><b>Round 1</b>, dimension 0 (bit 0): pairs 0↔1, 2↔3, 4↔5, 6↔7</td></tr>
+    <tr><td>values stored</td><td class="c">8,7</td><td class="c">8,7</td><td class="c">6,5</td><td class="c">6,5</td><td class="c">4,3</td><td class="c">4,3</td><td class="c">2,1</td><td class="c">2,1</td></tr>
+    <tr><td>msg</td><td class="c">15</td><td class="c">15</td><td class="c">11</td><td class="c">11</td><td class="c">7</td><td class="c">7</td><td class="c">3</td><td class="c">3</td></tr>
+    <tr><td>result</td><td class="c">8</td><td class="c">7+8 = 15</td><td class="c">6</td><td class="c">5+6 = 11</td><td class="c">4</td><td class="c">3+4 = 7</td><td class="c">2</td><td class="c">1+2 = 3</td></tr>
+    <tr><td colspan="9"><b>Round 2</b>, dimension 1 (bit 1): pairs 0↔2, 1↔3, 4↔6, 5↔7</td></tr>
+    <tr><td>values stored</td><td class="c" colspan="4">8,7,6,5</td><td class="c" colspan="4">4,3,2,1</td></tr>
+    <tr><td>msg</td><td class="c">26</td><td class="c">26</td><td class="c">26</td><td class="c">26</td><td class="c">10</td><td class="c">10</td><td class="c">10</td><td class="c">10</td></tr>
+    <tr><td>result</td><td class="c">8</td><td class="c">15</td><td class="c">6+15 = 21</td><td class="c">11+15 = 26</td><td class="c">4</td><td class="c">7</td><td class="c">2+7 = 9</td><td class="c">3+7 = 10</td></tr>
+    <tr><td colspan="9"><b>Round 3</b>, dimension 2 (bit 2): pairs 0↔4, 1↔5, 2↔6, 3↔7</td></tr>
+    <tr><td>values stored</td><td class="c" colspan="8">8,7,6,5,4,3,2,1 (every node)</td></tr>
+    <tr><td>msg</td><td class="c" colspan="8">36 (the total, at every node)</td></tr>
+    <tr><td><b>result</b></td><td class="c hl">8</td><td class="c hl">15</td><td class="c hl">21</td><td class="c hl">26</td><td class="c hl">4+26 = 30</td><td class="c hl">7+26 = 33</td><td class="c hl">9+26 = 35</td><td class="c hl">10+26 = 36</td></tr>
+  </table>
+  <p><b>Final prefix sums: 8, 15, 21, 26, 30, 33, 35, 36.</b> Check: 8 + 7 + 6 + 5 + 4 + 3 + 2 + 1 = 36 ✓. In rounds 1–2, nodes 0–3 receive only from higher-numbered partners, so their results don't change in round 3. It takes 3 = log p rounds and costs (t<sub>s</sub> + t<sub>w</sub>m) log p.</p>
+  <div class="pit"><span class="tag">Common mistake</span><p>Forwarding <b>result</b> instead of <b>msg</b>. A node always forwards the full sub-cube total (msg), but adds to its own result only the values received from lower-numbered partners.</p></div>
+</section>
+
+<section class="paper">
+  <div class="qh" style="margin-top:0"><span class="n">Q6a</span>Running recursive doubling on a 4-node ring <span class="src">2025 · 8 marks</span></div>
+  <div class="q"><span class="tag">Question</span><p>Four processes are connected in a ring (0–1–2–3–0) and all call <code>ONE_TO_ALL_BC(d, my_id, X)</code>, with d = log<sub>2</sub>4 = 2 and node 0 as the sender. The code is in A7 §1. Show the execution on all four processes, with line numbers and who sends to whom.</p></div>
+  <div class="exam"><span class="tag">Answer</span>
+    <p><b>Line 3:</b> mask = 2<sup>2</sup> − 1 = 3 (binary 11) on every node.</p>
+    <table>
+      <tr><th>Iteration (line 4)</th><th>Line 5 mask</th><th>Node 0 (00)</th><th>Node 1 (01)</th><th>Node 2 (10)</th><th>Node 3 (11)</th></tr>
+      <tr><td><b>i = 1</b></td><td>3 XOR 2 = 1 (01)</td><td>L6: 0 AND 1 = 0 ✓; L7: 0 AND 2 = 0 → L8 dest = 0 XOR 2 = 2; <b>L9 send X to 2</b></td><td>L6: 1 AND 1 = 1 ≠ 0, skip</td><td>L6: 2 AND 1 = 0 ✓; L7: 2 AND 2 ≠ 0 → L11 src = 0; <b>L12 receive X from 0</b></td><td>L6: 3 AND 1 ≠ 0, skip</td></tr>
+      <tr><td><b>i = 0</b></td><td>1 XOR 1 = 0 (00)</td><td>L6 ✓ (always true now); L7: 0 AND 1 = 0 → dest = 1; <b>L9 send X to 1</b></td><td>L6 ✓; L7: 1 AND 1 ≠ 0 → src = 0; <b>L12 receive from 0</b></td><td>L6 ✓; L7: 2 AND 1 = 0 → dest = 3; <b>L9 send X to 3</b></td><td>L6 ✓; L7: 3 AND 1 ≠ 0 → src = 2; <b>L12 receive from 2</b></td></tr>
+    </table>
+    <p><b>Flow:</b> step 1: 0 → 2 (on the ring this goes 0 → 1 → 2, or 0 → 3 → 2, two hops). Step 2: 0 → 1 and 2 → 3 in parallel, on separate links. Everyone has X after <b>2 = log p steps</b>, compared with 3 steps for the naive method.</p></div>
+
+  <div class="qh"><span class="n">Q6b</span>Make it work when p is not a power of 2 <span class="src">2025 · 10 marks</span></div>
+  <div class="exam"><span class="tag">Answer</span>
+    <p><b>Idea:</b> run the algorithm on an imaginary hypercube of 2<sup>d</sup> nodes, where d = ⌈log<sub>2</sub> p⌉, and skip any send to a node that doesn't exist (id ≥ p). Receives never need a check, because a receiver's source is my_id − 2<sup>i</sup>, which is always smaller than my_id and so always exists.</p>
+<pre><span class="good"> 1. procedure ONE_TO_ALL_BC(p, my_id, X)
+    d := ceil(log2(p));                          // new: number of rounds for p nodes</span>
+ 3.   mask := 2^d - 1;
+ 4.   for i := d-1 downto 0 do
+ 5.     mask := mask XOR 2^i;
+ 6.     if (my_id AND mask) = 0 then
+ 7.       if (my_id AND 2^i) = 0 then
+ 8.         msg_destination := my_id XOR 2^i;
+<span class="good"> 9.         if msg_destination &lt; p then send X to msg_destination;   // changed: skip missing nodes</span>
+10.       else
+11.         msg_source := my_id XOR 2^i;
+12.         receive X from msg_source;</pre>
+    <p><b>Changes:</b> line 1 (and line 3 through d) now uses d = ⌈log<sub>2</sub> p⌉ instead of an exact log<sub>2</sub> p. Line 9 now sends only if <code>msg_destination &lt; p</code>.</p></div>
+
+  <div class="qh"><span class="n">Q6c</span>Running the new algorithm on a 6-node ring <span class="src">2025 · 6 marks</span></div>
+  <div class="exam"><span class="tag">Answer: p = 6, d = ⌈log<sub>2</sub> 6⌉ = 3, mask starts at 7 (111)</span>
+    <table>
+      <tr><th>Round</th><th>mask</th><th>Who takes part (id AND mask = 0)</th><th>Messages</th><th>Nodes with X</th></tr>
+      <tr><td>i = 2</td><td>011</td><td>0, 4</td><td>0 → 4 (0 XOR 4)</td><td>0, 4</td></tr>
+      <tr><td>i = 1</td><td>001</td><td>0, 2, 4</td><td>0 → 2; node 4's destination is 4 XOR 2 = <b>6 ≥ 6, so it skips</b></td><td>0, 2, 4</td></tr>
+      <tr><td>i = 0</td><td>000</td><td>all</td><td>0 → 1, 2 → 3, 4 → 5 (in parallel)</td><td>all 6</td></tr>
+    </table>
+    <figure>
+      <svg viewBox="0 0 640 170" xmlns="http://www.w3.org/2000/svg">
+        <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1f4e8c"/></marker></defs>
+        <g font-size="12">
+          <!-- ring nodes on a line, wrap link drawn below -->
+          <line x1="60" y1="70" x2="580" y2="70" stroke="#bbb" stroke-width="2"/>
+          <path d="M60,70 Q320,150 580,70" fill="none" stroke="#bbb" stroke-width="2" stroke-dasharray="4 3"/>
+          <g fill="#fff" stroke="#1d232b" stroke-width="1.5">
+            <circle cx="60" cy="70" r="16"/><circle cx="164" cy="70" r="16"/><circle cx="268" cy="70" r="16"/>
+            <circle cx="372" cy="70" r="16"/><circle cx="476" cy="70" r="16"/><circle cx="580" cy="70" r="16"/>
+          </g>
+          <g text-anchor="middle" font-weight="700"><text x="60" y="75">0</text><text x="164" y="75">1</text><text x="268" y="75">2</text><text x="372" y="75">3</text><text x="476" y="75">4</text><text x="580" y="75">5</text></g>
+          <path d="M66,52 Q268,-8 470,52" fill="none" stroke="#1f4e8c" stroke-width="1.8" marker-end="url(#ar)"/>
+          <text x="268" y="20" text-anchor="middle" fill="#1f4e8c" font-weight="700">step 1: 0→4</text>
+          <path d="M70,55 Q164,28 258,55" fill="none" stroke="#c25e0a" stroke-width="1.8" marker-end="url(#ar)"/>
+          <text x="164" y="36" text-anchor="middle" fill="#c25e0a" font-weight="700">step 2: 0→2</text>
+          <g stroke="#1d7a4a" stroke-width="1.8" marker-end="url(#ar)"><line x1="78" y1="92" x2="146" y2="92"/><line x1="286" y1="92" x2="354" y2="92"/><line x1="494" y1="92" x2="562" y2="92"/></g>
+          <g fill="#1d7a4a" font-weight="700" text-anchor="middle"><text x="112" y="110">step 3</text><text x="320" y="110">step 3</text><text x="528" y="110">step 3</text></g>
+        </g>
+      </svg>
+      <figcaption><b>6-node ring.</b> 3 = ⌈log<sub>2</sub> 6⌉ steps. Node 4's round-2 send to "node 6" is skipped because node 6 doesn't exist.</figcaption>
+    </figure></div>
+
+  <div class="qh"><span class="n">Q6d</span>All-Reduce: when to use Algorithm A vs B <span class="src">2025 · 6 marks</span></div>
+  <div class="q"><span class="tag">Question</span><p>Algorithm A costs (t<sub>s</sub> + t<sub>w</sub>m) log p. Algorithm B costs 2(t<sub>s</sub> log p + t<sub>w</sub>m). When should you use each?</p></div>
+  <div class="exam"><span class="tag">Answer</span>
+    <p>A = t<sub>s</sub> log p + t<sub>w</sub>m log p. B = 2t<sub>s</sub> log p + 2t<sub>w</sub>m.</p>
+    <p>A &lt; B &nbsp;⇔&nbsp; t<sub>w</sub>m log p − 2t<sub>w</sub>m &lt; t<sub>s</sub> log p &nbsp;⇔&nbsp; <b>t<sub>w</sub>m (log p − 2) &lt; t<sub>s</sub> log p</b></p>
+    <ul>
+      <li><b>p ≤ 4</b> (log p ≤ 2): the left side is ≤ 0, so <b>A is always at least as good</b>.</li>
+      <li><b>p &gt; 4:</b> use <b>A</b> when m &lt; t<sub>s</sub> log p / (t<sub>w</sub>(log p − 2)), that is, <b>short messages</b>, where startup time dominates and A needs half as many startups. Use <b>B</b> when m is larger, that is, <b>long messages</b>, where transfer time dominates. B moves only about 2m words in total, while A moves m·log p.</li>
+      <li>Example, p = 8: A is better when t<sub>w</sub>m &lt; 3t<sub>s</sub>, otherwise B.</li>
+    </ul></div>
+</section>
+
+<!-- ============================== PART B3: Islamabad 2025 ============================== -->
+<section class="paper">
+  <div class="paper-head"><h2>Part B3 · Islamabad Final 2025</h2><div class="meta">May 19, 2025 · 145 marks, 9 questions · Q5 is MPI (20 marks). This paper is mostly OpenMP, OpenCL and dependence analysis.</div></div>
+
+  <div class="qh"><span class="n">Q5</span>Distribute matrix rows; the "guilty" process <span class="src alt">Islamabad 2025 · 3+1+1+2+4+9</span></div>
+  <div class="q"><span class="tag">Question</span>
+    <p>Process 0 holds a ROWS × COLS matrix, where <code>matrix[i][j] = i + j</code> and ROWS &gt; world_size. Process r gets row r. Each process: (1) receives its row, (2) computes the row sum, (3) if <code>row_sum % world_size == rank</code>, it is <b>guilty</b> and must also compute the sum of all the other rows. Fill in TODO 1–6.</p></div>
+  <div class="exam"><span class="tag">Answer: complete, correct version</span>
+<pre>int row_sum = 0, guilty_rank = -1;                    <span class="c">// declare these (missing in the paper's code)</span>
+int row_buffer[COLS];
+if (rank == 0) {
+    for (int i = 0; i &lt; ROWS; i++) for (int j = 0; j &lt; COLS; j++) matrix[i][j] = i + j;
+    <span class="c">// TODO1 [3]: send row i to rank i</span>
+    for (int i = 1; i &lt; world_size &amp;&amp; i &lt; ROWS; i++)
+        MPI_Send(matrix[i], COLS, MPI_INT, i, 0, MPI_COMM_WORLD);
+    for (int j = 0; j &lt; COLS; j++) row_buffer[j] = matrix[0][j];   <span class="c">// root keeps row 0</span>
+} else {
+    <span class="c">// TODO2 [1]: receive my row</span>
+    MPI_Recv(row_buffer, COLS, MPI_INT, 0, 0, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+}
+<span class="c">// TODO3 [1]: row sum</span>
+for (int j = 0; j &lt; COLS; j++) row_sum += row_buffer[j];
+printf("Process %d has row sum = %d\n", rank, row_sum);
+
+<span class="c">// TODO4 [2]: am I guilty? tell rank 0, then rank 0 tells everyone who is guilty</span>
+int guilty = (row_sum % world_size == rank) ? 1 : 0;
+int all_guilties[world_size];
+MPI_Gather(&amp;guilty, 1, MPI_INT, all_guilties, 1, MPI_INT, 0, MPI_COMM_WORLD);
+if (rank == 0)
+    for (int i = 0; i &lt; world_size; i++) if (all_guilties[i]) { guilty_rank = i; break; }
+MPI_Bcast(&amp;guilty_rank, 1, MPI_INT, 0, MPI_COMM_WORLD);   <span class="c">// everyone needs to know</span>
+
+<span class="c">// TODO5 [4]: rank 0 sends every other row to the guilty process (tag = row number)</span>
+if (rank == 0 &amp;&amp; guilty_rank &gt; 0)
+    for (int i = 0; i &lt; ROWS; i++)
+        if (i != guilty_rank)
+            MPI_Send(matrix[i], COLS, MPI_INT, guilty_rank, i, MPI_COMM_WORLD);
+
+<span class="c">// TODO6 [9]: the guilty process adds up all the remaining rows</span>
+if (rank == guilty_rank) {
+    int total_sum = 0;
+    for (int i = 0; i &lt; ROWS; i++) {
+        if (i == rank) continue;
+        if (rank == 0) {                                  <span class="c">// root already has the matrix</span>
+            for (int j = 0; j &lt; COLS; j++) total_sum += matrix[i][j];
+        } else {
+            MPI_Recv(row_buffer, COLS, MPI_INT, 0, i, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+            for (int j = 0; j &lt; COLS; j++) total_sum += row_buffer[j];
+        }
+    }
+    printf("Guilty Process %d computed sum of remaining rows = %d\n", rank, total_sum);
+    <span class="c">/* apply the paper's penalty formula to total_sum here */</span>
+}
+MPI_Finalize();</pre></div>
+  <div class="pit"><span class="tag">Mistakes in the code printed in the paper (worth pointing out)</span>
+    <ul>
+      <li>It calls <code>MPI_Gather(&amp;guilty, …, NULL, …)</code> <b>and</b> a manual <code>MPI_Send</code>/<code>MPI_Recv</code> loop for the same flags. Use one or the other. A root receive buffer of NULL is invalid, because the root must provide <code>all_guilties</code>.</li>
+      <li>Only rank 0 computes <code>guilty_rank</code>. The other ranks test <code>rank == guilty_rank</code> with an <b>uninitialised</b> value, so <code>MPI_Bcast(&amp;guilty_rank…)</code> is needed.</li>
+      <li><code>row_sum</code> and <code>guilty_rank</code> are never declared or initialised. Rows with index ≥ world_size are never given to any process; that's fine for this task, but worth mentioning.</li>
+      <li>Rows are sent with tag = row index, so the guilty process must receive with tag i. Otherwise rows could be matched to the wrong receive.</li>
+    </ul></div>
+</section>
+
+<!-- ============================== PART B4: 2024 ============================== -->
+<section class="paper">
+  <div class="paper-head"><h2>Part B4 · Lahore Final 2024</h2><div class="meta">May 25, 2024 · 72 marks, 8 questions · Q3, Q4, Q5 and Q8 involve MPI or communication</div></div>
+
+  <div class="qh"><span class="n">Q3</span>FBR active-taxpayer lookup: OpenMP or MPI? <span class="src">2024 · 3+10+2</span></div>
+  <div class="q"><span class="tag">Question</span><p>FBR has a list of n active taxpayer CNICs (n is in the millions and growing), refreshed monthly. The system must answer trillions of "is this CNIC an active taxpayer?" queries, each within milliseconds. You have p processors. (a) OpenMP or MPI, and why? (b) Describe an efficient solution as pseudocode. (c) What is its time complexity in terms of n and p?</p></div>
+  <div class="exam"><span class="tag">(a) Answer: MPI</span>
+    <ul>
+      <li>n keeps growing, and the query load (millions at a time) is far beyond one machine. <b>MPI runs on distributed memory</b>, so you can add nodes, each holding a part of the list in RAM. OpenMP is limited to the cores and memory of a single shared-memory machine.</li>
+      <li>Splitting the data across nodes multiplies both memory and lookup throughput by p, and the failure of one node doesn't take down the others.</li>
+      <li>(Within each node, OpenMP threads can serve that node's queries. Using both together is called a hybrid design.)</li>
+    </ul></div>
+  <div class="exam"><span class="tag">(b) Answer: hash-partitioned in-memory lookup</span>
+<pre><span class="c">// Load phase (once a month)</span>
+1. Rank 0 reads the file in chunks and MPI_Scatter(v)s them, or each rank reads its own byte range of the file.
+2. For every CNIC x a rank reads: owner = hash(x) mod p;  send x to owner
+   (batch these and exchange them with MPI_Alltoallv).
+3. Each rank inserts the CNICs it owns into an in-memory hash set.   <span class="c">// about n/p entries per rank</span>
+
+<span class="c">// Query phase (runs continuously)</span>
+4. A query for CNIC q arrives at any rank (the front end spreads queries round-robin).
+5. owner = hash(q) mod p;  if owner ≠ me: forward q to owner (batched sends).
+6. The owner checks its hash set: found → YES, else NO; it replies to the asking rank.
+
+<span class="c">// Monthly refresh</span>
+7. Build the new hash sets in the background, then swap a pointer to them (no downtime).</pre></div>
+  <div class="exam"><span class="tag">(c) Answer</span>
+    <ul>
+      <li><b>Building:</b> O(n/p) hash inserts per rank, plus sending each CNIC to its owner, about t<sub>w</sub>(n/p) per rank for the all-to-all exchange.</li>
+      <li><b>One query:</b> O(1) expected lookup, plus at most one forward and one reply, about 2(t<sub>s</sub> + t<sub>w</sub>). With sorted arrays and binary search instead, it is O(log(n/p)).</li>
+      <li><b>Q queries:</b> O(Q/p) when the hash spreads load evenly, so throughput grows linearly with p.</li>
+    </ul></div>
+
+  <div class="qh"><span class="n">Q4</span>Name the collective operation <span class="src">2024 · 4 × 1.5</span></div>
+  <div class="q"><span class="tag">Question</span>
+    <p>Starting data (Fig. 1): P0 = [1 2 3 4 5], P1 = [6 7 8 9 10], P2 = [11 … 15], P3 = [16 … 20], P4 = [21 … 25]. Name the operation that produces each result:</p>
+    <p>(a) every P<sub>i</sub> = [55 60 65 70 75] · (b) P0 = [1 6 11 16 21], P1 = [2 7 12 17 22], … P4 = [5 10 15 20 25] · (c) every P<sub>i</sub> = [1 2 3 4 5] · (d) P0 = [1 2 3 4 5], P1 = [7 9 11 13 15], P2 = [18 21 24 27 30], P3 = [34 38 42 46 50], P4 = [55 60 65 70 75]</p></div>
+  <div class="exam"><span class="tag">Answer</span>
+    <table>
+      <tr><th>Part</th><th>Operation</th><th>How you can tell</th></tr>
+      <tr><td>(a)</td><td class="hl">MPI_Allreduce (MPI_SUM)</td><td>Every process has the same values, and each is a column sum: 1+6+11+16+21 = 55.</td></tr>
+      <tr><td>(b)</td><td class="hl">MPI_Alltoall</td><td>P<sub>i</sub> now holds column i, the i-th element from every process. It is a transpose.</td></tr>
+      <tr><td>(c)</td><td class="hl">MPI_Bcast (root P0)</td><td>Everyone has an identical copy of P0's data.</td></tr>
+      <tr><td>(d)</td><td class="hl">MPI_Scan (MPI_SUM)</td><td>P<sub>i</sub> holds the sum of P0..P<sub>i</sub>, for example P1 = 1+6, 2+7, … = 7, 9, …, so it is an inclusive prefix sum.</td></tr>
+    </table></div>
+
+  <div class="qh"><span class="n">Q5</span>Ping-pong: explain the code and give its output <span class="src">2024 · 3+5</span></div>
+  <div class="q"><span class="tag">Code (exactly 2 processes)</span>
+<pre>const int PING_PONG_LIMIT = 5;
+int ping_pong_count = 0;
+int partner_rank = (world_rank + 1) % 2;
+while (ping_pong_count &lt; PING_PONG_LIMIT) {
+    if (world_rank == ping_pong_count % 2) {
+        ping_pong_count++;
+        MPI_Send(&amp;ping_pong_count, 1, MPI_INT, partner_rank, 0, MPI_COMM_WORLD);
+        printf("%d sent and incremented ping_pong_count %d to %d\n", world_rank, ping_pong_count, partner_rank);
+    } else {
+        MPI_Recv(&amp;ping_pong_count, 1, MPI_INT, partner_rank, 0, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+        printf("%d received ping_pong_count %d from %d\n", world_rank, ping_pong_count, partner_rank);
+    }
+}</pre></div>
+  <div class="exam"><span class="tag">Answer</span>
+    <p><b>How it works:</b> the two processes pass a counter back and forth. When the counter is even it is rank 0's turn; when odd, rank 1's. The process whose turn it is increments the counter and sends it, and the other process blocks in <code>MPI_Recv</code> until it arrives. The receive overwrites the receiver's own copy, so both processes always agree on the count. The loop ends once the count reaches 5. The code calls <code>MPI_Abort</code> if it is not run with exactly 2 processes.</p>
+<pre>0 sent and incremented ping_pong_count 1 to 1
+1 received ping_pong_count 1 from 0
+1 sent and incremented ping_pong_count 2 to 0
+0 received ping_pong_count 2 from 1
+0 sent and incremented ping_pong_count 3 to 1
+1 received ping_pong_count 3 from 0
+1 sent and incremented ping_pong_count 4 to 0
+0 received ping_pong_count 4 from 1
+0 sent and incremented ping_pong_count 5 to 1
+1 received ping_pong_count 5 from 0</pre>
+    <p class="note">That's 10 lines. Each process's own lines always appear in this order. Because two processes share stdout, a "sent" line may be printed just after the partner's matching "received" line.</p></div>
+
+  <div class="qh"><span class="n">Q8</span>All-to-all broadcast on a 3×3 mesh; prefix sum on an 8-node hypercube <span class="src">2024 · 5+6</span></div>
+  <div class="exam"><span class="tag">(a) Answer: derive the all-to-all broadcast cost, p = 9, √p = 3</span>
+    <ul>
+      <li><b>Phase 1, rows:</b> each row of 3 nodes runs the ring all-to-all broadcast, taking √p − 1 = 2 steps with m-word messages. Cost (t<sub>s</sub> + t<sub>w</sub>m)(√p − 1) = 2t<sub>s</sub> + 2t<sub>w</sub>m. Each node now holds its row's 3 messages.</li>
+      <li><b>Phase 2, columns:</b> the same within each column of 3, but each message is now √p·m = 3m words. Cost (t<sub>s</sub> + t<sub>w</sub>√p·m)(√p − 1) = 2t<sub>s</sub> + 6t<sub>w</sub>m.</li>
+      <li><b>Total:</b> T = 2t<sub>s</sub>(√p − 1) + t<sub>w</sub>m(p − 1) = <b>4t<sub>s</sub> + 8t<sub>w</sub>m</b>.</li>
+    </ul></div>
+  <div class="exam"><span class="tag">(b) Answer</span>
+    <p>Use the algorithm in A7 §3: log p = 3 rounds across dimensions 0, 1 and 2. Each round, swap <b>msg</b> with the partner (id XOR 2<sup>i</sup>), add the received value to msg, and add it to result only if the partner's id is lower. The full worked table with values is in <b>2025 Q5b</b>. Cost 3(t<sub>s</sub> + t<sub>w</sub>m).</p></div>
+</section>
+
+<!-- ============================== PART B5: 2023 ============================== -->
+<section class="paper">
+  <div class="paper-head"><h2>Part B5 · Lahore Final 2023</h2><div class="meta">May 24, 2023 · 80 marks · Q2c, Q5 and Q8 involve topology, communication or MPI</div></div>
+
+  <div class="qh"><span class="n">Q2c</span>Complete binary tree with 3 levels below the root (15 nodes, A–O) <span class="src">2023 · part of 10</span></div>
+  <div class="exam"><span class="tag">Answer</span>
+    <ul>
+      <li><b>Diameter = 6:</b> from leaf H up to root A (3 hops), then down to leaf O (3 hops). In general, 2 log((p+1)/2) = 2 × 3.</li>
+      <li><b>Total cost = 14 links:</b> a tree has p − 1 links.</li>
+      <li><b>Bisection width = 1:</b> cutting one link next to the root splits the tree into halves (a 7-node subtree and the rest). This is why the root becomes the bottleneck, and fat trees add capacity near the root.</li>
+    </ul></div>
+
+  <div class="qh"><span class="n">Q5</span>Matrix transpose on a 4-process ring <span class="src">2023 · 1+3+3</span></div>
+  <div class="q"><span class="tag">Question</span><p>The rows of a 4×4 matrix are stored one per process: P0 = (1 3 5 7), P1 = (2 4 6 8), P2 = (11 13 15 17), P3 = (10 12 14 16). The processes are linked in a ring 0–1–2–3–0. (i) What operation is needed? (ii) Show the message starting at P0, step by step. (iii) Show the message starting at P3.</p></div>
+  <div class="exam"><span class="tag">Answer</span>
+    <p><b>(i)</b> A transpose is an <b>all-to-all personalized</b> communication (<code>MPI_Alltoall</code>). P<sub>i</sub> sends element j of its row to P<sub>j</sub>. Afterwards P0 = (1 2 11 10), P1 = (3 4 13 12), P2 = (5 6 15 14), P3 = (7 8 17 16).</p>
+    <p><b>(ii) Message from P0</b>, sent around the ring in the direction 0→1→2→3. P0 keeps 1 for itself and packs {3→P1, 5→P2, 7→P3}.</p>
+    <table>
+      <tr><th>Step</th><th>Link</th><th>Message carried</th><th>What happens</th></tr>
+      <tr><td>1</td><td>P0 → P1</td><td class="mono">{3, 5, 7}</td><td>P1 keeps <b>3</b> and forwards the rest</td></tr>
+      <tr><td>2</td><td>P1 → P2</td><td class="mono">{5, 7}</td><td>P2 keeps <b>5</b> and forwards the rest</td></tr>
+      <tr><td>3</td><td>P2 → P3</td><td class="mono">{7}</td><td>P3 keeps <b>7</b>. Done.</td></tr>
+    </table>
+    <p><b>(iii) Message from P3</b>, direction 3→0→1→2. P3 keeps 16 and packs {10→P0, 12→P1, 14→P2}.</p>
+    <table>
+      <tr><th>Step</th><th>Link</th><th>Message carried</th><th>What happens</th></tr>
+      <tr><td>1</td><td>P3 → P0</td><td class="mono">{10, 12, 14}</td><td>P0 keeps <b>10</b> and forwards the rest</td></tr>
+      <tr><td>2</td><td>P0 → P1</td><td class="mono">{12, 14}</td><td>P1 keeps <b>12</b> and forwards the rest</td></tr>
+      <tr><td>3</td><td>P1 → P2</td><td class="mono">{14}</td><td>P2 keeps <b>14</b>. Done.</td></tr>
+    </table>
+    <p>All four messages travel at the same time, one per link, and each shrinks by one element per step. It takes p − 1 = 3 steps and costs (t<sub>s</sub> + t<sub>w</sub>mp/2)(p − 1) = 3t<sub>s</sub> + 6t<sub>w</sub> for m = 1.</p></div>
+
+  <div class="qh"><span class="n">Q8</span>MPI_Sendrecv neighbour differences (8 processes) <span class="src">2023 · 8+2</span></div>
+  <div class="q"><span class="tag">Key lines</span>
+<pre>int myVal = pow(2, my_rank+1);           int sTag = my_rank;
+if (my_rank % 2 == 0) neighbor = (my_rank + 1) % p; else neighbor = (my_rank - 1) % p;
+MPI_Sendrecv(&amp;myVal,1,MPI_INT,neighbor,sTag, &amp;recVal,1,MPI_INT,neighbor,neighbor, MPI_COMM_WORLD,&amp;status);
+int diff = abs(myVal - recVal);
+if (my_rank &gt; 0 &amp;&amp; my_rank &lt; p-1) {
+    if (my_rank % 2 == 1) neighbor = (my_rank + 1) % p; else neighbor = (my_rank - 1) % p;
+    MPI_Sendrecv(... same ...);
+    if (abs(myVal - recVal) &gt; diff) diff = abs(myVal - recVal);
+}
+MPI_Gather(&amp;diff, 1, MPI_INT, d_val, 1, MPI_INT, 0, MPI_COMM_WORLD);
+<span class="c">// rank 0 prints d_val[1..p-1] and Max</span></pre></div>
+  <div class="exam"><span class="tag">Answer</span>
+    <p>The tags match because the receive tag is set to the neighbour's rank, which is the tag the neighbour sends with.</p>
+    <table>
+      <tr><th>rank</th><th class="c">0</th><th class="c">1</th><th class="c">2</th><th class="c">3</th><th class="c">4</th><th class="c">5</th><th class="c">6</th><th class="c">7</th></tr>
+      <tr><td>myVal = 2<sup>r+1</sup></td><td class="c">2</td><td class="c">4</td><td class="c">8</td><td class="c">16</td><td class="c">32</td><td class="c">64</td><td class="c">128</td><td class="c">256</td></tr>
+      <tr><td>Exchange 1 partner (0↔1, 2↔3, …)</td><td class="c">1</td><td class="c">0</td><td class="c">3</td><td class="c">2</td><td class="c">5</td><td class="c">4</td><td class="c">7</td><td class="c">6</td></tr>
+      <tr><td>diff after 1</td><td class="c">2</td><td class="c">2</td><td class="c">8</td><td class="c">8</td><td class="c">32</td><td class="c">32</td><td class="c">128</td><td class="c">128</td></tr>
+      <tr><td>Exchange 2 partner (1↔2, 3↔4, 5↔6)</td><td class="c">—</td><td class="c">2</td><td class="c">1</td><td class="c">4</td><td class="c">3</td><td class="c">6</td><td class="c">5</td><td class="c">—</td></tr>
+      <tr><td>|myVal − recVal|</td><td class="c">—</td><td class="c">4</td><td class="c">4</td><td class="c">16</td><td class="c">16</td><td class="c">64</td><td class="c">64</td><td class="c">—</td></tr>
+      <tr><td><b>final diff</b></td><td class="c hl">2</td><td class="c hl">4</td><td class="c hl">8</td><td class="c hl">16</td><td class="c hl">32</td><td class="c hl">64</td><td class="c hl">128</td><td class="c hl">128</td></tr>
+    </table>
+<pre>d_val[1] = 4
+d_val[2] = 8
+d_val[3] = 16
+d_val[4] = 32
+d_val[5] = 64
+d_val[6] = 128
+d_val[7] = 128
+
+ Max = 128</pre>
+    <p><b>(b) Meaning of dmax:</b> each process works out the largest absolute difference between its value and its left and right neighbours in the chain 0–1–…–7. <code>dmax</code> is the <b>largest difference between any two adjacent processes' values</b>. Here that is between ranks 6 and 7: 256 − 128 = 128.</p></div>
+</section>
+
+<!-- ============================== PART B6: 2022 ============================== -->
+<section class="paper">
+  <div class="paper-head"><h2>Part B6 · Lahore Final 2022</h2><div class="meta">June 23, 2022 · 70 marks · MCQs, Q4 and Q5 involve MPI or communication</div></div>
+
+  <div class="qh"><span class="n">MCQs</span>Communication and topology questions <span class="src">2022</span></div>
+  <table>
+    <tr><th>#</th><th>Question (short)</th><th>Answer</th><th>Why</th></tr>
+    <tr><td>2</td><td>A hypercube has ___ nodes</td><td class="hl">(c) 2<sup>d</sup></td><td>A d-dimensional hypercube has 2<sup>d</sup> nodes, each with d links.</td></tr>
+    <tr><td>3</td><td>N processors each send their result to one processor, where it is summed. How many all-to-one reductions?</td><td class="hl">(a) 1</td><td>A single all-to-one reduction (<code>MPI_Reduce</code>) combines everything.</td></tr>
+    <tr><td>7</td><td>Naive one-to-all broadcast on a ring: send ___ messages to the other ___ processes, causing ___ of the network</td><td class="hl">(b) p−1; p−1; underutilization</td><td>The source sends p−1 messages one after another, so only one link is busy at a time.</td></tr>
+    <tr><td>8</td><td>Moving from naive to recursive doubling on a ring saves about ___ cycles</td><td class="hl">(a) (p−1) − log p</td><td>The naive method takes p−1 steps and recursive doubling takes log p.</td></tr>
+    <tr><td>12</td><td>2-D mesh, no wraparound, M×N: arc connectivity, bisection width, link cost</td><td class="hl">(d) 2; min(M,N); 2MN−(M+N)</td><td>A corner node has 2 links; the bisection cuts across the longer side; rows contribute M(N−1) links and columns N(M−1).</td></tr>
+  </table>
+
+  <div class="qh"><span class="n">Q4</span>MPI_Sendrecv ring shift (4 processes) <span class="src">2022 · 8 marks</span></div>
+  <div class="q"><span class="tag">Key lines</span>
+<pre>int a = my_rank;  int next = (my_rank+1)%p;  int previous = (my_rank-1+p)%p;
+MPI_Sendrecv(&amp;a,1,MPI_INT,next,sendTag, &amp;b,1,MPI_INT,previous,recvTag, MPI_COMM_WORLD,&amp;status);
+printf("I'm %d: Received:%d from %d and Sent:%d to %d\n", my_rank, b, previous, a, next);</pre></div>
+  <div class="exam"><span class="tag">Answer</span>
+<pre>I'm 0: Received:3 from 3 and Sent:0 to 1
+I'm 1: Received:0 from 0 and Sent:1 to 2
+I'm 2: Received:1 from 1 and Sent:2 to 3
+I'm 3: Received:2 from 2 and Sent:3 to 0</pre>
+    <p>Each process sends its rank to the right-hand neighbour and receives from the left-hand neighbour, a circular shift. Both tags are 1, so every send matches a receive. <code>MPI_Sendrecv</code> handles the send and receive together, so the ring cannot deadlock. The four lines may be printed in any order.</p>
+    <p class="note">Logical error to mention: the code declares <code>MPI_Statusstatus</code> without a space, which won't compile as written. The question says to assume there are no syntax errors.</p></div>
+
+  <div class="qh"><span class="n">Q5</span>Interconnect parameters; 4×4 mesh; broadcast on a mesh <span class="src">2022 · 4+6+5</span></div>
+  <div class="exam"><span class="tag">(a) Answer</span>
+    <p><b>Diameter</b>: the largest shortest-path distance between any two nodes (worst-case latency). <b>Bisection width</b>: the fewest links you must cut to split the network into two equal halves (limits bandwidth). <b>Arc connectivity</b>: the fewest links you must remove to disconnect the network (fault tolerance). <b>Cost</b>: the total number of links.</p></div>
+  <div class="exam"><span class="tag">(b) Answer: 4×4 mesh without wraparound, p = 16, √p = 4</span>
+    <div class="two">
+      <figure style="margin:0">
+        <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+          <g stroke="#9aa5b1" stroke-width="2">
+            <line x1="30" y1="30" x2="170" y2="30"/><line x1="30" y1="76" x2="170" y2="76"/><line x1="30" y1="123" x2="170" y2="123"/><line x1="30" y1="170" x2="170" y2="170"/>
+            <line x1="30" y1="30" x2="30" y2="170"/><line x1="76" y1="30" x2="76" y2="170"/><line x1="123" y1="30" x2="123" y2="170"/><line x1="170" y1="30" x2="170" y2="170"/>
+          </g>
+          <g fill="#fff" stroke="#1d232b" stroke-width="1.4">
+            <circle cx="30" cy="30" r="11"/><circle cx="76" cy="30" r="11"/><circle cx="123" cy="30" r="11"/><circle cx="170" cy="30" r="11"/>
+            <circle cx="30" cy="76" r="11"/><circle cx="76" cy="76" r="11"/><circle cx="123" cy="76" r="11"/><circle cx="170" cy="76" r="11"/>
+            <circle cx="30" cy="123" r="11"/><circle cx="76" cy="123" r="11"/><circle cx="123" cy="123" r="11"/><circle cx="170" cy="123" r="11"/>
+            <circle cx="30" cy="170" r="11"/><circle cx="76" cy="170" r="11"/><circle cx="123" cy="170" r="11"/><circle cx="170" cy="170" r="11"/>
+          </g>
+          <g font-size="9" text-anchor="middle" font-weight="700">
+            <text x="30" y="33">0</text><text x="76" y="33">1</text><text x="123" y="33">2</text><text x="170" y="33">3</text>
+            <text x="30" y="79">4</text><text x="76" y="79">5</text><text x="123" y="79">6</text><text x="170" y="79">7</text>
+            <text x="30" y="126">8</text><text x="76" y="126">9</text><text x="123" y="126">10</text><text x="170" y="126">11</text>
+            <text x="30" y="173">12</text><text x="76" y="173">13</text><text x="123" y="173">14</text><text x="170" y="173">15</text>
+          </g>
+          <line x1="100" y1="12" x2="100" y2="188" stroke="#a3361f" stroke-width="1.5" stroke-dasharray="4 3"/>
+        </svg>
+        <figcaption>The dashed bisection line cuts 4 links.</figcaption>
+      </figure>
+      <table>
+        <tr><th>Parameter</th><th>Formula</th><th>p = 16</th></tr>
+        <tr><td>Diameter</td><td>2(√p − 1)</td><td class="hl">6 (from 0 to 15)</td></tr>
+        <tr><td>Bisection width</td><td>√p</td><td class="hl">4</td></tr>
+        <tr><td>Arc connectivity</td><td>2 (corner nodes)</td><td class="hl">2</td></tr>
+        <tr><td>Cost (links)</td><td>2(p − √p) = 2√p(√p − 1)</td><td class="hl">24 (12 in rows + 12 in columns)</td></tr>
+      </table>
+    </div></div>
+  <div class="exam"><span class="tag">(c) Answer: one-to-all broadcast from node 0 by recursive doubling</span>
+    <ol>
+      <li><b>Phase 1, along row 0</b> (log √p = 2 steps). Step 1: 0 → 2. Step 2: 0 → 1 and 2 → 3. Now all of row 0 has the message.</li>
+      <li><b>Phase 2, down each column in parallel</b> (2 steps). Step 3: j → j+8, for j = 0, 1, 2, 3. Step 4: j → j+4 and j+8 → j+12.</li>
+    </ol>
+    <p>That is <b>log p = 4 steps</b> in total. Cost = (t<sub>s</sub> + t<sub>w</sub>m) log p = <b>4(t<sub>s</sub> + t<sub>w</sub>m)</b>, compared with 15 steps for the naive method.</p></div>
+</section>
+
+<!-- ============================== CHECKLIST ============================== -->
+<section class="paper">
+  <div class="paper-head"><h2>Last-minute checklist</h2><div class="meta">Read this the night before</div></div>
+  <div class="two">
+    <div class="cover-box" style="margin-top:0">
+      <h4 style="margin-top:0">Code questions</h4>
+      <ul>
+        <li>Check that every <code>Recv</code> has a <code>Send</code> with the same <b>source/destination, tag and communicator</b>.</li>
+        <li>Send/Send or Recv/Recv on both sides is a deadlock. Fix it by swapping the order on one side or using <code>Sendrecv</code>.</li>
+        <li><code>Ssend</code> to yourself is a guaranteed deadlock. Use the local value instead.</li>
+        <li>Collective counts are <b>per process</b>. Different counts per rank means you need <code>Gatherv</code> or <code>Scatterv</code>.</li>
+        <li>A value one rank computes and the others need must be shared with <code>MPI_Bcast</code>.</li>
+        <li>Output questions: make a table of rank → value after each exchange, then read off the answer.</li>
+        <li>Mention that lines from different processes can be printed in any order.</li>
+      </ul>
+    </div>
+    <div class="cover-box" style="margin-top:0">
+      <h4 style="margin-top:0">Topology and cost</h4>
+      <ul>
+        <li>M×N mesh: diameter (M−1)+(N−1), bisection min(M,N), arc connectivity 2, links 2MN−(M+N).</li>
+        <li>Hypercube: diameter log p, bisection p/2, arc connectivity log p, links (p log p)/2.</li>
+        <li>Broadcast and reduction: (t<sub>s</sub> + t<sub>w</sub>m) log p.</li>
+        <li>All-to-all broadcast: ring (t<sub>s</sub> + t<sub>w</sub>m)(p−1); mesh 2t<sub>s</sub>(√p−1) + t<sub>w</sub>m(p−1); hypercube t<sub>s</sub> log p + t<sub>w</sub>m(p−1).</li>
+        <li>Prefix sum on a hypercube: forward msg, add to result only from lower ids.</li>
+        <li>p not a power of 2: use d = ⌈log p⌉ and skip destinations ≥ p.</li>
+        <li>All-Reduce: short messages, use A (fewer startups); long messages, use B (less data).</li>
+      </ul>
+    </div>
+  </div>
+  <p class="note">Sources: Lahore Finals 2022, 2023, 2024, 2025 and 2026 and Islamabad Final 2025, from <i>pastpapers/PDC finals merged.pdf</i>. The questions are paraphrased, and code has been copied exactly where the answer depends on it.</p>
+</section>
+
+</body>
+</html>
