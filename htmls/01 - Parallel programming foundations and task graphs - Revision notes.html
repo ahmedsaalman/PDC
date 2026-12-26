@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>01 · Parallel programming foundations and task graphs · Revision notes</title>
+<style>
+@page{size:A4;margin:12mm 12mm 13mm;@bottom-center{content:"PDC revision notes · Foundations and task graphs · page " counter(page);font:7.5pt "Helvetica Neue",Arial,sans-serif;color:#8a939c}}
+:root{--ink:#1c232b;--muted:#5a6570;--line:#d8dee5;--soft:#f4f6f9;--acc:#1f4e8c;--accbg:#edf3fb;--ok:#1a6e44;--okbg:#eaf6ef;--warn:#a3361f;--warnbg:#fcefeb;--gold:#8a5a00;--goldbg:#fff6e0;--sans:"Helvetica Neue",Helvetica,Arial,sans-serif;--mono:Menlo,"SF Mono",Consolas,monospace}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html{background:#fff}
+body{margin:0;color:var(--ink);font:9.4pt/1.42 Charter,"Iowan Old Style",Georgia,serif}
+h1,h2,h3,h4{font-family:var(--sans);line-height:1.2;break-after:avoid;margin:0}
+h1{font-size:18pt;letter-spacing:-.2px}
+.sub{font:9pt var(--sans);color:var(--muted);margin:3px 0 8px}
+h2{font-size:12pt;color:var(--acc);border-bottom:1.5px solid var(--acc);padding-bottom:2px;margin:12px 0 6px}
+h3{font-size:10pt;margin:8px 0 3px}
+p{margin:3px 0 5px}
+ul,ol{margin:2px 0 6px;padding-left:17px}li{margin:1px 0}
+code{font-family:var(--mono);font-size:.86em;background:var(--soft);padding:0 3px;border-radius:3px}
+pre{font:7.9pt/1.4 var(--mono);background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:6px 9px;margin:4px 0 7px;white-space:pre-wrap;break-inside:avoid}
+pre code{background:none;padding:0;font-size:1em}
+table{border-collapse:collapse;width:100%;margin:4px 0 8px;font-size:8.6pt;break-inside:avoid}
+th,td{border:1px solid var(--line);padding:3px 6px;text-align:left;vertical-align:top}
+th{background:var(--soft);font:700 8pt var(--sans);color:var(--muted)}
+td.c,th.c{text-align:center}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.box{border-radius:5px;padding:6px 10px;margin:6px 0;break-inside:avoid}
+.box h4{font-size:8.8pt;margin:0 0 3px;text-transform:uppercase;letter-spacing:.4px}
+.key{background:var(--accbg);border-left:4px solid var(--acc)}.key h4{color:var(--acc)}           /* definitions, core idea */
+.formula{background:var(--goldbg);border-left:4px solid var(--gold)}.formula h4{color:var(--gold)} /* formulas to memorise */
+.trap{background:var(--warnbg);border-left:4px solid var(--warn)}.trap h4{color:var(--warn)}     /* exam traps / common mistakes */
+.exam{background:var(--okbg);border-left:4px solid var(--ok)}.exam h4{color:var(--ok)}           /* how it is asked + model answer */
+.tag{display:inline-block;font:700 7.4pt var(--sans);padding:1px 6px;border-radius:3px;color:#fff;background:var(--acc);vertical-align:1px}
+.tag.pp{background:var(--ok)}
+.muted{color:var(--muted)}
+figure{margin:5px 0 7px;break-inside:avoid}figure svg{width:100%;height:auto;display:block}figcaption{font:7.8pt var(--sans);color:var(--muted);margin-top:2px}svg text{font-family:var(--sans)}
+.recap{border:1.5px solid var(--ink);border-radius:6px;padding:6px 11px;margin:10px 0 0;break-inside:avoid}.recap h4{font-size:9.5pt;margin-bottom:3px}
+@media screen{html{background:#e9edf1}body{max-width:860px;margin:24px auto;padding:30px 38px 50px;background:#fff;font-size:10.5pt;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,.08)}}
+@media screen and (max-width:700px){body{margin:0;padding:16px 13px;border-radius:0;box-shadow:none}.two{grid-template-columns:1fr}}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.tight li{margin:0}
+.small{font-size:8.4pt}
+.nb{break-inside:avoid}
+.pb{break-before:page}
+</style>
+
+</head>
+<body>
+<h1>01 · Parallel programming foundations and task graphs</h1>
+<div class="sub">Revision notes · PDC (CS3006) · what to know, formulas, traps and how it is asked</div>
+
+<p>This topic came in the Lahore 2022, 2023, 2024 finals and the Islamabad 2025 final. The theory parts are <b>short answers and MCQs</b>. The <b>task dependency graph</b> is a calculation, and one method solves all of them (section 6).</p>
+
+<h2>1 · From a serial problem to a parallel program: the five steps</h2>
+<p>The "five parallelization strategies" are the five <b>steps of designing a parallel program</b>. Each step answers one question.</p>
+<table>
+<tr><th>Step</th><th>Question it answers</th><th>Matrix × vector, <code>#pragma omp parallel for</code> on rows</th></tr>
+<tr><td><b>1. Problem understanding</b></td><td>Is there parallelism? Where?</td><td>Each <code>result[i]</code> = row i · vec is independent of the others.</td></tr>
+<tr><td><b>2. Decomposition</b></td><td>What are the tasks?</td><td>One task = one row = one <code>result[i]</code>. N tasks. Data decomposition.</td></tr>
+<tr><td><b>3. Assignment</b></td><td>Which <b>thread/process</b> does which task?</td><td><code>omp for</code> gives blocks of rows: N = 100, 4 threads → 0–24, 25–49, 50–74, 75–99.</td></tr>
+<tr><td><b>4. Orchestration</b></td><td>How do they share data and synchronise?</td><td><code>mat</code>, <code>vec</code> only read; each <code>result[i]</code> written by one thread; no lock; implicit barrier at the end.</td></tr>
+<tr><td><b>5. Mapping</b></td><td>Which <b>core</b> runs which thread?</td><td>Left to the OpenMP runtime and the OS (<code>OMP_PROC_BIND</code> can control it).</td></tr>
+</table>
+<div class="box trap"><h4>Traps</h4><ul class="tight">
+<li>"Name <b>and apply</b>": writing only the five names loses marks. Point to the line of code for each step.</li>
+<li><b>Assignment</b> = tasks → threads. <b>Mapping</b> = threads → cores. (In task-graph questions, "map to 3 processes" means tasks → processes. Use the meaning of the question.)</li>
+</ul></div>
+<div class="box exam"><h4>How it is asked</h4><span class="tag pp">Islamabad 2025 Q1(a) · 5 marks</span> Name and apply the five strategies to a given matrix-vector OpenMP code. Answer with a 3-column table: step, what it means here, where it is in the code. Extra point: a local <code>sum</code> variable avoids <b>false sharing</b> on <code>result[i]</code>.</div>
+
+<h2>2 · Decomposition techniques</h2>
+<table>
+<tr><th>Technique</th><th>Use it when</th><th>Typical example</th></tr>
+<tr><td><b>Data</b></td><td>The same operation is done on many items</td><td>Matrix operations, sum of an array, image filter</td></tr>
+<tr><td><b>Recursive</b></td><td>Divide and conquer</td><td>Quicksort, merge sort, minimum by halves</td></tr>
+<tr><td><b>Exploratory</b></td><td>Search a space of possible solutions; stop when one finds the goal</td><td>15-puzzle, path in a maze</td></tr>
+<tr><td><b>Speculative</b></td><td>Next step depends on a result that is not ready yet; start all branches early</td><td>Run all cases of a <code>switch</code> before its value is known</td></tr>
+<tr><td><b>Hybrid</b></td><td>One technique alone gives too few or too small tasks</td><td>Split an array into chunks (data), then combine results in a tree (recursive)</td></tr>
+</table>
+<div class="two">
+<div>
+<p><b>Data decomposition: what is split?</b></p>
+<ul class="tight">
+<li><b>Input</b>: each task gets part of the input; partial results are <b>combined</b> at the end (sum of 16 numbers, 4 tasks).</li>
+<li><b>Output</b>: each task computes part of the output completely; no combining (one task per element of the result).</li>
+<li><b>Intermediate</b>: tasks compute data between input and output (A×B: 8 block products, then 4 additions).</li>
+</ul>
+<p><b>Granularity</b> = size of a task. <b>Fine-grained</b> (many small tasks) gives more parallelism but more communication and synchronisation. <b>Coarse-grained</b> = few large tasks.</p>
+</div>
+<div>
+<div class="box key"><h4>Exploratory vs speculative</h4>Both can do work that is thrown away. <b>Exploratory</b>: the <b>position of the goal</b> is unknown; all tasks are parts of one search. <b>Speculative</b>: the <b>outcome of a condition</b> is unknown; only one branch is needed.</div>
+<div class="box formula"><h4>Speculative: worked example</h4>Condition 6 ms, then branch A 10 ms (B 8, C 14). 4 processes run all at once.<br>Serial = 6 + 10 = <b>16</b>. Parallel = max(6, 10) = <b>10</b>. S = 16/10 = <b>1.6</b>.<br>Wasted work = 2 wrong branches × 6 ms = 12 ms. S is far below 4 because only 2 processes do useful work.</div>
+</div>
+</div>
+<div class="box exam"><h4>How it is asked</h4><span class="tag pp">Lahore 2022 MCQ 5 and 6</span>
+<b>MCQ 5</b> (hybrid, minimum of 16 integers on 4 processors): answer <b>(a)</b> equal chunks of 4 to each processor (data), then recursive decomposition to combine the 4 minimums.
+<b>MCQ 6</b>: "Speedups can become <b>anomalous</b> with exploratory decomposition because of the <b>uncertain</b> position of the goal state" → <b>(b)</b>.<br>
+Why anomalous: 4 parts × 100 states, goal = first state of part 4. Serial needs 301 steps, parallel needs 1 → speedup 301 on 4 processors (normally S ≤ p).</div>
+
+<h2>3 · Mapping items to processes: block and cyclic</h2>
+<div class="two">
+<div>
+<table>
+<tr><th>Owner of item i (n items, p processes)</th><th></th></tr>
+<tr><td>Block, b = ⌈n ÷ p⌉</td><td>⌊i ÷ b⌋</td></tr>
+<tr><td>Cyclic</td><td>i mod p</td></tr>
+<tr><td>Block-cyclic, block b</td><td>⌊i ÷ b⌋ mod p</td></tr>
+</table>
+<p class="small">n = 16, p = 4, i = 10: block → P2, cyclic → P2, block-cyclic (b = 2) → P1.</p>
+<p>A good mapping has <b>load balance</b> (all finish together) and <b>little communication</b>.</p>
+</div>
+<div class="box formula"><h4>Triangular loop example</h4>16 rows, row i costs i + 1 units, total 136, p = 4.<br>
+<b>Block</b>: loads 10, 26, 42, 58 → time 58, S = 136/58 = 2.34, idle = 4×58 − 136 = 96.<br>
+<b>Cyclic</b>: loads 28, 32, 36, 40 → time 40, S = 3.40, idle 24.<br>
+Choose <b>cyclic</b> when the cost grows with i. Block is better when all items cost the same (same balance, less communication).<br>
+<b>Parallel time = the largest load</b>, not 136 ÷ 4.</div>
+</div>
+
+<h2>4 · Synchronisation: races, locks, barriers</h2>
+<p><code>count++</code> is three steps: <b>load, add, store</b>. If two threads interleave, one update is lost. A <b>race condition</b> = the result depends on timing. It needs all three: <b>shared data</b>, <b>at least one writer</b>, <b>no control of order</b>. The code that touches the shared data is the <b>critical section</b>.</p>
+<table>
+<tr><th>Tool</th><th>What it does</th><th>Cost</th></tr>
+<tr><td><b>Lock</b> (mutex, <code>critical</code>)</td><td><b>Mutual exclusion</b>: one thread at a time in the critical section</td><td>Threads wanting the same lock wait in a queue</td></tr>
+<tr><td><b>Atomic</b></td><td>One simple update (<code>x += 1</code>) made indivisible</td><td>Less than a lock, one update only</td></tr>
+<tr><td><b>Barrier</b></td><td>No thread continues until <b>all</b> have arrived</td><td>Everyone waits for the slowest</td></tr>
+<tr><td><b>Reduction</b></td><td>Private copy per thread, combined at the end</td><td>Very little</td></tr>
+</table>
+<div class="two">
+<div class="box key"><h4>Barrier or lock?</h4>
+<b>Barrier</b>: "has everyone finished this phase?" Use when phase t+1 needs <b>all</b> of phase t. Example: iterative <b>stencil</b>, row 24 at step t+1 needs row 25 at step t from another thread → barrier after every time step.<br>
+<b>Lock</b>: "is anyone else using this item now?" Use when threads are independent and only <b>sometimes</b> update the same item. Example: records added to rows of a shared table, <b>one lock per row</b> (fine-grained). A barrier would stop everyone and still not protect the row.</div>
+<div>
+<div class="box formula"><h4>Race: all results</h4>x = 5. T0: <code>x = x + 3</code>, T1: <code>x = x * 2</code>.<br>T0 then T1: 16. T1 then T0: 13. Both load 5: 8 (T0 stores last) or 10 (T1 last).<br>With one lock: only 16 or 13. A lock does <b>not fix the order</b>; to always get 16 use a barrier between them.</div>
+<div class="box formula"><h4>Barrier cost</h4>With a barrier after each phase: time = <b>sum of the phase maximums</b>. Without: time = <b>maximum of the thread sums</b>. Waiting = p × time − total work.</div>
+</div>
+</div>
+<div class="box trap"><h4>Traps</h4><ul class="tight">
+<li>A barrier does <b>not</b> protect shared data. It only controls <b>when</b> threads continue. Exclusive access is a lock.</li>
+<li>Two threads that only <b>read</b> a variable have no race.</li>
+<li><b>Deadlock</b>: T0 holds A and waits for B, T1 holds B and waits for A. Fix: all threads take locks in the <b>same order</b>.</li>
+</ul></div>
+<div class="box exam"><h4>How it is asked</h4><span class="tag pp">Islamabad 2025 Q1(b) I, II · 5 marks</span> (I) a scenario where a barrier is necessary → iterative stencil; (II) a case where a lock is better → occasional updates to the same row of a shared result, one lock per row.</div>
+
+<h2>5 · Shared memory architecture: UMA, NUMA, distributed</h2>
+<table>
+<tr><th></th><th>UMA</th><th>NUMA</th><th>Distributed memory</th></tr>
+<tr><td>Address space</td><td>One, shared</td><td>One, shared (memory split among <b>nodes</b>)</td><td>One per computer, private</td></tr>
+<tr><td>How data is shared</td><td>Load / store</td><td>Load / store</td><td><b>Messages</b> (MPI_Send / MPI_Recv)</td></tr>
+<tr><td>Access time</td><td><b>Equal</b> for all CPUs and addresses</td><td><b>Local fast, remote slower</b> (via interconnect)</td><td>Own memory fast, message very slow</td></tr>
+<tr><td>Main problem</td><td>Shared bus becomes the bottleneck</td><td>Remote accesses; data placement matters</td><td>Programmer writes all communication</td></tr>
+<tr><td>Usual tool / example</td><td>OpenMP; single-socket PC (SMP)</td><td>OpenMP; 2+ socket server</td><td>MPI; cluster</td></tr>
+</table>
+<div class="two">
+<div class="box key"><h4>NUMA in four lines</h4>Memory is <b>physically divided</b> among nodes (CPUs + local memory), joined by an <b>interconnect</b>. All memories form <b>one global address space</b>. Local access is fast, remote access is slower. It <b>scales better</b> than UMA. If hardware keeps caches consistent it is <b>ccNUMA</b>. Linux <b>first-touch</b>: a page goes to the node of the thread that first writes it → initialise data in parallel with the same schedule.</div>
+<div class="box trap"><h4>Trap</h4>NUMA is <b>not</b> distributed memory. In NUMA a CPU reads remote memory with a normal load (only slower). In distributed memory it must send a <b>message</b>. <br><span class="tag pp">Lahore 2022 Sec B Q1(b)</span> "Explain NUMA": define it, compare with UMA, give one advantage and one disadvantage, draw two nodes with one local and one remote access.</div>
+</div>
+
+<h2>6 · Task dependency graphs</h2>
+<p>Node = task, <b>node weight = its time</b>. Arrow X → Y = Y cannot start before X finishes.</p>
+<div class="box formula"><h4>Formulas</h4>
+<table style="margin:2px 0">
+<tr><td><b>Total work</b> T<sub>1</sub></td><td>sum of <b>all</b> node weights (time on one process)</td></tr>
+<tr><td><b>Critical path length</b> T<sub>∞</sub></td><td>largest <b>sum of weights</b> along any path from a start node to an end node</td></tr>
+<tr><td><b>Average degree of concurrency</b></td><td><b>T<sub>1</sub> ÷ T<sub>∞</sub></b> = total work ÷ critical path length</td></tr>
+<tr><td><b>Maximum degree of concurrency</b></td><td>largest number of tasks that can run at the same time (no path between any two). For a <b>tree</b>: the number of <b>leaves</b></td></tr>
+<tr><td>Time on p processes</td><td>T<sub>p</sub> ≥ max(T<sub>∞</sub>, T<sub>1</sub> ÷ p)</td></tr>
+<tr><td>Speedup, idle time</td><td>S = T<sub>1</sub> ÷ T<sub>p</sub> ≤ min(p, T<sub>1</sub> ÷ T<sub>∞</sub>) · Idle = p × T<sub>p</sub> − T<sub>1</sub></td></tr>
+</table></div>
+<div class="box key"><h4>Method for every graph</h4>
+<ol class="tight" style="margin:0">
+<li><b>Name the tasks</b> with letters (weights repeat).</li>
+<li>Add all weights → T<sub>1</sub>.</li>
+<li>List every start-to-end path, add weights → the largest is T<sub>∞</sub>. Write the path.</li>
+<li>Average concurrency = T<sub>1</sub> ÷ T<sub>∞</sub>. Maximum concurrency = the largest set of independent tasks (start with the widest row).</li>
+<li>Schedule: put the critical path on one process; when a process is free, start the ready task with the <b>longest tail</b> (tail = own weight + largest tail after it). Check every arrow.</li>
+<li>Prove optimal: compare T<sub>p</sub> with the lower limit. Useful argument: "all this work must finish before the last task starts".</li>
+</ol></div>
+
+<div class="nb">
+<h3>Worked example <span class="tag pp">Lahore 2023 Q2(a) · 3 marks</span></h3>
+<div class="two">
+<figure>
+<svg viewBox="0 0 400 230" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5a6570"/></marker>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#a3361f"/></marker></defs>
+<g stroke="#5a6570" stroke-width="1.4" fill="none" marker-end="url(#ar)">
+<line x1="45" y1="45" x2="85" y2="92"/><line x1="125" y1="45" x2="95" y2="92"/>
+<line x1="205" y1="45" x2="262" y2="94"/><line x1="345" y1="45" x2="282" y2="94"/>
+<line x1="95" y1="125" x2="182" y2="192"/>
+</g>
+<g stroke="#a3361f" stroke-width="2.6" fill="none" marker-end="url(#arr)">
+<line x1="275" y1="47" x2="275" y2="90"/><line x1="275" y1="127" x2="275" y2="145"/><line x1="268" y1="180" x2="210" y2="198"/>
+</g>
+<g font-size="13" text-anchor="middle">
+<circle cx="45" cy="28" r="17" fill="#edf3fb" stroke="#1f4e8c"/><text x="45" y="33">8</text><text x="20" y="18" font-size="10" fill="#5a6570">A</text>
+<circle cx="125" cy="28" r="17" fill="#edf3fb" stroke="#1f4e8c"/><text x="125" y="33">8</text><text x="100" y="18" font-size="10" fill="#5a6570">B</text>
+<circle cx="205" cy="28" r="17" fill="#edf3fb" stroke="#1f4e8c"/><text x="205" y="33">12</text><text x="180" y="18" font-size="10" fill="#5a6570">C</text>
+<circle cx="275" cy="28" r="17" fill="#fcefeb" stroke="#a3361f" stroke-width="2"/><text x="275" y="33">15</text><text x="250" y="18" font-size="10" fill="#5a6570">D</text>
+<circle cx="345" cy="28" r="17" fill="#edf3fb" stroke="#1f4e8c"/><text x="345" y="33">11</text><text x="320" y="18" font-size="10" fill="#5a6570">E</text>
+<circle cx="90" cy="110" r="17" fill="#edf3fb" stroke="#1f4e8c"/><text x="90" y="115">10</text><text x="62" y="104" font-size="10" fill="#5a6570">F</text>
+<circle cx="275" cy="110" r="17" fill="#fcefeb" stroke="#a3361f" stroke-width="2"/><text x="275" y="115">8</text><text x="306" y="104" font-size="10" fill="#5a6570">G</text>
+<circle cx="275" cy="163" r="17" fill="#fcefeb" stroke="#a3361f" stroke-width="2"/><text x="275" y="168">15</text><text x="306" y="158" font-size="10" fill="#5a6570">H</text>
+<circle cx="195" cy="208" r="17" fill="#fcefeb" stroke="#a3361f" stroke-width="2"/><text x="195" y="213">12</text><text x="166" y="214" font-size="10" fill="#5a6570">I</text>
+</g>
+</svg>
+<figcaption>Number = weight, letter = name. Critical path D → G → H → I in red.</figcaption>
+</figure>
+<div>
+<table>
+<tr><th>Path</th><th>Sum</th><th>Length</th></tr>
+<tr><td>A → F → I (same for B)</td><td>8 + 10 + 12</td><td>30</td></tr>
+<tr><td>C → G → H → I</td><td>12 + 8 + 15 + 12</td><td>47</td></tr>
+<tr><td><b>D → G → H → I</b></td><td>15 + 8 + 15 + 12</td><td><b>50</b></td></tr>
+<tr><td>E → G → H → I</td><td>11 + 8 + 15 + 12</td><td>46</td></tr>
+</table>
+<p>(i) <b>T<sub>∞</sub> = 50</b>. (ii) T<sub>1</sub> = 8+8+12+15+11+10+8+15+12 = <b>99</b>; average concurrency = 99 ÷ 50 = <b>1.98</b>. Maximum concurrency = 5 (A–E together).</p>
+<p>(iii) <b>Upper bound</b> with 2 processes: S ≤ min(2, 1.98) = <b>1.98</b>. Not reachable: C, D, E (38 units) must finish before G, so on 2 processes G starts at 23 at best; then G → H → I = 35. Best T<sub>2</sub> = 58, real S = 99 ÷ 58 = <b>1.71</b>.</p>
+</div>
+</div>
+<figure>
+<svg viewBox="0 0 400 52" xmlns="http://www.w3.org/2000/svg" style="width:72%">
+<g font-size="9" text-anchor="middle">
+<text x="12" y="17" text-anchor="start" font-size="10">P0</text><text x="12" y="37" text-anchor="start" font-size="10">P1</text>
+<rect x="30" y="6" width="70.3" height="16" fill="#edf3fb" stroke="#1f4e8c"/><text x="65" y="18">C 0–12</text>
+<rect x="100.3" y="6" width="64.5" height="16" fill="#edf3fb" stroke="#1f4e8c"/><text x="132" y="18">E 12–23</text>
+<rect x="164.8" y="6" width="46.9" height="16" fill="#fcefeb" stroke="#a3361f"/><text x="188" y="18">G</text>
+<rect x="211.7" y="6" width="87.9" height="16" fill="#fcefeb" stroke="#a3361f"/><text x="255" y="18">H 31–46</text>
+<rect x="299.6" y="6" width="70.4" height="16" fill="#fcefeb" stroke="#a3361f"/><text x="335" y="18">I 46–58</text>
+<rect x="30" y="26" width="87.9" height="16" fill="#fcefeb" stroke="#a3361f"/><text x="74" y="38">D 0–15</text>
+<rect x="117.9" y="26" width="46.9" height="16" fill="#edf3fb" stroke="#1f4e8c"/><text x="141" y="38">A</text>
+<rect x="164.8" y="26" width="46.9" height="16" fill="#edf3fb" stroke="#1f4e8c"/><text x="188" y="38">B</text>
+<rect x="211.7" y="26" width="58.6" height="16" fill="#edf3fb" stroke="#1f4e8c"/><text x="241" y="38">F 31–41</text>
+<rect x="270.3" y="26" width="99.7" height="16" fill="#fff" stroke="#a3361f" stroke-dasharray="3 2"/><text x="320" y="38" fill="#a3361f">idle 17</text>
+</g>
+</svg>
+<figcaption>One optimal 2-process schedule: T<sub>2</sub> = 58. Check: work + idle = 99 + 17 = 116 = 2 × 58.</figcaption>
+</figure>
+</div>
+
+<div class="box exam"><h4>Other past questions</h4>
+<span class="tag pp">Lahore 2024 Q2 · 2+2+2+2</span> Graph: A(34) → B(12), C(9), D(7), E(21), F(8); B → H(5), I(9); C → G(4); D, E → I; G, H, I → J(3); F has no successor. Critical path A → E → I → J = <b>67</b>. Max concurrency = <b>5</b> (B, C, D, E, F after A). T<sub>1</sub> = 112, average = 112 ÷ 67 = <b>1.67</b>. Map to 3 processes: P0 = A, E, I, J (0–67, no gap); P1 = B, H, F; P2 = C, G, D (D must end by 55 so I can start). Finish 67 = T<sub>∞</sub>, so idle 3 × 67 − 112 = <b>89</b> is minimal.<br>
+<span class="tag pp">Lahore 2022 MCQ 4</span> For tree-shaped graphs the maximum degree of concurrency = <b>number of leaves</b> → option (c), even though it is badly worded. Option (a), T<sub>1</sub> ÷ T<sub>∞</sub>, is the <b>average</b>.</div>
+
+<div class="box trap"><h4>Traps</h4><ul class="tight">
+<li>Critical path = largest <b>sum of weights</b>, not the path with the most nodes. Answer with the <b>length</b> (50), not the number of nodes (4).</li>
+<li>Average concurrency uses <b>weights</b>, not "number of tasks ÷ levels". It can never be larger than the maximum.</li>
+<li>Do not answer "S = p". Speedup = p only if no process is ever idle; with many processes T<sub>p</sub> becomes T<sub>∞</sub>, not T<sub>1</sub> ÷ p.</li>
+<li>Making a critical-path task 5 units faster does not always cut T<sub>∞</sub> by 5: another path may become critical.</li>
+<li>Do not forget a task with no successor (e.g. F in 2024). It is still work and must be mapped.</li>
+</ul></div>
+
+<div class="recap"><h4>Last-minute recap</h4><ul class="tight">
+<li>Five steps: <b>understand → decompose → assign → orchestrate → map</b>. Assignment = tasks to threads, mapping = threads to cores.</li>
+<li>Decomposition: <b>data, recursive, exploratory, speculative, hybrid</b>. Exploratory can give <b>anomalous</b> speedup (uncertain goal position).</li>
+<li>Block for equal-cost items, <b>cyclic</b> when cost grows with i. Parallel time = largest load.</li>
+<li>Race = shared + one writer + no order control. <b>Lock</b> = mutual exclusion. <b>Barrier</b> = wait for all (phases). Barrier ≠ protection.</li>
+<li>UMA equal time; <b>NUMA</b> one address space, local fast / remote slow; distributed = messages.</li>
+<li>T<sub>1</sub> = Σ weights, T<sub>∞</sub> = heaviest path, <b>average concurrency = T<sub>1</sub> ÷ T<sub>∞</sub></b>, max concurrency = widest independent set (tree: leaves), T<sub>p</sub> ≥ max(T<sub>∞</sub>, T<sub>1</sub>/p), idle = pT<sub>p</sub> − T<sub>1</sub>.</li>
+</ul></div>
+
+</body>
+</html>

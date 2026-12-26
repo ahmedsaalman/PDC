@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>10 · MapReduce and Hadoop · Revision notes</title>
+<style>
+@page{size:A4;margin:12mm 12mm 13mm;@bottom-center{content:"PDC revision notes · MapReduce and Hadoop · page " counter(page);font:7.5pt "Helvetica Neue",Arial,sans-serif;color:#8a939c}}
+:root{--ink:#1c232b;--muted:#5a6570;--line:#d8dee5;--soft:#f4f6f9;--acc:#1f4e8c;--accbg:#edf3fb;--ok:#1a6e44;--okbg:#eaf6ef;--warn:#a3361f;--warnbg:#fcefeb;--gold:#8a5a00;--goldbg:#fff6e0;--sans:"Helvetica Neue",Helvetica,Arial,sans-serif;--mono:Menlo,"SF Mono",Consolas,monospace}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html{background:#fff}
+body{margin:0;color:var(--ink);font:9.4pt/1.42 Charter,"Iowan Old Style",Georgia,serif}
+h1,h2,h3,h4{font-family:var(--sans);line-height:1.2;break-after:avoid;margin:0}
+h1{font-size:18pt;letter-spacing:-.2px}
+.sub{font:9pt var(--sans);color:var(--muted);margin:3px 0 8px}
+h2{font-size:12pt;color:var(--acc);border-bottom:1.5px solid var(--acc);padding-bottom:2px;margin:12px 0 6px}
+h3{font-size:10pt;margin:8px 0 3px}
+p{margin:3px 0 5px}
+ul,ol{margin:2px 0 6px;padding-left:17px}li{margin:1px 0}
+code{font-family:var(--mono);font-size:.86em;background:var(--soft);padding:0 3px;border-radius:3px}
+pre{font:7.9pt/1.4 var(--mono);background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:6px 9px;margin:4px 0 7px;white-space:pre-wrap;break-inside:avoid}
+pre code{background:none;padding:0;font-size:1em}
+table{border-collapse:collapse;width:100%;margin:4px 0 8px;font-size:8.6pt;break-inside:avoid}
+th,td{border:1px solid var(--line);padding:3px 6px;text-align:left;vertical-align:top}
+th{background:var(--soft);font:700 8pt var(--sans);color:var(--muted)}
+td.c,th.c{text-align:center}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+.box{border-radius:5px;padding:6px 10px;margin:6px 0;break-inside:avoid}
+.box h4{font-size:8.8pt;margin:0 0 3px;text-transform:uppercase;letter-spacing:.4px}
+.key{background:var(--accbg);border-left:4px solid var(--acc)}.key h4{color:var(--acc)}           /* definitions, core idea */
+.formula{background:var(--goldbg);border-left:4px solid var(--gold)}.formula h4{color:var(--gold)} /* formulas to memorise */
+.trap{background:var(--warnbg);border-left:4px solid var(--warn)}.trap h4{color:var(--warn)}     /* exam traps / common mistakes */
+.exam{background:var(--okbg);border-left:4px solid var(--ok)}.exam h4{color:var(--ok)}           /* how it is asked + model answer */
+.tag{display:inline-block;font:700 7.4pt var(--sans);padding:1px 6px;border-radius:3px;color:#fff;background:var(--acc);vertical-align:1px}
+.tag.pp{background:var(--ok)}
+.muted{color:var(--muted)}
+figure{margin:5px 0 7px;break-inside:avoid}figure svg{width:100%;height:auto;display:block}figcaption{font:7.8pt var(--sans);color:var(--muted);margin-top:2px}svg text{font-family:var(--sans)}
+.recap{border:1.5px solid var(--ink);border-radius:6px;padding:6px 11px;margin:10px 0 0;break-inside:avoid}.recap h4{font-size:9.5pt;margin-bottom:3px}
+@media screen{html{background:#e9edf1}body{max-width:860px;margin:24px auto;padding:30px 38px 50px;background:#fff;font-size:10.5pt;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,.08)}}
+@media screen and (max-width:700px){body{margin:0;padding:16px 13px;border-radius:0;box-shadow:none}.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<h1>10 · MapReduce and Hadoop</h1>
+<div class="sub">Revision notes · PDC (CS3006) · tight review · Lahore finals: 2025 Q3 (30 marks), 2026 Q3 (20 marks), 2023 Q1 MCQ/T-F</div>
+
+<h2>1 · The model: you write two functions</h2>
+<div class="two">
+<div class="box key"><h4>Core idea</h4>
+<code>map(k1, v1) → list(k2, v2)</code><br><code>reduce(k2, list(v2)) → list(v2)</code><br>
+The <b>library</b> does the rest: splits the input, schedules tasks on many machines, <b>moves the data (shuffle)</b>, and <b>handles failures</b>. One <b>master</b> gives tasks to many <b>workers</b>.<br>
+<b>Design rule: the intermediate key = what the output is grouped by.</b></div>
+<div class="box formula"><h4>Numbers to know</h4><ul>
+<li><b>M</b> (map tasks) ≈ input size ÷ split size (<b>16–64 MB</b>); set by the <b>library</b>, user can tune split size</li>
+<li><b>R</b> (reduce tasks) = set by the <b>user</b> = number of <b>output files</b></li>
+<li>Default partition: <b>hash(key) mod R</b></li>
+<li>Intermediate regions = <b>M × R</b> (master stores their locations)</li>
+<li>Average: carry <b>(sum, count)</b>, divide once at the end</li></ul></div>
+</div>
+<p><b>Word count</b> (slide 7): input "red blue red" | "blue green" | "red green blue". Map emits <code>(red,1) (blue,1) (red,1)…</code>; shuffle groups <code>red→[1,1,1]</code>, <code>blue→[1,1,1]</code>, <code>green→[1,1]</code>; reduce sums → <code>(red,3) (blue,3) (green,2)</code>. Map does <b>not</b> compute the global count; it emits facts that can be grouped.</p>
+
+<h2>2 · The stages of a job</h2>
+<p><b>Split → Map → Shuffle (partition, fetch, sort, group) → Reduce → Output.</b> The diagram is also the answer to the 2025 inverted-index question (section 3).</p>
+<figure>
+<svg viewBox="0 0 760 300" xmlns="http://www.w3.org/2000/svg" font-size="10">
+<defs>
+<marker id="mk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="#5a6570"/></marker>
+<marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="#1f4e8c"/></marker>
+<marker id="mo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="#c2621a"/></marker>
+</defs>
+<g font-weight="700" font-size="10.5" fill="#1f4e8c" text-anchor="middle">
+<text x="62" y="16">1 SPLIT</text><text x="245" y="16">2 MAP</text><text x="395" y="16">3 SHUFFLE</text><text x="520" y="16">sort + group, 4 REDUCE</text><text x="690" y="16">5 OUTPUT</text></g>
+<!-- splits -->
+<g>
+<rect x="10" y="30" width="105" height="65" rx="5" fill="#f4f6f9" stroke="#1c232b"/><text x="62" y="50" text-anchor="middle" font-weight="700">Split 0: Doc1</text><text x="62" y="68" text-anchor="middle" font-size="9">Big Data Hadoop</text>
+<rect x="10" y="110" width="105" height="65" rx="5" fill="#f4f6f9" stroke="#1c232b"/><text x="62" y="130" text-anchor="middle" font-weight="700">Split 1: Doc2</text><text x="62" y="148" text-anchor="middle" font-size="9">Map Reduce Big</text>
+<rect x="10" y="190" width="105" height="65" rx="5" fill="#f4f6f9" stroke="#1c232b"/><text x="62" y="210" text-anchor="middle" font-weight="700">Split 2: Doc3</text><text x="62" y="228" text-anchor="middle" font-size="9">Big Data Analytics</text>
+</g>
+<g stroke="#5a6570" stroke-width="1.3" marker-end="url(#mk)"><line x1="115" y1="62" x2="137" y2="62"/><line x1="115" y1="142" x2="137" y2="142"/><line x1="115" y1="222" x2="137" y2="222"/></g>
+<!-- maps -->
+<g font-size="9">
+<rect x="140" y="30" width="210" height="65" rx="5" fill="#fff" stroke="#1c232b"/><text x="148" y="43" font-size="10" font-weight="700">Map 1 <tspan font-weight="400" font-size="9" fill="#5a6570">emits (word, doc) → local disk</tspan></text>
+<rect x="146" y="49" width="198" height="19" rx="2" fill="#e3edf9"/><text x="151" y="62"><tspan font-weight="700" fill="#1f4e8c">R1:</tspan> (Big,D1) (Data,D1) (Hadoop,D1)</text>
+<rect x="146" y="71" width="198" height="19" rx="2" fill="#fdeedd"/><text x="151" y="84"><tspan font-weight="700" fill="#c2621a">R2:</tspan> <tspan fill="#8a939c">empty</tspan></text>
+<rect x="140" y="110" width="210" height="65" rx="5" fill="#fff" stroke="#1c232b"/><text x="148" y="123" font-size="10" font-weight="700">Map 2</text>
+<rect x="146" y="129" width="198" height="19" rx="2" fill="#e3edf9"/><text x="151" y="142"><tspan font-weight="700" fill="#1f4e8c">R1:</tspan> (Map,D2) (Big,D2)</text>
+<rect x="146" y="151" width="198" height="19" rx="2" fill="#fdeedd"/><text x="151" y="164"><tspan font-weight="700" fill="#c2621a">R2:</tspan> (Reduce,D2)</text>
+<rect x="140" y="190" width="210" height="65" rx="5" fill="#fff" stroke="#1c232b"/><text x="148" y="203" font-size="10" font-weight="700">Map 3</text>
+<rect x="146" y="209" width="198" height="19" rx="2" fill="#e3edf9"/><text x="151" y="222"><tspan font-weight="700" fill="#1f4e8c">R1:</tspan> (Big,D3) (Data,D3) (Analytics,D3)</text>
+<rect x="146" y="231" width="198" height="19" rx="2" fill="#fdeedd"/><text x="151" y="244"><tspan font-weight="700" fill="#c2621a">R2:</tspan> <tspan fill="#8a939c">empty</tspan></text>
+</g>
+<!-- shuffle arrows -->
+<g stroke="#1f4e8c" stroke-width="1.5" marker-end="url(#mb)" fill="none"><line x1="345" y1="58" x2="437" y2="72"/><line x1="345" y1="138" x2="437" y2="102"/><line x1="345" y1="218" x2="437" y2="132"/></g>
+<line x1="345" y1="160" x2="437" y2="226" stroke="#c2621a" stroke-width="1.5" marker-end="url(#mo)"/>
+<!-- reducers -->
+<rect x="440" y="30" width="160" height="145" rx="5" fill="#edf3fb" stroke="#1f4e8c" stroke-width="1.3"/>
+<text x="520" y="46" text-anchor="middle" font-weight="700" fill="#1f4e8c">Reduce 1 [A–M]</text>
+<text x="450" y="61" font-size="8.5" fill="#5a6570">8 pairs, sorted and grouped:</text>
+<g font-size="9.5"><text x="450" y="78">Analytics [D3]</text><text x="450" y="94">Big [D1, D2, D3]</text><text x="450" y="110">Data [D1, D3]</text><text x="450" y="126">Hadoop [D1]</text><text x="450" y="142">Map [D2]</text></g>
+<text x="450" y="164" font-size="8.5" fill="#5a6570">reduce once per word</text>
+<rect x="440" y="190" width="160" height="65" rx="5" fill="#fdf1e6" stroke="#c2621a" stroke-width="1.3"/>
+<text x="520" y="206" text-anchor="middle" font-weight="700" fill="#c2621a">Reduce 2 [N–Z]</text>
+<text x="450" y="221" font-size="8.5" fill="#5a6570">1 pair:</text>
+<text x="450" y="240" font-size="9.5">Reduce [D2]</text>
+<!-- outputs -->
+<g stroke="#5a6570" stroke-width="1.3" marker-end="url(#mk)"><line x1="600" y1="102" x2="627" y2="102"/><line x1="600" y1="222" x2="627" y2="222"/></g>
+<rect x="630" y="30" width="120" height="145" rx="5" fill="#fff" stroke="#1c232b"/>
+<text x="690" y="46" text-anchor="middle" font-weight="700">part-0</text>
+<g font-size="9.5"><text x="638" y="78">Analytics → D3</text><text x="638" y="94">Big → D1, D2, D3</text><text x="638" y="110">Data → D1, D3</text><text x="638" y="126">Hadoop → D1</text><text x="638" y="142">Map → D2</text></g>
+<rect x="630" y="190" width="120" height="65" rx="5" fill="#fff" stroke="#1c232b"/>
+<text x="690" y="206" text-anchor="middle" font-weight="700">part-1</text>
+<text x="638" y="240" font-size="9.5">Reduce → D2</text>
+<!-- storage band -->
+<line x1="10" y1="268" x2="750" y2="268" stroke="#d8dee5"/>
+<g font-size="8.5" fill="#5a6570" text-anchor="middle">
+<text x="62" y="283">input in GFS</text><text x="245" y="283">map output on LOCAL disk, R regions each</text><text x="395" y="283">network pull</text><text x="520" y="283">sort on reduce side</text><text x="690" y="283">R files in GFS</text>
+<text x="395" y="296">(master sends only region locations)</text></g>
+</svg>
+<figcaption>M = 3 map tasks, R = 2 reduce tasks. Each map writes one region per reducer (R1 = words A–M, R2 = words N–Z). Each reducer pulls its region from every map, sorts, groups, reduces and writes its own file. D1 = Doc1.txt.</figcaption>
+</figure>
+<ul>
+<li><b>Partition</b>: on the map worker, each pair goes to region hash(key) mod R. <b>Same key → same reducer</b>, always.</li>
+<li><b>Fetch</b>: when a map task completes, the master tells the reducers where its regions are; each reducer copies its region from <b>every</b> map worker (data goes worker → worker, <b>not through the master</b>).</li>
+<li><b>Sort and group</b>: happens <b>on the reduce side, before reduce runs</b> (external sort if too big). Many keys arrive mixed from M mappers; sorting puts equal keys next to each other → (key, [values]).</li>
+<li><b>Output</b>: R reduce tasks → <b>R output files</b>, not merged. Each file is <b>sorted by key</b>, but <b>part-0 + part-1 is not one globally sorted list</b> with hash partitioning. A global sort needs a <b>range partitioner</b>.</li>
+</ul>
+<div class="box exam"><h4>How it is asked</h4>
+<span class="tag pp">2025 Q3a · 4 marks</span> Name the 4 stages: <b>Splitting, Mapping, Shuffling (and sorting), Reducing</b>. The four names alone got 4/4.<br>
+<span class="tag pp">2026 Q3a · 5 marks</span> (i) the two phases: <b>Map and Reduce</b>; (ii) 2–3 sentences each; (iii) between them the pairs are <b>shuffled</b>: partitioned by hash(key) mod R, fetched by each reducer from every map worker, sorted and grouped into (key, [values]). Trap: saying the pairs pass through the master.</div>
+
+<h2>3 · Worked example: inverted index (2025 Q3b, 19 marks)</h2>
+<p>Doc1 = "Big Data Hadoop", Doc2 = "Map Reduce Big", Doc3 = "Big Data Analytics". 3 maps (one file each), 2 reducers: words starting A–M → reducer 1, N–Z → reducer 2. The <b>word is the key</b>, the document is the value: map turns doc → words into word → doc.</p>
+<div class="two">
+<pre><code>map(docName, contents):
+  for each word w in contents:
+    emit(w, docName)
+partition(w): first letter A..M → 1
+              first letter N..Z → 2
+reduce(word, docList):
+  emit(word, sorted(unique(docList)))</code></pre>
+<div><ul>
+<li>9 pairs total. Reducer 1 gets <b>8</b>, reducer 2 gets <b>1</b> (only "Reduce").</li>
+<li>Reducer 1 groups: Analytics, Big, Data, Hadoop, Map. "<b>Map</b>" goes to reducer 1 (M is in A–M).</li>
+<li>Show <b>sorted, grouped input at each reducer</b> and <b>one output file per reducer</b>. A script that merged the outputs into one box and did not sort got 15/19.</li></ul></div>
+</div>
+<div class="box exam"><h4>Follow-up</h4><span class="tag pp">2025 Q3c · 1 mark</span> Weakness of this hash? <b>Load imbalance (skew)</b>: reducer 1 gets 8 of 9 pairs, reducer 2 only 1, because words are not spread evenly over first letters. The job waits for the slowest reducer. hash(whole word) mod R spreads keys better.</div>
+
+<h2>4 · The master, M and R, and where data lives</h2>
+<div class="two">
+<div><ul>
+<li>For every task the master keeps its <b>state: idle, in-progress, completed</b>, and the worker it runs on.</li>
+<li>For every completed map task it keeps the <b>locations and sizes of its R regions</b> (M × R in total) and pushes them to the reducers.</li>
+<li>It <b>pings</b> workers to detect failures. It never carries data.</li>
+<li><b>Locality</b>: the master schedules a map task <b>on a machine that holds a GFS replica of its split</b>, else on the same rack/switch, else anywhere. Input is then read from local disk, saving scarce network bandwidth. It is an <b>optimisation, not a correctness rule</b>. Shuffle data must still cross the network.</li></ul></div>
+<table>
+<tr><th>Data</th><th>Stored in</th><th>Why</th></tr>
+<tr><td>Input splits</td><td>GFS</td><td>replicated, enables locality</td></tr>
+<tr><td>Map output</td><td><b>local disk</b></td><td>temporary; can be recomputed</td></tr>
+<tr><td>Final output</td><td>GFS</td><td>needed later; must survive</td></tr>
+</table>
+</div>
+<div class="box exam"><h4>How it is asked</h4>
+<span class="tag pp">2025 Q3d · 2 marks</span> Who decides M? The <b>MapReduce library</b>, when it splits the input: M ≈ input size ÷ split size (16–64 MB, user can tune it; matches the 64 MB GFS chunk for locality). "Number of unique keys" got 0/2: keys do not exist before map runs.<br>
+<span class="tag pp">2025 Q3e · 2 marks</span> Who decides R? <b>The user</b>, in the job, with the partition function (hash(key) mod R); usually a small multiple of the number of workers; R = number of output files. "Depends on the hash function" got 1/2.<br>
+<span class="tag pp">2025 Q3f · 2 marks</span> Why is map output stored only locally, not in GFS? It is <b>temporary</b> (deleted after reducers read it). GFS would <b>replicate it (3 copies) and waste network and disk</b>. If a map worker dies, the master just <b>re-runs the map task</b> from its split, still in GFS. Recompute on rare failure &lt; replicate always.</div>
+
+<h2>5 · Fault tolerance: re-execution</h2>
+<table>
+<tr><th>Task on the dead worker</th><th>Its output is…</th><th class="c">Run again?</th></tr>
+<tr><td>Map, in progress</td><td>not finished</td><td class="c"><b>Yes</b></td></tr>
+<tr><td>Map, <b>completed</b></td><td>on the dead machine's <b>local disk</b> → lost</td><td class="c"><b>Yes</b></td></tr>
+<tr><td>Reduce, in progress</td><td>not finished</td><td class="c"><b>Yes</b></td></tr>
+<tr><td>Reduce, completed</td><td>already in <b>GFS</b></td><td class="c"><b>No</b></td></tr>
+</table>
+<ul>
+<li>The master marks the worker failed (no ping reply), resets those tasks to <b>idle</b>, gives them to other workers, and tells reducers the new map-output location.</li>
+<li><b>Why the output stays correct:</b> (1) <b>deterministic, side-effect-free</b> map and reduce → a re-run gives the same output; (2) <b>atomic commit</b>: tasks write private temporary files; the master accepts only the <b>first completion</b> of a map task; a reducer <b>atomically renames</b> its temp file to the final name. No half-written or double-counted output.</li>
+<li><b>Master failure</b>: the original implementation <b>aborts the job</b> (the client can retry). Only one master, so this is rare.</li>
+</ul>
+<div class="box exam"><h4>How it is asked</h4><span class="tag pp">2026 Q3d · 4 marks</span> A worker with several running map tasks crashes. What happens, and why is the output not corrupted? Master detects it by pings → resets <b>in-progress and completed</b> map tasks (and in-progress reduces) to idle → re-runs them elsewhere from the GFS splits → tells reducers. Several lost tasks are not special: map tasks are independent. Property: <b>re-execution of deterministic tasks + atomic commit</b>. Trap: "only in-progress tasks re-run".</div>
+
+<h2>6 · Stragglers and backup tasks</h2>
+<p>A <b>straggler</b> is a machine that takes very long on one of the <b>last few tasks</b> (bad disk, other jobs on the machine, a bug such as disabled caches); the whole job waits for it. Near the end of the job the master starts <b>backup copies</b> of the remaining in-progress tasks; <b>whichever copy finishes first wins</b>. Costs only a few % extra resources. Sort benchmark: 891 s normally, <b>1,283 s without backups (+44%)</b>, 933 s with 200 of 1,746 workers killed (+5%). Safe for the same reason as re-execution (determinism + atomic commit). In Hadoop this is called <b>speculative execution</b>.</p>
+<div class="box trap"><h4>Trap</h4>Backup tasks do <b>not</b> fix <b>key skew</b>: the copy must process the same oversized partition, so it is just as slow. Skew needs a combiner, a better key or a better partitioner.</div>
+
+<h2>7 · Combiner and partitioner</h2>
+<div class="two">
+<div><p>A <b>combiner</b> is a mini-reduce that runs <b>on the map worker</b> before the shuffle, to shrink network traffic (e.g. thousands of (the, 1) → one (the, 4123)). Rules:</p><ul>
+<li>The merge must be <b>commutative and associative</b>.</li>
+<li>It may run <b>0, 1 or many times</b>: correctness must not depend on it.</li>
+<li>Its output type = map output type.</li>
+<li>Never apply a <b>global test</b> (e.g. count &gt; 10,000) in it: it sees one map task's data only.</li></ul></div>
+<table>
+<tr><th>Reduce</th><th>Use as combiner?</th></tr>
+<tr><td>sum, count</td><td>Yes</td></tr>
+<tr><td>max, min</td><td>Yes</td></tr>
+<tr><td>mean</td><td><b>No</b>: mean(mean(1,2),3) = 2.25 ≠ 2. <b>Fix</b>: emit (sum, count), add both, divide only in the final reduce</td></tr>
+<tr><td>median</td><td>No (needs all values)</td></tr>
+</table>
+</div>
+<p><b>Partitioner</b>: default hash(key) mod R gives balanced partitions. Custom example: all URLs of one host in one file → <code>hash(hostname(url)) mod R</code>. <b>Global sort</b>: use a <b>range partitioner</b> (split points from a sample of keys), so every key in part-0 &lt; every key in part-1; each file is sorted, so the concatenation is sorted.</p>
+
+<h2>8 · Designing a job and spotting skew (2026 Q3)</h2>
+<p>2 billion medical records (patient_id, city, age, diagnosis_code, visit_date), 4 TB. For each diagnosis code, average age, only over cities where that code appears &gt; 10,000 times in the last 12 months.</p>
+<div class="two">
+<pre><code>map(offset, line):
+  parse patient_id, city, age, code, date
+  if date in last 12 months:
+    emit(code, (city, age, 1))
+reduce(code, values):
+  per city: add up (sum, count)
+  keep cities with count > 10000
+  emit(code, Σsum ÷ Σcount of kept)</code></pre>
+<div><ul>
+<li>Key = <b>diagnosis_code</b> ("for each code"). City travels in the value.</li>
+<li>The 12-month filter is in <b>map</b> (needs one record). The 10,000 test is in <b>reduce</b> (needs the global count).</li>
+<li>Average via (sum, count): Karachi 20,000 × 40, Lahore 60,000 × 30 → 2,600,000 ÷ 80,000 = <b>32.5</b>, not (40+30)/2 = 35.</li></ul></div>
+</div>
+<div class="box exam"><h4>How it is asked</h4>
+<span class="tag pp">2026 Q3b · 7 marks</span> State mapper input/output and reducer input/output in one precise sentence each (as above). Trap: patient_id or city alone as the key.<br>
+<span class="tag pp">2026 Q3c · 4 marks</span> Code Z99 is in 800 M of 2 B records (40%). (i) <b>Data skew / hot key</b> (one reducer becomes a straggler). (ii) All pairs of one key go to <b>one reducer</b>, so it processes ~40% of all data while others sit idle; the job ends only when it ends, and <b>more machines or backup tasks do not help</b>. Fixes: combiner, composite key (code, city), or salting (Z99#0…Z99#9) + second job.</div>
+
+<h2>9 · Paper examples (slide 20) and Hadoop names</h2>
+<div class="two">
+<table>
+<tr><th>Task</th><th>map emits</th><th>reduce</th></tr>
+<tr><td>Inverted index</td><td>(word, docID)</td><td>sorted list of docIDs</td></tr>
+<tr><td>Reverse web-link graph</td><td>(target URL, source URL)</td><td>list of pages linking to target</td></tr>
+<tr><td>Term vector per host</td><td>(hostname, term vector of doc)</td><td>add vectors per host</td></tr>
+<tr><td>Distributed sort</td><td>(record key, record)</td><td>identity; partitioning + ordering sort it</td></tr>
+<tr><td>Grep / URL count</td><td>matching line / (URL, 1)</td><td>identity / sum</td></tr>
+</table>
+<table>
+<tr><th>Role</th><th>Google</th><th>Hadoop 1</th><th>Hadoop 2+ (YARN)</th></tr>
+<tr><td>Storage</td><td>GFS</td><td colspan="2">HDFS (NameNode, DataNodes)</td></tr>
+<tr><td>Job master</td><td>master</td><td>JobTracker</td><td><b>ResourceManager</b> (one per cluster) + ApplicationMaster per job</td></tr>
+<tr><td>Workers</td><td>workers</td><td>TaskTrackers</td><td><b>NodeManager</b> (one per machine)</td></tr>
+<tr><td>Backups</td><td>backup tasks</td><td colspan="2">speculative execution</td></tr>
+</table>
+</div>
+<div class="box exam"><h4>How it is asked</h4><span class="tag pp">2023 Q1 MCQ i</span> Hadoop storage + processing = <b>(b) HDFS and MapReduce</b> (AFS, UFIDs are not Hadoop). <span class="tag pp">2023 Q1 T/F iii</span> "A NodeManager is a master daemon that tracks cluster resources and assigns tasks" → <b>False</b>: that is the <b>ResourceManager</b>; a NodeManager runs containers on one machine.</div>
+
+<div class="recap"><h4>Last-minute recap</h4><ul>
+<li>Split → Map → Shuffle (partition by <b>hash(key) mod R</b>, fetch, <b>sort + group on the reduce side</b>) → Reduce → <b>R output files</b> (each sorted, not globally sorted unless range-partitioned).</li>
+<li>Key = what the output is grouped by. Averages via (sum, count). Combiner: commutative + associative, may run 0+ times, no global tests.</li>
+<li>M ≈ input ÷ 16–64 MB (library); R chosen by the <b>user</b>. Master: task states idle / in-progress / completed, M × R region locations, pings; never carries data.</li>
+<li>Input and output in <b>GFS</b>; map output on <b>local disk</b> (temporary, recomputable). Map tasks placed <b>near a GFS replica</b> (locality).</li>
+<li>Worker dies → re-run in-progress tasks <b>and completed map tasks</b>, not completed reduces. Correct because of <b>determinism + atomic commit</b>. Master dies → job aborts.</li>
+<li>Stragglers → <b>backup tasks</b> (+44% without them). Hot key → <b>skew</b>; backups don't help.</li>
+<li>Inverted index: 8 pairs to reducer 1, 1 to reducer 2 → first-letter split is <b>unbalanced</b>. Hadoop = HDFS + MapReduce; YARN ResourceManager (master) vs NodeManager (per node).</li>
+</ul></div>
+</body>
+</html>

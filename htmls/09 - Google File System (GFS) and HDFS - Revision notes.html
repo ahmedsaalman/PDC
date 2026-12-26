@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>09 · GFS and HDFS · Revision notes</title>
+<style>
+@page{size:A4;margin:12mm 12mm 13mm;@bottom-center{content:"PDC revision notes · GFS and HDFS · page " counter(page);font:7.5pt "Helvetica Neue",Arial,sans-serif;color:#8a939c}}
+:root{--ink:#1c232b;--muted:#5a6570;--line:#d8dee5;--soft:#f4f6f9;--acc:#1f4e8c;--accbg:#edf3fb;--ok:#1a6e44;--okbg:#eaf6ef;--warn:#a3361f;--warnbg:#fcefeb;--gold:#8a5a00;--goldbg:#fff6e0;--sans:"Helvetica Neue",Helvetica,Arial,sans-serif;--mono:Menlo,"SF Mono",Consolas,monospace}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html{background:#fff}
+body{margin:0;color:var(--ink);font:9.4pt/1.42 Charter,"Iowan Old Style",Georgia,serif}
+h1,h2,h3,h4{font-family:var(--sans);line-height:1.2;break-after:avoid;margin:0}
+h1{font-size:18pt;letter-spacing:-.2px}
+.sub{font:9pt var(--sans);color:var(--muted);margin:3px 0 8px}
+h2{font-size:12pt;color:var(--acc);border-bottom:1.5px solid var(--acc);padding-bottom:2px;margin:12px 0 6px}
+h3{font-size:10pt;margin:8px 0 3px}
+p{margin:3px 0 5px}
+ul,ol{margin:2px 0 6px;padding-left:17px}li{margin:1px 0}
+code{font-family:var(--mono);font-size:.86em;background:var(--soft);padding:0 3px;border-radius:3px}
+pre{font:7.9pt/1.4 var(--mono);background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:6px 9px;margin:4px 0 7px;white-space:pre-wrap;break-inside:avoid}
+pre code{background:none;padding:0;font-size:1em}
+table{border-collapse:collapse;width:100%;margin:4px 0 8px;font-size:8.6pt;break-inside:avoid}
+th,td{border:1px solid var(--line);padding:3px 6px;text-align:left;vertical-align:top}
+th{background:var(--soft);font:700 8pt var(--sans);color:var(--muted)}
+td.c,th.c{text-align:center}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+.box{border-radius:5px;padding:6px 10px;margin:6px 0;break-inside:avoid}
+.box h4{font-size:8.8pt;margin:0 0 3px;text-transform:uppercase;letter-spacing:.4px}
+.key{background:var(--accbg);border-left:4px solid var(--acc)}.key h4{color:var(--acc)}           /* definitions, core idea */
+.formula{background:var(--goldbg);border-left:4px solid var(--gold)}.formula h4{color:var(--gold)} /* formulas to memorise */
+.trap{background:var(--warnbg);border-left:4px solid var(--warn)}.trap h4{color:var(--warn)}     /* exam traps / common mistakes */
+.exam{background:var(--okbg);border-left:4px solid var(--ok)}.exam h4{color:var(--ok)}           /* how it is asked + model answer */
+.tag{display:inline-block;font:700 7.4pt var(--sans);padding:1px 6px;border-radius:3px;color:#fff;background:var(--acc);vertical-align:1px}
+.tag.pp{background:var(--ok)}
+.muted{color:var(--muted)}
+figure{margin:5px 0 7px;break-inside:avoid}figure svg{width:100%;height:auto;display:block}figcaption{font:7.8pt var(--sans);color:var(--muted);margin-top:2px}svg text{font-family:var(--sans)}
+.recap{border:1.5px solid var(--ink);border-radius:6px;padding:6px 11px;margin:10px 0 0;break-inside:avoid}.recap h4{font-size:9.5pt;margin-bottom:3px}
+@media screen{html{background:#e9edf1}body{max-width:860px;margin:24px auto;padding:30px 38px 50px;background:#fff;font-size:10.5pt;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,.08)}}
+@media screen and (max-width:700px){body{margin:0;padding:16px 13px;border-radius:0;box-shadow:none}.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<h1>09 · Google File System (GFS) and HDFS</h1>
+<div class="sub">Revision notes · PDC (CS3006) · what to know, formulas, traps and how it is asked · Lahore finals: 2025 Q2 (30 marks), 2026 Q4 (20 marks), 2023 Q1 T/F</div>
+
+<h2>1 · The big idea and the workload</h2>
+<p>GFS is Google's <b>distributed file system</b> for <b>very large files</b> stored on <b>many cheap (commodity) machines</b>. <b>Component failures are normal</b>, not rare, so the system must detect them and repair itself. HDFS (Hadoop) copies the same design with new names (section 9).</p>
+<div class="two">
+<div class="box key"><h4>Workload assumptions</h4><ul>
+<li>Files are <b>huge</b>: hundreds of MB to many GB.</li>
+<li>Mostly <b>large sequential (streaming) reads</b>; few small random reads.</li>
+<li>Large writes are mostly <b>appends</b>; many clients may <b>append to one file at the same time</b>.</li>
+<li><b>High aggregate throughput</b> matters more than low latency.</li>
+<li>Applications accept a <b>relaxed consistency</b> model.</li></ul></div>
+<div class="box formula"><h4>Numbers and formulas</h4><ul>
+<li>Chunks = ⌈file size ÷ 64 MB⌉ · replicas = chunks × 3</li>
+<li>Chunk index = ⌊offset ÷ chunk size⌋ (offset from 0)<br>bytes counted from 1: ⌊(byte − 1) ÷ chunk size⌋</li>
+<li>Loss with r independent copies = p<sup>r</sup> → 0.05³ = 0.000125 = <b>0.0125%</b></li>
+<li>Checksum: <b>32 bits per 64 KB block</b> → 1,024 blocks = 4 KB per chunk</li>
+<li>Lease = <b>60 s</b>, extendable · metadata &lt; 64 B per chunk</li></ul></div>
+</div>
+<p class="muted">Main design idea: <b>separate metadata (control) from data</b>. One master answers small questions; the big data moves directly between clients and chunkservers.</p>
+
+<h2>2 · Architecture: master, chunkservers, client</h2>
+<table>
+<tr><th style="width:17%">Component</th><th>Role (write this in the exam)</th></tr>
+<tr><td><b>Master</b> (one)</td><td>Keeps <b>all metadata in memory</b>: namespace, file → chunk mapping, replica locations. Makes global decisions: <b>replica placement, leases, re-replication, garbage collection</b>, rebalancing. <b>Never carries file data.</b></td></tr>
+<tr><td><b>Chunkservers</b> (many)</td><td>Store 64 MB <b>chunks as ordinary Linux files</b> on local disks, each chunk on <b>3 servers</b>. Serve reads and writes directly to clients. Send <b>heartbeats</b> to the master.</td></tr>
+<tr><td><b>Client</b> (library)</td><td>Linked into the application. Asks the master <i>where</i> the data is, <b>caches this metadata</b>, then talks to chunkservers directly. <b>Does not cache file data</b>.</td></tr>
+</table>
+
+<figure>
+<svg viewBox="0 0 760 312" xmlns="http://www.w3.org/2000/svg" font-size="10">
+<defs>
+<marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#1f4e8c"/></marker>
+<marker id="ag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#1a6e44"/></marker>
+<marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#6b7580"/></marker>
+</defs>
+<!-- client -->
+<rect x="10" y="118" width="140" height="72" rx="6" fill="#f4f6f9" stroke="#1c232b"/>
+<text x="80" y="138" text-anchor="middle" font-weight="700">Application</text>
+<rect x="20" y="146" width="120" height="36" rx="4" fill="#fff" stroke="#1f4e8c"/>
+<text x="80" y="161" text-anchor="middle" font-weight="700" fill="#1f4e8c">GFS client library</text>
+<text x="80" y="175" text-anchor="middle" font-size="8.5">caches metadata only</text>
+<!-- master -->
+<rect x="290" y="6" width="240" height="116" rx="6" fill="#f1ecfa" stroke="#5b3f9a" stroke-width="1.4"/>
+<text x="410" y="22" text-anchor="middle" font-weight="700" fill="#5b3f9a">GFS master (one per cluster)</text>
+<rect x="300" y="30" width="220" height="62" rx="3" fill="#fff" stroke="#b9a8dc"/>
+<text x="308" y="44">1 namespace (files, directories)</text>
+<text x="308" y="59">2 file → chunk handles</text>
+<text x="308" y="74">3 chunk → replica locations *</text>
+<text x="308" y="87" font-size="8.5" fill="#5a6570">all in memory · * not saved, learned from servers</text>
+<text x="410" y="108" text-anchor="middle" font-size="8.5" fill="#5b3f9a">leases · placement · re-replication · GC</text>
+<!-- op log + shadow -->
+<rect x="575" y="6" width="175" height="50" rx="5" fill="#fff6e0" stroke="#8a5a00"/>
+<text x="662" y="24" text-anchor="middle" font-weight="700" fill="#8a5a00">Operation log + checkpoints</text>
+<text x="662" y="39" text-anchor="middle" font-size="8.5">on master disk + remote machines</text>
+<text x="662" y="50" text-anchor="middle" font-size="8.5">(namespace + file→chunk only)</text>
+<rect x="575" y="76" width="175" height="46" rx="5" fill="#fff" stroke="#5b3f9a" stroke-dasharray="4 2"/>
+<text x="662" y="94" text-anchor="middle" font-weight="700" fill="#5b3f9a">Shadow masters</text>
+<text x="662" y="109" text-anchor="middle" font-size="8.5">replay the log · read-only, may lag</text>
+<line x1="530" y1="31" x2="573" y2="31" stroke="#8a5a00" stroke-width="1.3" marker-end="url(#ak)"/>
+<line x1="662" y1="56" x2="662" y2="74" stroke="#8a5a00" stroke-width="1.3" marker-end="url(#ak)"/>
+<!-- control: request -->
+<polyline points="55,118 55,38 288,38" fill="none" stroke="#1f4e8c" stroke-width="1.3" marker-end="url(#ab)"/>
+<text x="68" y="33" fill="#1f4e8c" font-weight="700">① (file name, chunk index)</text>
+<!-- control: reply -->
+<polyline points="290,84 110,84 110,116" fill="none" stroke="#1f4e8c" stroke-width="1.3" marker-end="url(#ab)"/>
+<text x="118" y="78" fill="#1f4e8c" font-weight="700">② (chunk handle, replica locations)</text>
+<!-- heartbeats -->
+<g stroke="#6b7580" stroke-width="1.2" stroke-dasharray="5 3" fill="none">
+<line x1="410" y1="122" x2="305" y2="214"/><line x1="410" y1="122" x2="485" y2="214"/><line x1="410" y1="122" x2="665" y2="214"/>
+</g>
+<text x="548" y="150" font-size="9" fill="#444" font-weight="700" stroke="#fff" stroke-width="3" paint-order="stroke">heartbeats (master ↔ chunkservers)</text><text x="548" y="163" font-size="9" fill="#444" stroke="#fff" stroke-width="3" paint-order="stroke">instructions ↓ · state + chunk list ↑</text>
+<!-- chunkservers -->
+<g>
+<rect x="230" y="216" width="150" height="80" rx="6" fill="#f4f6f9" stroke="#1c232b"/>
+<text x="305" y="232" text-anchor="middle" font-weight="700">Chunkserver A</text>
+<text x="305" y="245" text-anchor="middle" font-size="8.5" fill="#5a6570">chunks = Linux files</text>
+<rect x="250" y="256" width="50" height="26" rx="2" fill="#fde6c8" stroke="#b5651d"/><text x="275" y="273" text-anchor="middle" font-size="9">chunk 2ef0</text>
+<rect x="310" y="256" width="50" height="26" rx="2" fill="#fff" stroke="#6b7580"/><text x="335" y="273" text-anchor="middle" font-size="9">chunk 1a07</text>
+<rect x="410" y="216" width="150" height="80" rx="6" fill="#f4f6f9" stroke="#1c232b"/>
+<text x="485" y="232" text-anchor="middle" font-weight="700">Chunkserver B</text>
+<text x="485" y="245" text-anchor="middle" font-size="8.5" fill="#5a6570">chunks = Linux files</text>
+<rect x="430" y="256" width="50" height="26" rx="2" fill="#fde6c8" stroke="#b5651d"/><text x="455" y="273" text-anchor="middle" font-size="9">chunk 2ef0</text>
+<rect x="490" y="256" width="50" height="26" rx="2" fill="#fff" stroke="#6b7580"/><text x="515" y="273" text-anchor="middle" font-size="9">chunk 3c11</text>
+<rect x="590" y="216" width="150" height="80" rx="6" fill="#f4f6f9" stroke="#1c232b"/>
+<text x="665" y="232" text-anchor="middle" font-weight="700">Chunkserver C</text>
+<text x="665" y="245" text-anchor="middle" font-size="8.5" fill="#5a6570">chunks = Linux files</text>
+<rect x="610" y="256" width="50" height="26" rx="2" fill="#fde6c8" stroke="#b5651d"/><text x="635" y="273" text-anchor="middle" font-size="9">chunk 2ef0</text>
+<rect x="670" y="256" width="50" height="26" rx="2" fill="#fff" stroke="#6b7580"/><text x="695" y="273" text-anchor="middle" font-size="9">chunk 1a07</text>
+<text x="485" y="309" text-anchor="middle" font-size="8.5" fill="#b5651d">chunk 2ef0 on 3 servers (ideally on different racks) = 3 replicas</text>
+</g>
+<!-- data request -->
+<polyline points="150,160 258,160 258,213" fill="none" stroke="#1f4e8c" stroke-width="1.3" marker-end="url(#ab)"/>
+<text x="250" y="186" text-anchor="end" fill="#1f4e8c" font-weight="700">③ (chunk handle,</text>
+<text x="250" y="199" text-anchor="end" fill="#1f4e8c" font-weight="700">byte range)</text>
+<!-- data -->
+<polyline points="230,270 80,270 80,194" fill="none" stroke="#1a6e44" stroke-width="4.5" marker-end="url(#ag)"/>
+<text x="10" y="300" fill="#1a6e44" font-weight="700">④ file data: direct, never via the master</text>
+</svg>
+<figcaption>GFS architecture (2025 Q2b). Thin blue = control messages · thick green = file data · dashed = heartbeats. The master holds only metadata.</figcaption>
+</figure>
+
+<div class="box exam"><h4>How it is asked</h4>
+<span class="tag pp">2025 Q2b · 8 marks</span> "Draw GFS architecture clearly depicting all the major components." Checklist: application + client library; <b>one master with its 3 kinds of metadata</b>; several chunkservers on Linux file systems with <b>the same chunk on 3 servers</b>; <b>labelled</b> control arrows (file name, chunk index) → and ← (chunk handle, locations); a <b>data arrow that bypasses the master</b>; <b>heartbeats</b>; <b>operation log + checkpoints</b> and <b>shadow masters</b>. A marked script lost 1 mark for unlabelled arrows and no heartbeats.<br>
+<span class="tag pp">2026 Q4a · 5 marks</span> Name the three components and give the role of each in 1–2 sentences (use the table above).</div>
+
+<h2>3 · Master metadata, operation log, recovery</h2>
+<table>
+<tr><th>Metadata (all in memory)</th><th class="c">Saved on disk?</th><th>How a restarted master gets it back</th></tr>
+<tr><td>1 · <b>Namespace</b> (file and directory names)</td><td class="c">Yes</td><td>Load the latest <b>checkpoint</b>, then <b>replay the operation log</b> written after it</td></tr>
+<tr><td>2 · <b>File → chunk mapping</b> (ordered chunk handles)</td><td class="c">Yes</td><td>Same (checkpoint + log)</td></tr>
+<tr><td>3 · <b>Chunk replica locations</b></td><td class="c"><b>No</b></td><td><b>Asks the chunkservers</b> at start-up and keeps it fresh through <b>heartbeats</b></td></tr>
+</table>
+<ul>
+<li><b>Why locations are not saved:</b> the chunkserver itself knows best what is on its disks. A saved list would soon be wrong (disks fail, servers join and leave).</li>
+<li><b>Operation log:</b> record of every metadata change. The master replies to the client only <b>after the record is flushed to local disk and to remote machines</b>. So a confirmed change is never lost.</li>
+<li><b>Checkpoint:</b> a saved copy of the whole state, so recovery replays only the short log after it.</li>
+<li><b>Master machine dead:</b> a new master starts on another machine from the replicated log. <b>Shadow masters</b> replay the log and serve <b>read-only</b> requests meanwhile; their data may be slightly old. They do <b>not</b> take over all the master's work.</li>
+</ul>
+<div class="box exam"><h4>How it is asked</h4><span class="tag pp">2026 Q4e · 5 marks</span> "The master keeps all metadata in memory. Is it reckless?" Answer both parts: (1) <b>not lost</b>: op log flushed locally + remotely before replying, checkpoint + replay, locations rebuilt from chunkservers, new master from replicated log, shadow masters for reads; (2) <b>partly right</b>: one active master, so while it is down <b>no metadata changes</b> (create file, grant lease), and its <b>RAM limits</b> the number of files and chunks.</div>
+
+<h2>4 · Reading a file (control flow vs data flow)</h2>
+<ol>
+<li>The client converts (file name, byte offset) into a <b>chunk index = offset ÷ 64 MB</b>, and sends <b>(file name, chunk index)</b> to the master.</li>
+<li>The master replies with <b>(chunk handle, replica locations)</b>. The client <b>caches</b> this (keyed by file name and chunk index).</li>
+<li>The client sends <b>(chunk handle, byte range)</b> to one replica, usually the <b>closest</b>.</li>
+<li>The chunkserver returns the <b>data</b>. The master is not involved. Further reads of that chunk need <b>no master contact</b> until the cache entry expires.</li>
+</ol>
+<p><b>Control flow</b> (small metadata messages) goes client ↔ master. <b>Data flow</b> (big transfers) goes client ↔ chunkserver. This is why <b>one master is not a bottleneck</b>. <span class="muted">(The lecture slide shows the same read in 5 steps: it lists "client selects a replica" as its own step.)</span></p>
+
+<h2>5 · Chunks and replicas</h2>
+<div class="two">
+<div><h3>Why large 64 MB chunks?</h3><ul>
+<li><b>Less metadata</b> → it all fits in the master's memory.</li>
+<li><b>Fewer master requests</b>: one cached lookup covers 64 MB.</li>
+<li><b>Persistent TCP connection</b> to one chunkserver for many operations; efficient big transfers.</li></ul>
+<p><b>Costs:</b> a <b>small file = 1 chunk on only 3 servers</b> → a popular small file makes those servers a <b>hot spot</b>. Disk is <b>not</b> wasted: <b>lazy space allocation</b> (a chunk file grows only as data is written).</p></div>
+<div><h3>Replicas and placement</h3><ul>
+<li><b>3 replicas</b> by default, on different chunkservers.</li>
+<li>The <b>master</b> places them: free disk space, recent load, <b>spread over racks</b>. One rack shares power and a switch, so one rack failure must not remove all copies.</li>
+<li>Cost: 3× storage and extra network traffic for writes.</li></ul></div>
+</div>
+<div class="box exam"><h4>Worked numericals</h4>
+<span class="tag pp">2026 Q4b · 2 marks</span> 192 MB file, 64 MB chunks, 3-way replication: chunks = 192 ÷ 64 = <b>3</b>; replicas = 3 × 3 = <b>9</b> (3-way means 3 copies in total, not 1 + 3); placement decided by the <b>master</b>. If not exact, round up: 200 MB → 4 chunks, 12 replicas, but disk = 600 MB (last chunk holds 8 MB).<br>
+<span class="tag pp">2025 Q2d · 5 marks</span> Which chunk for bytes 63,000,000 to 65,000,000, counting from 1? <b>State the assumption</b> 64 MB = 64,000,000 B: ⌊62,999,999 ÷ 64,000,000⌋ = <b>0</b> and ⌊64,999,999 ÷ 64,000,000⌋ = <b>1</b> → the client needs <b>chunk index 0 and 1</b> (first and second chunk): bytes 63,000,000–64,000,000 from the first, 64,000,001–65,000,000 from the second; for each it sends (file name, chunk index) to the master. Note: with 64 MB = 67,108,864 B the whole range is in chunk index 0.</div>
+<div class="box exam"><h4>Workload fit</h4><span class="tag pp">2026 Q4d · 5 marks</span> Millions of 50–200 KB profile pictures, written once, read often: give two GFS decisions that fit badly. (1) <b>64 MB chunks</b>: each picture is one chunk on 3 servers → <b>hot spots</b>, load not spread. (2) <b>Single master, metadata in RAM</b>: one entry per tiny file → huge metadata for little data, and nearly every new picture needs a master request → <b>master bottleneck</b>. Also valid: built for <b>throughput, not low latency</b>. "Wastes 64 MB per picture" is <b>wrong</b> (lazy allocation).</div>
+
+<h2>6 · Writes: lease, primary, data pipeline</h2>
+<p>A <b>mutation</b> (write or record append) must be applied <b>in the same order on every replica</b>. The master gives a <b>lease</b> (60 s, extended in heartbeats) to one replica: the <b>primary</b>. The others are <b>secondaries</b>. The <b>primary chooses the order</b> (serial numbers), so the master stays out of each write.</p>
+<ol>
+<li>Client asks the master who holds the lease and where the other replicas are (master grants a lease if none).</li>
+<li>Master replies: primary + secondaries. The client caches this.</li>
+<li>Client <b>pushes the data to all replicas</b>, along a <b>pipeline (chain)</b>: each server forwards to the closest next one while still receiving. Replicas only <b>buffer</b> it.</li>
+<li>When all have the data, the client sends the <b>write request to the primary</b>.</li>
+<li>The primary gives it a <b>serial number</b> and applies it locally.</li>
+<li>The primary forwards the request; <b>secondaries apply it in the same serial order</b>.</li>
+<li>Secondaries reply to the primary; the primary replies to the client. <b>Any error at any replica is reported to the client.</b></li>
+</ol>
+<figure>
+<svg viewBox="0 0 760 122" xmlns="http://www.w3.org/2000/svg" font-size="10">
+<defs>
+<marker id="wb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#1f4e8c"/></marker>
+<marker id="wg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#1a6e44"/></marker>
+</defs>
+<rect x="10" y="44" width="120" height="50" rx="6" fill="#f4f6f9" stroke="#1c232b"/>
+<text x="70" y="65" text-anchor="middle" font-weight="700">Client</text><text x="70" y="80" text-anchor="middle" font-size="8.5">knows primary (cached)</text>
+<rect x="220" y="44" width="130" height="50" rx="6" fill="#f4f6f9" stroke="#1c232b"/>
+<text x="285" y="65" text-anchor="middle" font-weight="700">Secondary A</text><text x="285" y="80" text-anchor="middle" font-size="8.5">closest to client</text>
+<rect x="420" y="44" width="130" height="50" rx="6" fill="#fde6c8" stroke="#b5651d" stroke-width="1.4"/>
+<text x="485" y="65" text-anchor="middle" font-weight="700" fill="#8a3d00">Primary (lease)</text><text x="485" y="80" text-anchor="middle" font-size="8.5">⑤ assigns serial numbers</text>
+<rect x="620" y="44" width="130" height="50" rx="6" fill="#f4f6f9" stroke="#1c232b"/>
+<text x="685" y="65" text-anchor="middle" font-weight="700">Secondary B</text><text x="685" y="80" text-anchor="middle" font-size="8.5">applies same order</text>
+<!-- data chain -->
+<g stroke="#1a6e44" stroke-width="4" marker-end="url(#wg)">
+<line x1="130" y1="86" x2="216" y2="86"/><line x1="350" y1="86" x2="416" y2="86"/><line x1="550" y1="86" x2="616" y2="86"/></g>
+<text x="380" y="114" text-anchor="middle" fill="#1a6e44" font-weight="700">③ data pushed along a chain (pipeline) first; replicas only buffer it</text>
+<!-- control -->
+<polyline points="50,44 50,14 515,14 515,42" fill="none" stroke="#1f4e8c" stroke-width="1.3" marker-end="url(#wb)"/>
+<text x="60" y="10" fill="#1f4e8c" font-weight="700">④ write request (when all replicas have the data)</text>
+<polyline points="455,44 455,30 90,30 90,42" fill="none" stroke="#1f4e8c" stroke-width="1.3" marker-end="url(#wb)"/>
+<text x="290" y="26" text-anchor="middle" fill="#1f4e8c" font-weight="700" stroke="#fff" stroke-width="3" paint-order="stroke">⑦ reply: success, or error from any replica</text>
+<line x1="420" y1="58" x2="354" y2="58" stroke="#1f4e8c" stroke-width="1.3" marker-start="url(#wb)" marker-end="url(#wb)"/>
+<line x1="550" y1="58" x2="616" y2="58" stroke="#1f4e8c" stroke-width="1.3" marker-start="url(#wb)" marker-end="url(#wb)"/>
+<text x="385" y="53" text-anchor="middle" font-size="8.5" fill="#1f4e8c">⑥ order/ack</text>
+<text x="585" y="53" text-anchor="middle" font-size="8.5" fill="#1f4e8c">⑥ order/ack</text>
+</svg>
+<figcaption>Write path after steps ①② (ask the master for the lease holder). Green = data flow along a chain; blue = control flow through the primary.</figcaption>
+</figure>
+<p><b>Data flow is separate from control flow:</b> the pipeline moves the bytes along the best network path; the primary only decides the order. "Pipeline = data, primary = order." Ideal push time = B/T + R·L. <b>Writes are slower than reads</b> (3 replicas must receive and confirm; a read uses one).</p>
+<h3>Record append (many writers, one file)</h3>
+<ul>
+<li>The client gives <b>only the data</b>; the <b>primary chooses the offset</b> and returns it. Used for logs and producer–consumer queues.</li>
+<li>Guarantee: each record is written <b>atomically, at least once</b> (not exactly once).</li>
+<li>If the record does not fit in the current chunk, the primary <b>pads the chunk</b> on all replicas and the client retries on the <b>next chunk</b>. Max record = ¼ chunk (16 MB).</li>
+<li>A failed append is <b>retried at a new offset</b> → <b>duplicates</b> and garbage can stay. Readers skip them with <b>checksums and unique record IDs</b>.</li>
+</ul>
+<div class="box exam"><h4>How it is asked</h4>
+<span class="tag pp">2025 Q2e · 4 marks</span> Which component serialises concurrent appends? <b>The primary replica</b> (the chunkserver holding the <b>lease</b> on the file's last chunk). It assigns serial numbers and offsets; all secondaries write at the same offsets in the same order. "The master" or "the closest chunkserver" is wrong (a marked script got 2/4).<br>
+<span class="tag pp">2026 Q4c · 3 marks</span> 192 MB written by record append: file size? <b>Potentially more than 192 MB</b>: retries leave <b>duplicates</b>, plus <b>padding</b>; the file holds defined regions <b>interspersed with inconsistent</b> ones. Not less, if every append finally succeeded.</div>
+
+<h2>7 · Consistency model</h2>
+<div class="two">
+<div class="box key"><h4>Two words</h4>
+<b>Consistent</b>: all clients see the <b>same bytes</b>, whichever replica they read.<br>
+<b>Defined</b>: consistent <b>and</b> clients see exactly what one mutation wrote, whole. Defined ⇒ consistent, not the reverse.</div>
+<table>
+<tr><th></th><th>Write</th><th>Record append</th></tr>
+<tr><td>Serial success</td><td>defined</td><td rowspan="2">defined, interspersed with inconsistent</td></tr>
+<tr><td>Concurrent successes</td><td>consistent but <b>undefined</b> (mixed pieces)</td></tr>
+<tr><td>Failure</td><td colspan="2"><b>inconsistent</b> (so also undefined)</td></tr>
+</table>
+</div>
+<div class="box exam"><h4>How it is asked</h4><span class="tag pp">2025 Q2c · 5 marks</span> The primary succeeded on one replica, another failed, the client gets a failure, replicas now differ. Server-side or client-side? <b>Client-side.</b> GFS has <b>no rollback</b>; the region is <b>inconsistent</b> for now. The <b>client library retries</b> the mutation (push data + request again, then restart from the master if needed). A successful retry makes all replicas agree; for appends, duplicates may remain. "Server-side, GFS restores the old state" got 1/5.</div>
+<p><b>Do not confuse with a stale replica</b> (handled <b>server-side</b>): each chunk has a <b>version number</b>, increased by the master <b>every time it grants a new lease</b>. A chunkserver that was down misses mutations and keeps the old version → <b>stale replica</b>. The master never gives it to clients or uses it for mutations, and <b>garbage collection</b> removes it; re-replication makes a fresh copy.</p>
+
+<h2>8 · Fault tolerance and maintenance</h2>
+<table>
+<tr><th style="width:21%">Mechanism</th><th>What it does</th></tr>
+<tr><td><b>Heartbeats</b></td><td>Regular master ↔ chunkserver messages: instructions down; state and chunk list up. No reply → server treated as dead.</td></tr>
+<tr><td><b>Re-replication</b></td><td>When a chunk has fewer than 3 replicas, the master copies it to another server. Chunks that lost the most replicas go first. Example: A, B, C hold it, A dies → new copy on D.</td></tr>
+<tr><td><b>Checksums</b></td><td>Each chunk is split into <b>64 KB blocks</b>, each with a <b>32-bit checksum</b>. The chunkserver checks before returning data. Mismatch → error, client reads another replica, master makes a new copy and deletes the bad one.</td></tr>
+<tr><td><b>Op log + checkpoints</b></td><td>Make master metadata durable; recovery = load checkpoint + replay log (section 3).</td></tr>
+<tr><td><b>Shadow masters</b></td><td>Read-only copies that replay the op log; serve reads while the master is down.</td></tr>
+<tr><td><b>Garbage collection</b></td><td><b>Lazy deletion</b>: delete = rename to a hidden name with a timestamp; removed after <b>3 days</b>. Orphaned chunks are found by regular scans; heartbeats tell chunkservers to delete them. Simple and safe when failures are common.</td></tr>
+<tr><td><b>Snapshot</b></td><td>Fast copy of a file or directory using <b>copy-on-write</b>: revoke leases, copy only metadata (chunks shared, reference count 2). On the first write to shared chunk C, chunkservers make a <b>local copy C′</b> and the write goes to C′.</td></tr>
+</table>
+<div class="box exam"><h4>How it is asked</h4><span class="tag pp">2025 Q2f · 2 marks</span> Chunk loss probability 5%, 3 replicas on different servers: lost only if <b>all 3</b> are lost; independent failures → P = 0.05³ = <b>0.000125 = 0.0125%</b> (1 in 8,000). Not 15% (never add), and not "0.000125%".</div>
+
+<h2>9 · HDFS = GFS with new names</h2>
+<table>
+<tr><th>GFS</th><th>HDFS (Hadoop)</th><th>Job</th></tr>
+<tr><td>Master</td><td><b>NameNode</b></td><td>All metadata, placement decisions</td></tr>
+<tr><td>Chunkserver</td><td><b>DataNode</b></td><td>Stores the data, serves reads and writes</td></tr>
+<tr><td>Chunk, 64 MB</td><td><b>Block</b>: 64 MB in Hadoop 1, <b>128 MB default</b> from Hadoop 2</td><td>Unit of storage and replication (3 copies)</td></tr>
+<tr><td>Operation log / checkpoint</td><td>EditLog / FsImage</td><td>Metadata changes / saved metadata</td></tr>
+<tr><td>Heartbeat + chunk list</td><td>Heartbeat + block report</td><td>"I am alive, and this is what I hold"</td></tr>
+<tr><td>Shadow master (read-only)</td><td>Closest: Standby NameNode (can fully take over)</td><td>Help when the main node fails</td></tr>
+</table>
+<div class="box exam"><h4>How it is asked</h4><span class="tag pp">2023 Q1 T/F (i) · 1 mark</span> "In HDFS, DataNode maintains and manages the file system metadata." <b>False</b>: the <b>NameNode</b> does; DataNodes store blocks and send heartbeats and block reports. Trap: the <b>Secondary NameNode is not a backup</b>; it only merges the EditLog into the FsImage.</div>
+
+<h2>10 · True/false bank</h2>
+<table>
+<tr><th>Statement</th><th class="c">Answer</th><th>Why</th></tr>
+<tr><td colspan="3"><span class="tag pp">2025 Q2a · 6 marks</span> (a marked script lost marks on 1 and 4)</td></tr>
+<tr><td>1. GFS uses a standard POSIX-compliant interface.</td><td class="c"><b>F</b></td><td>Familiar operations (create, open, read, write…) plus snapshot and record append, but <b>not POSIX</b>; special client library.</td></tr>
+<tr><td>2. Chunks are large (64 MB) to reduce metadata overhead.</td><td class="c"><b>T</b></td><td>Fewer chunks → metadata fits in RAM, fewer master requests.</td></tr>
+<tr><td>3. The master stores all chunk data and handles all reads/writes.</td><td class="c"><b>F</b></td><td>Master = metadata only; data goes client ↔ chunkserver.</td></tr>
+<tr><td>4. Corruption is detected with a 32-bit checksum per 64 KB block.</td><td class="c"><b>T</b></td><td>64 KB block (not 64 MB chunk); checked on every read.</td></tr>
+<tr><td>5. GFS supports atomic random writes by many clients at once.</td><td class="c"><b>F</b></td><td>Concurrent writes → consistent but undefined. Only <b>record append</b> is atomic.</td></tr>
+<tr><td>6. On average, writing is slower than reading.</td><td class="c"><b>T</b></td><td>Write goes to 3 replicas and waits for all; read uses one.</td></tr>
+<tr><td colspan="3"><b>Other traps</b> (all false): chunk locations are in the op log · shadow masters accept writes · the pipeline decides the mutation order · the master orders every write · "atomic" append means exactly once · 3-way replication = 4 copies · clients cache file data · GFS rolls back a failed write.</td></tr>
+</table>
+
+<div class="recap"><h4>Last-minute recap</h4><ul>
+<li><b>One master</b> (metadata in RAM: namespace, file→chunks, locations), <b>many chunkservers</b> (64 MB chunks as Linux files, <b>3 replicas</b> across racks), <b>client library</b> (caches metadata, not data).</li>
+<li><b>Control</b> client ↔ master; <b>data</b> client ↔ chunkserver directly. Read = chunk index → master → (handle, locations) → nearest replica → data.</li>
+<li>Locations are <b>not saved</b>: rebuilt from chunkservers via heartbeats. Namespace + mapping saved in the <b>op log + checkpoints</b> (flushed locally and remotely before replying). Shadow masters = read-only.</li>
+<li>Writes: <b>lease → primary orders</b>, data pushed in a <b>pipeline</b> first, secondaries follow, errors → <b>client retries</b> (no rollback).</li>
+<li>Record append: <b>primary picks the offset</b>, atomic <b>at least once</b>, padding + duplicates → file can be <b>larger</b>.</li>
+<li>Consistent = same bytes everywhere; defined = consistent + one whole mutation. Failure = inconsistent. Stale replica = old <b>version number</b>.</li>
+<li>Numbers: ⌊(byte−1) ÷ 64 MB⌋ · ⌈size ÷ 64⌉ × 3 · 0.05³ = 0.0125% · 32-bit per 64 KB · lease 60 s · HDFS block 128 MB.</li>
+</ul></div>
+</body>
+</html>

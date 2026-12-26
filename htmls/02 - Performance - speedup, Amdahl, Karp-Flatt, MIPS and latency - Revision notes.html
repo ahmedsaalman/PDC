@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>02 · Performance: speedup, Amdahl, Karp-Flatt, MIPS and latency · Revision notes</title>
+<style>
+@page{size:A4;margin:12mm 12mm 13mm;@bottom-center{content:"PDC revision notes · Performance · page " counter(page);font:7.5pt "Helvetica Neue",Arial,sans-serif;color:#8a939c}}
+:root{--ink:#1c232b;--muted:#5a6570;--line:#d8dee5;--soft:#f4f6f9;--acc:#1f4e8c;--accbg:#edf3fb;--ok:#1a6e44;--okbg:#eaf6ef;--warn:#a3361f;--warnbg:#fcefeb;--gold:#8a5a00;--goldbg:#fff6e0;--sans:"Helvetica Neue",Helvetica,Arial,sans-serif;--mono:Menlo,"SF Mono",Consolas,monospace}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html{background:#fff}
+body{margin:0;color:var(--ink);font:9.4pt/1.42 Charter,"Iowan Old Style",Georgia,serif}
+h1,h2,h3,h4{font-family:var(--sans);line-height:1.2;break-after:avoid;margin:0}
+h1{font-size:18pt;letter-spacing:-.2px}
+.sub{font:9pt var(--sans);color:var(--muted);margin:3px 0 8px}
+h2{font-size:12pt;color:var(--acc);border-bottom:1.5px solid var(--acc);padding-bottom:2px;margin:12px 0 6px}
+h3{font-size:10pt;margin:8px 0 3px}
+p{margin:3px 0 5px}
+ul,ol{margin:2px 0 6px;padding-left:17px}li{margin:1px 0}
+code{font-family:var(--mono);font-size:.86em;background:var(--soft);padding:0 3px;border-radius:3px}
+pre{font:7.9pt/1.4 var(--mono);background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:6px 9px;margin:4px 0 7px;white-space:pre-wrap;break-inside:avoid}
+pre code{background:none;padding:0;font-size:1em}
+table{border-collapse:collapse;width:100%;margin:4px 0 8px;font-size:8.6pt;break-inside:avoid}
+th,td{border:1px solid var(--line);padding:3px 6px;text-align:left;vertical-align:top}
+th{background:var(--soft);font:700 8pt var(--sans);color:var(--muted)}
+td.c,th.c{text-align:center}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.box{border-radius:5px;padding:6px 10px;margin:6px 0;break-inside:avoid}
+.box h4{font-size:8.8pt;margin:0 0 3px;text-transform:uppercase;letter-spacing:.4px}
+.key{background:var(--accbg);border-left:4px solid var(--acc)}.key h4{color:var(--acc)}           /* definitions, core idea */
+.formula{background:var(--goldbg);border-left:4px solid var(--gold)}.formula h4{color:var(--gold)} /* formulas to memorise */
+.trap{background:var(--warnbg);border-left:4px solid var(--warn)}.trap h4{color:var(--warn)}     /* exam traps / common mistakes */
+.exam{background:var(--okbg);border-left:4px solid var(--ok)}.exam h4{color:var(--ok)}           /* how it is asked + model answer */
+.tag{display:inline-block;font:700 7.4pt var(--sans);padding:1px 6px;border-radius:3px;color:#fff;background:var(--acc);vertical-align:1px}
+.tag.pp{background:var(--ok)}
+.muted{color:var(--muted)}
+figure{margin:5px 0 7px;break-inside:avoid}figure svg{width:100%;height:auto;display:block}figcaption{font:7.8pt var(--sans);color:var(--muted);margin-top:2px}svg text{font-family:var(--sans)}
+.recap{border:1.5px solid var(--ink);border-radius:6px;padding:6px 11px;margin:10px 0 0;break-inside:avoid}.recap h4{font-size:9.5pt;margin-bottom:3px}
+@media screen{html{background:#e9edf1}body{max-width:860px;margin:24px auto;padding:30px 38px 50px;background:#fff;font-size:10.5pt;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,.08)}}
+@media screen and (max-width:700px){body{margin:0;padding:16px 13px;border-radius:0;box-shadow:none}.two{grid-template-columns:1fr}}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.tight li{margin:0}
+.small{font-size:8.4pt}
+.nb{break-inside:avoid}
+.pb{break-before:page}
+</style>
+
+</head>
+<body>
+<h1>02 · Performance: speedup, Amdahl, Karp-Flatt, MIPS and latency</h1>
+<div class="sub">Revision notes · PDC (CS3006) · what to know, formulas, traps and how it is asked</div>
+
+<p>The finals ask this topic as <b>short calculations</b>: put numbers in a formula, then say what the result means. It came in Lahore 2022, 2023, 2024 and Islamabad 2025. <b>Say what your letters mean</b> at the start: papers write the serial fraction as f, s or 1 − P, and processors as p or N.</p>
+
+<h2>1 · Speedup, efficiency, cost, overhead</h2>
+<div class="box formula"><h4>Formulas</h4>
+<table style="margin:2px 0">
+<tr><th>Measure</th><th>Formula</th><th>Best value</th><th>Example: T<sub>1</sub> = 100 s, T<sub>4</sub> = 40 s, p = 4</th></tr>
+<tr><td><b>Speedup</b></td><td>S = T<sub>1</sub> / T<sub>p</sub> (old time on top)</td><td>p</td><td>100 / 40 = <b>2.5</b></td></tr>
+<tr><td><b>Efficiency</b></td><td>E = S / p = T<sub>1</sub> / (p × T<sub>p</sub>)</td><td>1 (100%)</td><td>2.5 / 4 = <b>0.625</b></td></tr>
+<tr><td><b>Cost</b></td><td>p × T<sub>p</sub> (processor-seconds)</td><td>T<sub>1</sub></td><td>4 × 40 = <b>160</b></td></tr>
+<tr><td><b>Overhead</b></td><td>T<sub>o</sub> = p × T<sub>p</sub> − T<sub>1</sub></td><td>0</td><td>160 − 100 = <b>60</b></td></tr>
+</table>
+S and E have <b>no unit</b>. Cost and overhead are in processor-seconds. Overhead comes from <b>idle time</b> (serial part, load imbalance), <b>communication</b>, <b>synchronisation</b> and <b>extra work</b>.</div>
+<div class="two">
+<div>
+<p><b>Linear</b> S = p (ideal). <b>Sublinear</b> S &lt; p (normal: serial code and overhead). <b>Superlinear</b> S &gt; p (rare but real: data now fits in cache, or a parallel search finds the answer early).</p>
+<p>More processors can make a program <b>slower</b> when the overhead grows faster than the parallel part shrinks.</p>
+</div>
+<div class="box exam"><h4>How it is asked</h4><span class="tag pp">Lahore 2022 MCQ 15</span> T<sub>1</sub> = 400 s, T<sub>8</sub> = 55.55 s. Speedup? <b>400 / 55.55 = 7.2</b> → (b). Distractors: 50 = 400/8 (ideal time), 0.9 = efficiency, 57.6 = 7.2 × 8 (meaningless).</div>
+</div>
+
+<h2>2 · Amdahl's law (fixed problem size)</h2>
+<div class="two">
+<div class="box formula"><h4>Amdahl's law</h4>
+f = serial fraction (of the <b>one-processor</b> time), p = processors.<br>
+Time: <b>T<sub>p</sub> = f·T<sub>1</sub> + (1 − f)·T<sub>1</sub> / p</b><br>
+Speedup: <b>S = 1 / ( f + (1 − f)/p )</b><br>
+Limit p → ∞: <b>S<sub>max</sub> = 1 / f</b>; the time can never go below f·T<sub>1</sub>.<br>
+Same law with P = parallel fraction: S = 1 / ((1 − P) + P/N).<br>
+Solve for p: <b>p = (1 − f) / (1/S − f)</b>; impossible if 1/S − f ≤ 0.<br>
+Several parts: <b>S = 1 / (f<sub>1</sub>/s<sub>1</sub> + f<sub>2</sub>/s<sub>2</sub> + …)</b>, all f add up to 1; a part not improved has s = 1.</div>
+<div>
+<table>
+<tr><th>Serial f</th><td class="c">50%</td><td class="c">20%</td><td class="c">10%</td><td class="c">5%</td><td class="c">1%</td></tr>
+<tr><th>Limit 1/f</th><td class="c">2</td><td class="c">5</td><td class="c">10</td><td class="c">20</td><td class="c">100</td></tr>
+</table>
+<p><b>Units</b> (asked in Lahore 2024): P and f are s/s, N is a count, S is s/s → <b>both sides have no unit</b>. In the time form both sides are in seconds.</p>
+<p><b>Rule:</b> improve the part that takes the most <b>time</b>. A big improvement of a small part changes almost nothing.</p>
+</div>
+</div>
+<div class="box exam"><h4>Past questions, worked</h4>
+<span class="tag pp">Lahore 2024 Q1b · 2.5</span> 20 h on one processor, 1 h cannot be parallelised. Minimum time? T<sub>p</sub> = 1 + 19/p → as p → ∞, <b>1 hour</b> (S<sub>max</sub> = 20). Write the <b>assumptions</b>: unlimited processors, perfect equal split, no overhead.<br>
+<span class="tag pp">Lahore 2023 Q3a · 4</span> 60% parallel, want S = 2. f = 0.4: 2 = 1/(0.4 + 0.6/p) → 0.4 + 0.6/p = 0.5 → 0.6/p = 0.1 → <b>p = 6</b>. Limit = 1/0.4 = 2.5.<br>
+<span class="tag pp">Lahore 2024 Q1c · 5</span> Parts 0.11, 0.18, 0.23, 0.48 sped up 1, 5, 20, 1.6 times.<br>
+S = 1 / (0.11/1 + 0.18/5 + 0.23/20 + 0.48/1.6) = 1 / (0.11 + 0.036 + 0.0115 + 0.30) = 1 / 0.4575 = <b>2.19</b>. Part 4 (0.30 of 0.4575) is now the bottleneck.</div>
+<div class="box key"><h4>All three directions with one equation (practice, not from a paper)</h4>A program is 3 times faster on 6 cores, no overhead. <b>Find f</b>: f = (1/3 − 1/6)/(1 − 1/6) = 0.1667/0.8333 = <b>0.2</b>. <b>Predict</b> 12 cores: 1/(0.2 + 0.8/12) = <b>3.75</b> (not 6). <b>Cores for S = 4.5</b>: 0.8/p = 1/4.5 − 0.2 = 0.0222 → <b>p = 36</b>. S = 5.5? <b>Impossible</b>, limit 1/0.2 = 5.</div>
+<div class="box trap"><h4>Traps</h4><ul class="tight">
+<li><b>Percent → fraction</b>: 60% is 0.6, not 60. Speedup is a ratio, never "in seconds".</li>
+<li>"Double the speed" ≠ 2 processors: 2 processors give 1/(0.4 + 0.3) = 1.43.</li>
+<li>Several parts: <b>times add, speedups do not</b>. Never average 1, 5, 20, 1.6. Watch decimals: 0.23/20 = 0.0115 (not 0.115).</li>
+<li>Upgrade X then Y: do not multiply the two speedups; add the new times of all parts.</li>
+</ul></div>
+
+<h3>Shortcomings of Amdahl's law, and Gustafson <span class="tag pp">Lahore 2022 Sec B Q1(c)</span></h3>
+<table>
+<tr><th>Shortcoming (what the law assumes)</th><th>Effect</th></tr>
+<tr><td><b>Fixed problem size</b>; in practice bigger machines solve bigger problems (Gustafson)</td><td>too pessimistic</td></tr>
+<tr><td><b>No overhead</b>: communication, synchronisation, thread creation ignored</td><td>too optimistic</td></tr>
+<tr><td><b>Perfect load balance</b>: (1 − f)/p assumes equal work</td><td>too optimistic</td></tr>
+<tr><td><b>Constant serial fraction</b>; really it often shrinks when data grows</td><td>often too pessimistic</td></tr>
+<tr><td><b>No cache effects</b>: cannot explain superlinear speedup</td><td>too pessimistic</td></tr>
+<tr><td><b>f is hard to know</b> from the code (Karp-Flatt measures it)</td><td>hard to use</td></tr>
+</table>
+<div class="two">
+<div class="box formula"><h4>Gustafson (scaled speedup, fixed time)</h4>
+<b>S = s + (1 − s) × p = p − s(p − 1)</b><br>s = serial fraction measured on the <b>parallel run</b>.<br>Example s = 0.2, p = 4: 0.2 + 0.8 × 4 = <b>3.4</b>. With s = 5%, p = 100: Gustafson 95.05, Amdahl (f = 5%) 16.8. No contradiction: Amdahl fixes the size, Gustafson fixes the time.<br><b>Trap</b>: 8 s serial of a 100 s run on 64 processors is s = 0.08, not f. Gustafson: 0.08 + 0.92 × 64 = 58.96. Putting 0.08 into Amdahl gives 10.6 (wrong); the true f = 8/5896 = 0.00136.</div>
+<div class="box key"><h4>Strong and weak scaling</h4><b>Strong</b>: total size fixed, ideal time T<sub>1</sub>/p, E = T<sub>1</sub>/(p·T<sub>p</sub>).<br><b>Weak</b>: size per processor fixed, ideal time stays constant, E = T<sub>1</sub>/T<sub>p</sub>.<br>"Limited by the serial part" is what the law <b>says</b>, not a shortcoming.</div>
+</div>
+
+<h2>3 · Karp-Flatt metric (experimentally determined serial fraction)</h2>
+<div class="two">
+<div class="box formula"><h4>Formula</h4>
+<b>e = (1/S − 1/p) / (1 − 1/p)</b>, for p &gt; 1<br>
+It is Amdahl solved for the serial fraction, using a <b>measured</b> S: 1/S = e + (1 − e)/p.<br>
+e contains the real serial part <b>plus the parallel overhead</b>.<br>
+Example: T<sub>1</sub> = 100, T<sub>4</sub> = 40 → S = 2.5, e = (0.4 − 0.25)/0.75 = <b>0.20</b>. With 5 s extra communication, T<sub>4</sub> = 45 → e = (0.45 − 0.25)/0.75 = <b>0.267</b>: the extra 0.067 is overhead.</div>
+<div>
+<table>
+<tr><th>When p grows, e …</th><th>Meaning</th></tr>
+<tr><td><b>stays the same</b></td><td><b>Serial code</b> is the limit. Make more of the program parallel.</td></tr>
+<tr><td><b>rises</b></td><td><b>Parallel overhead</b> is the limit (communication, synchronisation, load imbalance). Fewer/larger messages, fewer barriers.</td></tr>
+<tr><td>falls</td><td>Rare: more total cache helps. If S &gt; p, e is negative.</td></tr>
+</table>
+<p class="small">One value of e is not enough: compute it for several p and look at the <b>trend</b>.</p>
+</div>
+</div>
+<div class="box exam"><h4>How it is asked</h4>
+<span class="tag pp">Lahore 2022 MCQ 11</span> T<sub>1</sub> = 650 s, T<sub>8</sub> = 85.55 s. S = 650/85.55 = 7.598. 1/S = 0.13162, 1/p = 0.125. e = 0.00662 / 0.875 = <b>0.0076</b> → option (d) 0.007 (the paper truncates). Distractor 0.129 ≈ 1/S (forgot to subtract), 0.99 ≈ parallel fraction, 1.15 impossible.<br>
+<span class="tag pp">Lahore 2023 T/F (v)</span> "If e increases as p increases, parallelisation overhead is affecting the speedup." <b>True</b>: real serial code does not change with p, overhead grows with p.</div>
+<div class="box trap"><h4>Trap</h4>Keep <b>five decimals</b> for 1/S and 1/p: the top is a small difference of two close numbers. Writing 1/S = 0.13 gives e = 0.0057 (wrong). Do not predict S<sub>max</sub> = 1/e from one e if e is rising.</div>
+
+<h2>4 · Comparing two systems</h2>
+<div class="box exam"><h4>Islamabad 2025 Q8.1 · 5 + 5 marks</h4>
+<table style="margin:2px 0 4px">
+<tr><th>System</th><th>Clock</th><th>Cores</th><th>Efficiency</th><th>Time</th></tr>
+<tr><td>A = heer</td><td>3.0 GHz</td><td>4</td><td>80%</td><td>10 s</td></tr>
+<tr><td>B = ranjha</td><td>2.5 GHz</td><td>8</td><td>60%</td><td>6 s</td></tr>
+</table>
+(a) Speedup of B over A = T<sub>A</sub> / T<sub>B</sub> = 10 / 6 = <b>1.67</b>. Clock, cores and efficiency are not needed: their effect is already in the measured time.<br>
+(b) Efficiency E = S/p is <b>already per core</b>: heer 80% &gt; ranjha 60% → <b>heer is more efficient per core</b>. Check: core-seconds 4 × 10 = 40 vs 8 × 6 = 48. ranjha is faster only because it has 4.8 useful cores vs 3.2.<br>
+<b>Printed key</b>: divides efficiency by cores again (80/4 = 20%, 60/8 = 7.5%). Same conclusion, wrong method (that is S/p²). Write E = S/p and compare 80% with 60%.</div>
+<div class="box trap"><h4>Traps</h4>Do not compute (a) from the efficiencies (4.8/3.2 = 1.5): each speedup is against a different single core. <b>Higher MIPS is not always faster</b>: compiler 1 (10<sup>9</sup> instr, CPI 1.5) takes 0.75 s at 1333 MIPS; compiler 2 (2×10<sup>9</sup> instr, CPI 1.0) takes 1.00 s at 2000 MIPS. Compare systems by the <b>time for the same program</b>.</div>
+
+<h2>5 · CPU time, CPI, MIPS and FLOPS</h2>
+<div class="two">
+<div class="box formula"><h4>Formulas</h4>
+<b>CPU time = instructions × CPI / clock rate</b><br>
+Average CPI = Σ (fraction<sub>i</sub> × CPI<sub>i</sub>)<br>
+<b>MIPS = instructions / (CPU time × 10<sup>6</sup>)</b> = clock in MHz / CPI<br>
+<b>FLOPS = floating-point operations / CPU time</b><br>
+M = 10<sup>6</sup>, G = 10<sup>9</sup>, T = 10<sup>12</sup><br>
+<b>Peak FLOPS = cores × clock rate × FP operations per cycle</b><br>
+Example: CPI mix 0.5×1 + 0.3×4 + 0.1×2 + 0.1×6 = 2.5; 10<sup>9</sup> instr at 2 GHz → 1.25 s → 800 MIPS.</div>
+<div>
+<table>
+<tr><th>You want</th><th>Use</th></tr>
+<tr><td>MIPS, FLOPS, CPI of the <b>processor</b></td><td><b>CPU time</b> (user + system)</td></tr>
+<tr><td>Speedup of a parallel program</td><td><b>Wall-clock time</b></td></tr>
+<tr><td>How long the user waits</td><td>Wall-clock time</td></tr>
+</table>
+<p class="small">CPU time adds the time of all cores, so it does not fall when you add threads. Wall-clock time includes I/O waits and other programs.</p>
+</div>
+</div>
+<div class="box exam"><h4>Islamabad 2025 Q8.2 · 5 + 5 marks</h4>
+2 × 10<sup>9</sup> instructions; wall-clock 5 s; CPU time 3.8 s; overhead (I/O, context switches) 1.2 s; 2.5 GHz; 25% floating-point.<br>
+(a) Use <b>CPU time 3.8 s</b>: MIPS rates the processor, and in the 1.2 s it does not run this program. MIPS = 2×10<sup>9</sup> / (3.8 × 10<sup>6</sup>) = <b>526.3</b>.<br>
+(b) FP operations = 0.25 × 2×10<sup>9</sup> = 5×10<sup>8</sup>. FLOPS = 5×10<sup>8</sup> / 3.8 = <b>1.316 × 10<sup>8</sup> FLOPS = 131.6 MFLOPS</b> (one operation per FP instruction).<br>
+Check: CPI = 3.8 × 2.5×10<sup>9</sup> / 2×10<sup>9</sup> = 4.75, and 2500 MHz / 4.75 = 526.3. With wall-clock (5 s) you would get 400 MIPS and 100 MFLOPS.<br>
+<b>Printed key</b> part (b) writes "132.5 FLOPS": wrong unit (÷10<sup>6</sup> gives MFLOPS) and wrong value (131.6). Part (a) of the key is correct.</div>
+
+<h2>6 · Latency, bandwidth and message time</h2>
+<div class="two">
+<div class="box formula"><h4>Formulas</h4>
+<b>Latency</b>: fixed delay, same for 1 byte or 1 GB. <b>Bandwidth</b>: bits per second. <b>Transmission time</b> = size / bandwidth.<br>
+<b>Message time = latency + size / bandwidth</b> (= t<sub>s</sub> + t<sub>w</sub>m in topic 4)<br>
+Example: 2 ms, 100 Mbit/s, 1 MB = 8 Mbit → 2 ms + 80 ms = <b>82 ms</b>.<br>
+Effective bandwidth = size / total time. Half of it at size = latency × bandwidth.<br>
+Over L links, fixed delay h per link:<br>
+store-and-forward: L·h + <b>L</b>·m/B<br>
+k packets: L·h + <b>(L + k − 1)</b>·(m/k)/B<br>
+pipelined / cut-through: L·h + m/B</div>
+<div>
+<div class="box key"><h4>Latency or bandwidth?</h4>Small messages: <b>latency dominates</b> → combine small messages (1 × 1 MB = 82 ms, but 1000 × 1 kB = 2080 ms). Large messages: <b>bandwidth dominates</b>. Packets help only over <b>several links</b> (with L = 1 the time is still m/B).</div>
+<div class="box trap"><h4>Unit traps</h4><b>1 byte = 8 bits; MB ≠ Mbit</b>; 1 s = 1000 ms. Count <b>links</b>, not nodes (sender + 2 middle nodes + receiver = 3 links). Pipeline time is (L + k − 1)·t, not L·k·t.</div>
+</div>
+</div>
+<figure>
+<svg viewBox="0 0 520 92" xmlns="http://www.w3.org/2000/svg">
+<g font-size="9">
+<text x="0" y="10" font-weight="700" fill="#1c232b">Store-and-forward, whole message: 36 s</text>
+<text x="0" y="25" fill="#5a6570">link 1</text><text x="0" y="37" fill="#5a6570">link 2</text><text x="0" y="49" fill="#5a6570">link 3</text>
+<rect x="40" y="16" width="120" height="11" fill="#fff6e0" stroke="#8a5a00"/><rect x="160" y="28" width="120" height="11" fill="#fff6e0" stroke="#8a5a00"/><rect x="280" y="40" width="120" height="11" fill="#fff6e0" stroke="#8a5a00"/>
+<text x="100" y="24.5" text-anchor="middle">12 Mbit</text><text x="220" y="36.5" text-anchor="middle">12 Mbit</text><text x="340" y="48.5" text-anchor="middle">12 Mbit</text>
+<text x="0" y="66" font-weight="700" fill="#1c232b">4 packets, pipelined: (3 + 4 − 1) × 3 = 18 s</text>
+<text x="0" y="78" fill="#5a6570">links</text>
+<g fill="#edf3fb" stroke="#1f4e8c">
+<rect x="40" y="70" width="30" height="11"/><rect x="70" y="70" width="30" height="11"/><rect x="100" y="70" width="30" height="11"/><rect x="130" y="70" width="30" height="11"/><rect x="160" y="70" width="30" height="11"/><rect x="190" y="70" width="30" height="11"/>
+</g>
+<g text-anchor="middle"><text x="55" y="78.5">1</text><text x="85" y="78.5">1,2</text><text x="115" y="78.5">1,2,3</text><text x="145" y="78.5">2,3,4</text><text x="175" y="78.5">3,4</text><text x="205" y="78.5">4</text></g>
+<text x="232" y="78.5" fill="#5a6570">← packets on the 3 links at the same time (each step 3 s)</text>
+<line x1="40" y1="88" x2="400" y2="88" stroke="#8a939c"/><text x="40" y="86" fill="#8a939c" font-size="7">0</text><text x="392" y="86" fill="#8a939c" font-size="7">36 s</text>
+</g>
+</svg>
+<figcaption>12 Mbit over 3 links of 1 Mbit/s. Store-and-forward pays m/B on every link; packets keep all links busy at once.</figcaption>
+</figure>
+<div class="box exam"><h4>Lahore 2023 Q3b · 6 marks</h4>
+500 mbits from Sender to Receiver3 through Receiver1 and Receiver2, bandwidth 5 mbits/s. Figure: sender prepares 1, each of 3 hops = 5 travel + 1 handling (times on one clock: 1, 6, 7, 12, 13, 18, 19).<br>
+Latency = 1 + 3 × (5 + 1) = <b>19 s</b> (assume seconds). Transmission = 500 / 5 = <b>100 s</b>.<br>
+Pipelined (standard formula): 19 + 100 = <b>119 s</b>. If each receiver stores the whole message first: 19 + 3 × 100 = 319 s. Write the assumption and give the other result in one line.<br>
+Wrong: only 100 s (latency forgotten), only 19 s, or adding 6 + 12 + 18 (they are clock times, 19 is already the total).</div>
+
+<div class="recap"><h4>Last-minute recap</h4><ul class="tight">
+<li>S = T<sub>1</sub>/T<sub>p</sub>, E = S/p (already per processor, never divide by p again), cost = pT<sub>p</sub>, overhead = pT<sub>p</sub> − T<sub>1</sub>.</li>
+<li><b>Amdahl</b> S = 1/(f + (1 − f)/p), limit <b>1/f</b>; p = (1 − f)/(1/S − f); several parts S = 1/Σ(f<sub>i</sub>/s<sub>i</sub>). Fractions, not percent.</li>
+<li><b>Gustafson</b> S = s + (1 − s)p (s from the parallel run). Amdahl = fixed size, Gustafson = fixed time.</li>
+<li><b>Karp-Flatt</b> e = (1/S − 1/p)/(1 − 1/p). Constant e → serial code; <b>rising e → overhead</b>.</li>
+<li>CPU time = instr × CPI / clock. MIPS = instr/(CPU time × 10<sup>6</sup>). FLOPS = FP ops / CPU time. Use <b>CPU time</b> for processor ratings, <b>wall-clock</b> for speedup.</li>
+<li>Message time = <b>latency + size/bandwidth</b>; store-and-forward pays m/B on every link; k packets: (L + k − 1)·t.</li>
+</ul></div>
+
+</body>
+</html>

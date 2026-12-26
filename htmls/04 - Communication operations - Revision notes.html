@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>04 · Communication operations · Revision notes</title>
+<style>
+@page{size:A4;margin:12mm 12mm 13mm;@bottom-center{content:"PDC revision notes · Communication operations · page " counter(page);font:7.5pt "Helvetica Neue",Arial,sans-serif;color:#8a939c}}
+:root{--ink:#1c232b;--muted:#5a6570;--line:#d8dee5;--soft:#f4f6f9;--acc:#1f4e8c;--accbg:#edf3fb;--ok:#1a6e44;--okbg:#eaf6ef;--warn:#a3361f;--warnbg:#fcefeb;--gold:#8a5a00;--goldbg:#fff6e0;--sans:"Helvetica Neue",Helvetica,Arial,sans-serif;--mono:Menlo,"SF Mono",Consolas,monospace}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html{background:#fff}
+body{margin:0;color:var(--ink);font:9.4pt/1.42 Charter,"Iowan Old Style",Georgia,serif}
+h1,h2,h3,h4{font-family:var(--sans);line-height:1.2;break-after:avoid;margin:0}
+h1{font-size:18pt;letter-spacing:-.2px}
+.sub{font:9pt var(--sans);color:var(--muted);margin:3px 0 8px}
+h2{font-size:12pt;color:var(--acc);border-bottom:1.5px solid var(--acc);padding-bottom:2px;margin:12px 0 6px}
+h3{font-size:10pt;margin:8px 0 3px}
+p{margin:3px 0 5px}
+ul,ol{margin:2px 0 6px;padding-left:17px}li{margin:1px 0}
+code{font-family:var(--mono);font-size:.86em;background:var(--soft);padding:0 3px;border-radius:3px}
+pre{font:7.9pt/1.4 var(--mono);background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:6px 9px;margin:4px 0 7px;white-space:pre-wrap;break-inside:avoid}
+pre code{background:none;padding:0;font-size:1em}
+table{border-collapse:collapse;width:100%;margin:4px 0 8px;font-size:8.6pt;break-inside:avoid}
+th,td{border:1px solid var(--line);padding:3px 6px;text-align:left;vertical-align:top}
+th{background:var(--soft);font:700 8pt var(--sans);color:var(--muted)}
+td.c,th.c{text-align:center}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.box{border-radius:5px;padding:6px 10px;margin:6px 0;break-inside:avoid}
+.box h4{font-size:8.8pt;margin:0 0 3px;text-transform:uppercase;letter-spacing:.4px}
+.key{background:var(--accbg);border-left:4px solid var(--acc)}.key h4{color:var(--acc)}           /* definitions, core idea */
+.formula{background:var(--goldbg);border-left:4px solid var(--gold)}.formula h4{color:var(--gold)} /* formulas to memorise */
+.trap{background:var(--warnbg);border-left:4px solid var(--warn)}.trap h4{color:var(--warn)}     /* exam traps / common mistakes */
+.exam{background:var(--okbg);border-left:4px solid var(--ok)}.exam h4{color:var(--ok)}           /* how it is asked + model answer */
+.tag{display:inline-block;font:700 7.4pt var(--sans);padding:1px 6px;border-radius:3px;color:#fff;background:var(--acc);vertical-align:1px}
+.tag.pp{background:var(--ok)}
+.muted{color:var(--muted)}
+figure{margin:5px 0 7px;break-inside:avoid}figure svg{width:100%;height:auto;display:block}figcaption{font:7.8pt var(--sans);color:var(--muted);margin-top:2px}svg text{font-family:var(--sans)}
+.recap{border:1.5px solid var(--ink);border-radius:6px;padding:6px 11px;margin:10px 0 0;break-inside:avoid}.recap h4{font-size:9.5pt;margin-bottom:3px}
+@media screen{html{background:#e9edf1}body{max-width:860px;margin:24px auto;padding:30px 38px 50px;background:#fff;font-size:10.5pt;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,.08)}}
+@media screen and (max-width:700px){body{margin:0;padding:16px 13px;border-radius:0;box-shadow:none}.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<h1>04 · Communication operations and their cost</h1>
+<div class="sub">Revision notes · PDC (CS3006) · what to know, formulas, traps and how it is asked · past-paper tags are Lahore finals</div>
+
+<p>How a <b>group of processes moves data together</b> and <b>how long it takes</b> on a <b>ring</b>, <b>2-D mesh</b> and <b>hypercube</b>. Lahore 2025: Q5 + Q6 = 60 of 180 marks; 2026: Q1b–c. You must <b>trace an algorithm step by step</b>, <b>derive its cost</b>, or <b>pick the right operation</b>.</p>
+
+<h2>1 · Cost model and assumptions</h2>
+<div class="two">
+<div class="box formula"><h4>Cost of one message</h4>
+<p style="font-size:11pt;margin:2px 0 4px"><b>T = t<sub>s</sub> + t<sub>w</sub>·m</b></p>
+<ul>
+<li><b>t<sub>s</sub></b> = startup time, paid <b>once per message</b>.</li>
+<li><b>t<sub>w</sub></b> = time to send <b>one word</b>; <b>m</b> = words in the message.</li>
+<li><b>p</b> = number of nodes, all <b>logs base 2</b> (log 8 = 3).</li>
+<li>Messages sent <b>at the same time on different links count once</b>. So cost = (number of steps) × (cost of one step).</li>
+</ul>
+<p class="muted" style="font-size:8.3pt">Full cut-through: t<sub>s</sub> + l·t<sub>h</sub> + m·t<sub>w</sub> (l hops); the lecture drops the small l·t<sub>h</sub>.</p>
+</div>
+<div class="box key"><h4>Assumptions (lecture slide)</h4>
+<ul>
+<li><b>Cut-through routing</b>: time between any two nodes is the same, whatever the number of hops.</li>
+<li>Links are <b>bi-directional</b>.</li>
+<li><b>Single-port</b>: a node sends on one link and receives on one link at a time (it may send and receive at the same time).</li>
+<li><b>p = 2<sup>d</sup></b> nodes.</li>
+</ul>
+<p style="margin-top:3px"><b>Bit rule (hypercube):</b> my partner across dimension i is <code>my_id XOR 2^i</code> — flip bit i of my rank.</p>
+</div>
+</div>
+
+<h2>2 · The operations at a glance (and their MPI names)</h2>
+<table>
+<tr><th>Operation</th><th>Before → after</th><th>Dual (reverse)</th><th>MPI call</th></tr>
+<tr><td><b>One-to-all broadcast</b></td><td>root has M → <b>every</b> node has a copy of M</td><td>all-to-one reduction</td><td><code>MPI_Bcast</code></td></tr>
+<tr><td><b>All-to-one reduction</b></td><td>values of all nodes <b>combined</b> (sum, max…) at <b>one</b> node; size m</td><td>broadcast</td><td><code>MPI_Reduce</code></td></tr>
+<tr><td><b>Scatter</b> (1-to-all personalized)</td><td>root has p <b>different</b> pieces → node i has piece i</td><td>gather</td><td><code>MPI_Scatter</code></td></tr>
+<tr><td><b>Gather</b></td><td>node i has piece i → root has all p pieces (<b>not combined</b>)</td><td>scatter</td><td><code>MPI_Gather</code></td></tr>
+<tr><td><b>All-to-all broadcast</b></td><td>every node has its own M<sub>i</sub> → <b>every</b> node has all p messages</td><td>all-to-all reduction</td><td><code>MPI_Allgather</code></td></tr>
+<tr><td><b>All-reduce</b></td><td>like reduction, but <b>every</b> node gets the result</td><td>—</td><td><code>MPI_Allreduce</code></td></tr>
+<tr><td><b>Prefix sum (scan)</b></td><td>node k ends with n<sub>0</sub> + n<sub>1</sub> + … + n<sub>k</sub></td><td>—</td><td><code>MPI_Scan</code> (<code>MPI_Exscan</code>: own value left out)</td></tr>
+<tr><td><b>All-to-all personalized</b></td><td>every node sends a <b>different</b> piece to every other node (transpose)</td><td>itself</td><td><code>MPI_Alltoall</code></td></tr>
+</table>
+<div class="two">
+<div class="box key"><h4>Pick the operation: 3 questions</h4>
+<ol>
+<li>Does the data start at <b>one</b> node or at <b>all</b> nodes?</li>
+<li>Is it <b>combined</b> (added, max) or only <b>moved</b>?</li>
+<li>Who needs the result: <b>one</b> node, <b>all</b> nodes, or each node a <b>different part</b>?</li>
+</ol>
+<p>"Everyone needs the largest error" → all-reduce MAX. "Each process needs where its records start in a shared file" → exclusive scan.</p>
+</div>
+<div class="box key"><h4>How MPI collectives "know" who does what</h4>
+<ul>
+<li><b>Every process calls the same function</b>. There is <b>no source and no tag</b>.</li>
+<li>The <b>root</b> argument says who sends (Bcast, Scatter) or who receives (Reduce, Gather). No <code>if (rank==0)</code> is needed.</li>
+<li>The <b>rank</b> decides the piece: in Scatter/Gather block i belongs to rank i. Reduce/Allreduce work <b>element by element</b> on arrays.</li>
+</ul>
+</div>
+</div>
+
+<h2>3 · Master cost table (learn this)</h2>
+<table>
+<tr><th>Operation</th><th>Ring / linear array</th><th>Mesh √p × √p</th><th>Hypercube</th><th>Message size per step</th></tr>
+<tr><td>One-to-all broadcast, all-to-one reduction</td><td>(t<sub>s</sub>+t<sub>w</sub>m) log p</td><td>(t<sub>s</sub>+t<sub>w</sub>m) log p</td><td>(t<sub>s</sub>+t<sub>w</sub>m) log p</td><td>always m</td></tr>
+<tr><td>Scatter, gather</td><td colspan="3" class="c">t<sub>s</sub> log p + t<sub>w</sub>m(p−1) &nbsp;(m = size of <b>one piece</b>)</td><td>scatter halves mp/2 … m; gather doubles</td></tr>
+<tr><td>All-to-all broadcast, all-to-all reduction</td><td>(t<sub>s</sub>+t<sub>w</sub>m)(p−1)</td><td>2t<sub>s</sub>(√p−1) + t<sub>w</sub>m(p−1)</td><td>t<sub>s</sub> log p + t<sub>w</sub>m(p−1)</td><td>ring m; mesh m then √p·m; cube doubles m, 2m, … mp/2</td></tr>
+<tr><td>All-reduce</td><td colspan="2" class="c">Reduce + Bcast: 2(t<sub>s</sub>+t<sub>w</sub>m) log p</td><td>(t<sub>s</sub>+t<sub>w</sub>m) log p</td><td>always m (values are added)</td></tr>
+<tr><td>Prefix sum</td><td colspan="2" class="c">—</td><td>(t<sub>s</sub>+t<sub>w</sub>m) log p</td><td>always m</td></tr>
+<tr><td>All-to-all personalized</td><td>(t<sub>s</sub>+t<sub>w</sub>mp/2)(p−1)</td><td>(2t<sub>s</sub>+t<sub>w</sub>mp)(√p−1)</td><td>(t<sub>s</sub>+t<sub>w</sub>mp/2) log p <span class="muted">(lecture algorithm)</span><br>(t<sub>s</sub>+t<sub>w</sub>m)(p−1) <span class="muted">(pairwise exchange, optimal)</span></td><td>ring shrinks (p−1)m … m; cube always mp/2</td></tr>
+</table>
+<div class="box trap"><h4>Traps in the cost table</h4>
+<ul>
+<li>In scatter/gather <b>m is one piece</b>; the root starts with <b>mp</b> words. Data part m(p/2 + p/4 + … + 1) = <b>m(p−1)</b>, not m log p.</li>
+<li>The <b>t<sub>w</sub>m(p−1)</b> term of all-to-all broadcast is the <b>same on every network</b>: each node must receive p−1 messages. Networks differ only in the <b>t<sub>s</sub></b> part.</li>
+<li>Not a power of two: steps = <b>⌈log p⌉</b> (9 nodes need 4 steps, not 3).</li>
+<li>Naive all-to-all broadcast = p separate broadcasts = <b>p(t<sub>s</sub>+t<sub>w</sub>m) log p</b>. Much worse.</li>
+<li><b>Mini-example</b> p = 8, m = 50, t<sub>s</sub> = 100, t<sub>w</sub> = 2 (one message = 200): broadcast 3×200 = <b>600</b> (naive 1400); scatter 300 + 700 = <b>1000</b>; all-to-all bcast ring 7×200 = <b>1400</b>, cube 300 + 700 = <b>1000</b>; all-reduce Reduce+Bcast 1200 vs recursive doubling <b>600</b>.</li>
+</ul>
+</div>
+
+<h2>4 · One-to-all broadcast and all-to-one reduction</h2>
+<p><b>Naive:</b> the source sends to the other p−1 nodes one by one: <b>p−1 steps</b>, only one link busy → the network is <b>under-utilized</b>. <b>Recursive doubling:</b> every node that has the message also sends it, so the number of holders doubles 1, 2, 4, 8 → <b>log p steps</b>. Saving = (p−1) − log p steps.</p>
+<ul>
+<li><b>Ring / linear array:</b> first send <b>half the ring away</b> (0→4 on 8 nodes), then a quarter, then neighbours. Sending far first keeps messages of one step on <b>separate links</b> (no congestion).</li>
+<li><b>Mesh √p×√p:</b> phase 1 = broadcast along the source's <b>row</b> (log √p steps); phase 2 = every row node broadcasts down its <b>column</b>, all columns in parallel (log √p steps). Total log √p + log √p = <b>log p</b>.</li>
+<li><b>Hypercube:</b> <b>highest dimension first</b> (i = d−1 down to 0); same pattern as the ring, but every message uses a direct link.</li>
+<li><b>Reduction</b> = same steps <b>in reverse</b> (lowest dimension first); each receiver <b>combines</b> (+, max) before sending on. Same cost.</li>
+</ul>
+<figure style="width:88%;margin-left:auto;margin-right:auto"><svg viewBox="0 0 640 140" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c0560f"/></marker><marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f4e8c"/></marker></defs>
+<text x="75" y="8" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1c232b">Start</text>
+<text x="75" y="19" text-anchor="middle" font-size="8" fill="#5a6570">only node 0 has X</text>
+<line x1="18" y1="114" x2="80" y2="114" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="18" y1="114" x2="18" y2="64" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="18" y1="114" x2="52" y2="86" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="80" y1="114" x2="80" y2="64" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="80" y1="114" x2="114" y2="86" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="18" y1="64" x2="80" y2="64" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="18" y1="64" x2="52" y2="36" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="80" y1="64" x2="114" y2="36" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="52" y1="86" x2="114" y2="86" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="52" y1="86" x2="52" y2="36" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="114" y1="86" x2="114" y2="36" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="52" y1="36" x2="114" y2="36" stroke="#c3cad2" stroke-width="1.2"/>
+<circle cx="18" cy="114" r="8.5" fill="#cfe9da" stroke="#1a6e44" stroke-width="1.2"/>
+<text x="18" y="117" text-anchor="middle" font-size="8.5" font-weight="700">0</text>
+<circle cx="80" cy="114" r="8.5" fill="#ffffff" stroke="#9aa4ae" stroke-width="1.2"/>
+<text x="80" y="117" text-anchor="middle" font-size="8.5" font-weight="700">1</text>
+<circle cx="18" cy="64" r="8.5" fill="#ffffff" stroke="#9aa4ae" stroke-width="1.2"/>
+<text x="18" y="67" text-anchor="middle" font-size="8.5" font-weight="700">2</text>
+<circle cx="80" cy="64" r="8.5" fill="#ffffff" stroke="#9aa4ae" stroke-width="1.2"/>
+<text x="80" y="67" text-anchor="middle" font-size="8.5" font-weight="700">3</text>
+<circle cx="52" cy="86" r="8.5" fill="#ffffff" stroke="#9aa4ae" stroke-width="1.2"/>
+<text x="52" y="89" text-anchor="middle" font-size="8.5" font-weight="700">4</text>
+<circle cx="114" cy="86" r="8.5" fill="#ffffff" stroke="#9aa4ae" stroke-width="1.2"/>
+<text x="114" y="89" text-anchor="middle" font-size="8.5" font-weight="700">5</text>
+<circle cx="52" cy="36" r="8.5" fill="#ffffff" stroke="#9aa4ae" stroke-width="1.2"/>
+<text x="52" y="39" text-anchor="middle" font-size="8.5" font-weight="700">6</text>
+<circle cx="114" cy="36" r="8.5" fill="#ffffff" stroke="#9aa4ae" stroke-width="1.2"/>
+<text x="114" y="39" text-anchor="middle" font-size="8.5" font-weight="700">7</text>
+<text x="235" y="8" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1c232b">Step 1 · i = 2 (bit 2)</text>
+<text x="235" y="19" text-anchor="middle" font-size="8" fill="#5a6570">0→4</text>
+<line x1="178" y1="114" x2="240" y2="114" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="178" y1="114" x2="178" y2="64" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="178" y1="114" x2="212" y2="86" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="240" y1="114" x2="240" y2="64" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="240" y1="114" x2="274" y2="86" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="178" y1="64" x2="240" y2="64" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="178" y1="64" x2="212" y2="36" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="240" y1="64" x2="274" y2="36" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="212" y1="86" x2="274" y2="86" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="212" y1="86" x2="212" y2="36" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="274" y1="86" x2="274" y2="36" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="212" y1="36" x2="274" y2="36" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="184.9" y1="108.3" x2="205.1" y2="91.7" stroke="#c0560f" stroke-width="2.2" marker-end="url(#ah)"/>
+<circle cx="178" cy="114" r="8.5" fill="#cfe9da" stroke="#1a6e44" stroke-width="1.2"/>
+<text x="178" y="117" text-anchor="middle" font-size="8.5" font-weight="700">0</text>
+<circle cx="240" cy="114" r="8.5" fill="#ffffff" stroke="#9aa4ae" stroke-width="1.2"/>
+<text x="240" y="117" text-anchor="middle" font-size="8.5" font-weight="700">1</text>
+<circle cx="178" cy="64" r="8.5" fill="#ffffff" stroke="#9aa4ae" stroke-width="1.2"/>
+<text x="178" y="67" text-anchor="middle" font-size="8.5" font-weight="700">2</text>
+<circle cx="240" cy="64" r="8.5" fill="#ffffff" stroke="#9aa4ae" stroke-width="1.2"/>
+<text x="240" y="67" text-anchor="middle" font-size="8.5" font-weight="700">3</text>
+<circle cx="212" cy="86" r="8.5" fill="#fbd9b8" stroke="#c0560f" stroke-width="1.2"/>
+<text x="212" y="89" text-anchor="middle" font-size="8.5" font-weight="700">4</text>
+<circle cx="274" cy="86" r="8.5" fill="#ffffff" stroke="#9aa4ae" stroke-width="1.2"/>
+<text x="274" y="89" text-anchor="middle" font-size="8.5" font-weight="700">5</text>
+<circle cx="212" cy="36" r="8.5" fill="#ffffff" stroke="#9aa4ae" stroke-width="1.2"/>
+<text x="212" y="39" text-anchor="middle" font-size="8.5" font-weight="700">6</text>
+<circle cx="274" cy="36" r="8.5" fill="#ffffff" stroke="#9aa4ae" stroke-width="1.2"/>
+<text x="274" y="39" text-anchor="middle" font-size="8.5" font-weight="700">7</text>
+<text x="395" y="8" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1c232b">Step 2 · i = 1 (bit 1)</text>
+<text x="395" y="19" text-anchor="middle" font-size="8" fill="#5a6570">0→2, 4→6</text>
+<line x1="338" y1="114" x2="400" y2="114" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="338" y1="114" x2="338" y2="64" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="338" y1="114" x2="372" y2="86" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="400" y1="114" x2="400" y2="64" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="400" y1="114" x2="434" y2="86" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="338" y1="64" x2="400" y2="64" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="338" y1="64" x2="372" y2="36" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="400" y1="64" x2="434" y2="36" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="372" y1="86" x2="434" y2="86" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="372" y1="86" x2="372" y2="36" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="434" y1="86" x2="434" y2="36" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="372" y1="36" x2="434" y2="36" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="338.0" y1="105.0" x2="338.0" y2="73.0" stroke="#c0560f" stroke-width="2.2" marker-end="url(#ah)"/>
+<line x1="372.0" y1="77.0" x2="372.0" y2="45.0" stroke="#c0560f" stroke-width="2.2" marker-end="url(#ah)"/>
+<circle cx="338" cy="114" r="8.5" fill="#cfe9da" stroke="#1a6e44" stroke-width="1.2"/>
+<text x="338" y="117" text-anchor="middle" font-size="8.5" font-weight="700">0</text>
+<circle cx="400" cy="114" r="8.5" fill="#ffffff" stroke="#9aa4ae" stroke-width="1.2"/>
+<text x="400" y="117" text-anchor="middle" font-size="8.5" font-weight="700">1</text>
+<circle cx="338" cy="64" r="8.5" fill="#fbd9b8" stroke="#c0560f" stroke-width="1.2"/>
+<text x="338" y="67" text-anchor="middle" font-size="8.5" font-weight="700">2</text>
+<circle cx="400" cy="64" r="8.5" fill="#ffffff" stroke="#9aa4ae" stroke-width="1.2"/>
+<text x="400" y="67" text-anchor="middle" font-size="8.5" font-weight="700">3</text>
+<circle cx="372" cy="86" r="8.5" fill="#cfe9da" stroke="#1a6e44" stroke-width="1.2"/>
+<text x="372" y="89" text-anchor="middle" font-size="8.5" font-weight="700">4</text>
+<circle cx="434" cy="86" r="8.5" fill="#ffffff" stroke="#9aa4ae" stroke-width="1.2"/>
+<text x="434" y="89" text-anchor="middle" font-size="8.5" font-weight="700">5</text>
+<circle cx="372" cy="36" r="8.5" fill="#fbd9b8" stroke="#c0560f" stroke-width="1.2"/>
+<text x="372" y="39" text-anchor="middle" font-size="8.5" font-weight="700">6</text>
+<circle cx="434" cy="36" r="8.5" fill="#ffffff" stroke="#9aa4ae" stroke-width="1.2"/>
+<text x="434" y="39" text-anchor="middle" font-size="8.5" font-weight="700">7</text>
+<text x="555" y="8" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1c232b">Step 3 · i = 0 (bit 0)</text>
+<text x="555" y="19" text-anchor="middle" font-size="8" fill="#5a6570">0→1, 2→3, 4→5, 6→7</text>
+<line x1="498" y1="114" x2="560" y2="114" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="498" y1="114" x2="498" y2="64" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="498" y1="114" x2="532" y2="86" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="560" y1="114" x2="560" y2="64" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="560" y1="114" x2="594" y2="86" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="498" y1="64" x2="560" y2="64" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="498" y1="64" x2="532" y2="36" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="560" y1="64" x2="594" y2="36" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="532" y1="86" x2="594" y2="86" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="532" y1="86" x2="532" y2="36" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="594" y1="86" x2="594" y2="36" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="532" y1="36" x2="594" y2="36" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="507.0" y1="114.0" x2="551.0" y2="114.0" stroke="#c0560f" stroke-width="2.2" marker-end="url(#ah)"/>
+<line x1="507.0" y1="64.0" x2="551.0" y2="64.0" stroke="#c0560f" stroke-width="2.2" marker-end="url(#ah)"/>
+<line x1="541.0" y1="86.0" x2="585.0" y2="86.0" stroke="#c0560f" stroke-width="2.2" marker-end="url(#ah)"/>
+<line x1="541.0" y1="36.0" x2="585.0" y2="36.0" stroke="#c0560f" stroke-width="2.2" marker-end="url(#ah)"/>
+<circle cx="498" cy="114" r="8.5" fill="#cfe9da" stroke="#1a6e44" stroke-width="1.2"/>
+<text x="498" y="117" text-anchor="middle" font-size="8.5" font-weight="700">0</text>
+<circle cx="560" cy="114" r="8.5" fill="#fbd9b8" stroke="#c0560f" stroke-width="1.2"/>
+<text x="560" y="117" text-anchor="middle" font-size="8.5" font-weight="700">1</text>
+<circle cx="498" cy="64" r="8.5" fill="#cfe9da" stroke="#1a6e44" stroke-width="1.2"/>
+<text x="498" y="67" text-anchor="middle" font-size="8.5" font-weight="700">2</text>
+<circle cx="560" cy="64" r="8.5" fill="#fbd9b8" stroke="#c0560f" stroke-width="1.2"/>
+<text x="560" y="67" text-anchor="middle" font-size="8.5" font-weight="700">3</text>
+<circle cx="532" cy="86" r="8.5" fill="#cfe9da" stroke="#1a6e44" stroke-width="1.2"/>
+<text x="532" y="89" text-anchor="middle" font-size="8.5" font-weight="700">4</text>
+<circle cx="594" cy="86" r="8.5" fill="#fbd9b8" stroke="#c0560f" stroke-width="1.2"/>
+<text x="594" y="89" text-anchor="middle" font-size="8.5" font-weight="700">5</text>
+<circle cx="532" cy="36" r="8.5" fill="#cfe9da" stroke="#1a6e44" stroke-width="1.2"/>
+<text x="532" y="39" text-anchor="middle" font-size="8.5" font-weight="700">6</text>
+<circle cx="594" cy="36" r="8.5" fill="#fbd9b8" stroke="#c0560f" stroke-width="1.2"/>
+<text x="594" y="39" text-anchor="middle" font-size="8.5" font-weight="700">7</text>
+</svg><figcaption>Broadcast from node 0 on an 8-node hypercube. Green = already has X, orange = receives in this step. 3 = log 8 steps, each m words → cost 3(t<sub>s</sub> + t<sub>w</sub>m).</figcaption></figure>
+<figure style="width:76%;margin-left:auto;margin-right:auto"><svg viewBox="0 0 640 150" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c0560f"/></marker><marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f4e8c"/></marker></defs>
+<text x="80" y="9" text-anchor="middle" font-size="9.5" font-weight="700">Step 1</text>
+<text x="80" y="20" text-anchor="middle" font-size="8" fill="#5a6570">0→2</text>
+<line x1="32" y1="36" x2="64" y2="36" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="32" y1="36" x2="32" y2="70" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="64" y1="36" x2="96" y2="36" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="64" y1="36" x2="64" y2="70" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="96" y1="36" x2="128" y2="36" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="96" y1="36" x2="96" y2="70" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="128" y1="36" x2="128" y2="70" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="32" y1="70" x2="64" y2="70" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="32" y1="70" x2="32" y2="104" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="64" y1="70" x2="96" y2="70" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="64" y1="70" x2="64" y2="104" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="96" y1="70" x2="128" y2="70" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="96" y1="70" x2="96" y2="104" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="128" y1="70" x2="128" y2="104" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="32" y1="104" x2="64" y2="104" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="32" y1="104" x2="32" y2="138" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="64" y1="104" x2="96" y2="104" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="64" y1="104" x2="64" y2="138" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="96" y1="104" x2="128" y2="104" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="96" y1="104" x2="96" y2="138" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="128" y1="104" x2="128" y2="138" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="32" y1="138" x2="64" y2="138" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="64" y1="138" x2="96" y2="138" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="96" y1="138" x2="128" y2="138" stroke="#c3cad2" stroke-width="1.2"/>
+<path d="M38,32 Q64.0,20.0 90,32" fill="none" stroke="#c0560f" stroke-width="2" marker-end="url(#ah)"/>
+<circle cx="32" cy="36" r="8" fill="#cfe9da" stroke="#1a6e44" stroke-width="1.1"/>
+<text x="32" y="39" text-anchor="middle" font-size="7.5" font-weight="700">0</text>
+<circle cx="64" cy="36" r="8" fill="#ffffff" stroke="#9aa4ae" stroke-width="1.1"/>
+<text x="64" y="39" text-anchor="middle" font-size="7.5" font-weight="700">1</text>
+<circle cx="96" cy="36" r="8" fill="#fbd9b8" stroke="#c0560f" stroke-width="1.1"/>
+<text x="96" y="39" text-anchor="middle" font-size="7.5" font-weight="700">2</text>
+<circle cx="128" cy="36" r="8" fill="#ffffff" stroke="#9aa4ae" stroke-width="1.1"/>
+<text x="128" y="39" text-anchor="middle" font-size="7.5" font-weight="700">3</text>
+<circle cx="32" cy="70" r="8" fill="#ffffff" stroke="#9aa4ae" stroke-width="1.1"/>
+<text x="32" y="73" text-anchor="middle" font-size="7.5" font-weight="700">4</text>
+<circle cx="64" cy="70" r="8" fill="#ffffff" stroke="#9aa4ae" stroke-width="1.1"/>
+<text x="64" y="73" text-anchor="middle" font-size="7.5" font-weight="700">5</text>
+<circle cx="96" cy="70" r="8" fill="#ffffff" stroke="#9aa4ae" stroke-width="1.1"/>
+<text x="96" y="73" text-anchor="middle" font-size="7.5" font-weight="700">6</text>
+<circle cx="128" cy="70" r="8" fill="#ffffff" stroke="#9aa4ae" stroke-width="1.1"/>
+<text x="128" y="73" text-anchor="middle" font-size="7.5" font-weight="700">7</text>
+<circle cx="32" cy="104" r="8" fill="#ffffff" stroke="#9aa4ae" stroke-width="1.1"/>
+<text x="32" y="107" text-anchor="middle" font-size="7.5" font-weight="700">8</text>
+<circle cx="64" cy="104" r="8" fill="#ffffff" stroke="#9aa4ae" stroke-width="1.1"/>
+<text x="64" y="107" text-anchor="middle" font-size="7.5" font-weight="700">9</text>
+<circle cx="96" cy="104" r="8" fill="#ffffff" stroke="#9aa4ae" stroke-width="1.1"/>
+<text x="96" y="107" text-anchor="middle" font-size="7.5" font-weight="700">10</text>
+<circle cx="128" cy="104" r="8" fill="#ffffff" stroke="#9aa4ae" stroke-width="1.1"/>
+<text x="128" y="107" text-anchor="middle" font-size="7.5" font-weight="700">11</text>
+<circle cx="32" cy="138" r="8" fill="#ffffff" stroke="#9aa4ae" stroke-width="1.1"/>
+<text x="32" y="141" text-anchor="middle" font-size="7.5" font-weight="700">12</text>
+<circle cx="64" cy="138" r="8" fill="#ffffff" stroke="#9aa4ae" stroke-width="1.1"/>
+<text x="64" y="141" text-anchor="middle" font-size="7.5" font-weight="700">13</text>
+<circle cx="96" cy="138" r="8" fill="#ffffff" stroke="#9aa4ae" stroke-width="1.1"/>
+<text x="96" y="141" text-anchor="middle" font-size="7.5" font-weight="700">14</text>
+<circle cx="128" cy="138" r="8" fill="#ffffff" stroke="#9aa4ae" stroke-width="1.1"/>
+<text x="128" y="141" text-anchor="middle" font-size="7.5" font-weight="700">15</text>
+<text x="240" y="9" text-anchor="middle" font-size="9.5" font-weight="700">Step 2</text>
+<text x="240" y="20" text-anchor="middle" font-size="8" fill="#5a6570">0→1, 2→3</text>
+<line x1="192" y1="36" x2="224" y2="36" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="192" y1="36" x2="192" y2="70" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="224" y1="36" x2="256" y2="36" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="224" y1="36" x2="224" y2="70" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="256" y1="36" x2="288" y2="36" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="256" y1="36" x2="256" y2="70" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="288" y1="36" x2="288" y2="70" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="192" y1="70" x2="224" y2="70" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="192" y1="70" x2="192" y2="104" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="224" y1="70" x2="256" y2="70" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="224" y1="70" x2="224" y2="104" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="256" y1="70" x2="288" y2="70" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="256" y1="70" x2="256" y2="104" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="288" y1="70" x2="288" y2="104" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="192" y1="104" x2="224" y2="104" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="192" y1="104" x2="192" y2="138" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="224" y1="104" x2="256" y2="104" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="224" y1="104" x2="224" y2="138" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="256" y1="104" x2="288" y2="104" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="256" y1="104" x2="256" y2="138" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="288" y1="104" x2="288" y2="138" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="192" y1="138" x2="224" y2="138" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="224" y1="138" x2="256" y2="138" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="256" y1="138" x2="288" y2="138" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="200.0" y1="36.0" x2="216.0" y2="36.0" stroke="#c0560f" stroke-width="2" marker-end="url(#ah)"/>
+<line x1="264.0" y1="36.0" x2="280.0" y2="36.0" stroke="#c0560f" stroke-width="2" marker-end="url(#ah)"/>
+<circle cx="192" cy="36" r="8" fill="#cfe9da" stroke="#1a6e44" stroke-width="1.1"/>
+<text x="192" y="39" text-anchor="middle" font-size="7.5" font-weight="700">0</text>
+<circle cx="224" cy="36" r="8" fill="#fbd9b8" stroke="#c0560f" stroke-width="1.1"/>
+<text x="224" y="39" text-anchor="middle" font-size="7.5" font-weight="700">1</text>
+<circle cx="256" cy="36" r="8" fill="#cfe9da" stroke="#1a6e44" stroke-width="1.1"/>
+<text x="256" y="39" text-anchor="middle" font-size="7.5" font-weight="700">2</text>
+<circle cx="288" cy="36" r="8" fill="#fbd9b8" stroke="#c0560f" stroke-width="1.1"/>
+<text x="288" y="39" text-anchor="middle" font-size="7.5" font-weight="700">3</text>
+<circle cx="192" cy="70" r="8" fill="#ffffff" stroke="#9aa4ae" stroke-width="1.1"/>
+<text x="192" y="73" text-anchor="middle" font-size="7.5" font-weight="700">4</text>
+<circle cx="224" cy="70" r="8" fill="#ffffff" stroke="#9aa4ae" stroke-width="1.1"/>
+<text x="224" y="73" text-anchor="middle" font-size="7.5" font-weight="700">5</text>
+<circle cx="256" cy="70" r="8" fill="#ffffff" stroke="#9aa4ae" stroke-width="1.1"/>
+<text x="256" y="73" text-anchor="middle" font-size="7.5" font-weight="700">6</text>
+<circle cx="288" cy="70" r="8" fill="#ffffff" stroke="#9aa4ae" stroke-width="1.1"/>
+<text x="288" y="73" text-anchor="middle" font-size="7.5" font-weight="700">7</text>
+<circle cx="192" cy="104" r="8" fill="#ffffff" stroke="#9aa4ae" stroke-width="1.1"/>
+<text x="192" y="107" text-anchor="middle" font-size="7.5" font-weight="700">8</text>
+<circle cx="224" cy="104" r="8" fill="#ffffff" stroke="#9aa4ae" stroke-width="1.1"/>
+<text x="224" y="107" text-anchor="middle" font-size="7.5" font-weight="700">9</text>
+<circle cx="256" cy="104" r="8" fill="#ffffff" stroke="#9aa4ae" stroke-width="1.1"/>
+<text x="256" y="107" text-anchor="middle" font-size="7.5" font-weight="700">10</text>
+<circle cx="288" cy="104" r="8" fill="#ffffff" stroke="#9aa4ae" stroke-width="1.1"/>
+<text x="288" y="107" text-anchor="middle" font-size="7.5" font-weight="700">11</text>
+<circle cx="192" cy="138" r="8" fill="#ffffff" stroke="#9aa4ae" stroke-width="1.1"/>
+<text x="192" y="141" text-anchor="middle" font-size="7.5" font-weight="700">12</text>
+<circle cx="224" cy="138" r="8" fill="#ffffff" stroke="#9aa4ae" stroke-width="1.1"/>
+<text x="224" y="141" text-anchor="middle" font-size="7.5" font-weight="700">13</text>
+<circle cx="256" cy="138" r="8" fill="#ffffff" stroke="#9aa4ae" stroke-width="1.1"/>
+<text x="256" y="141" text-anchor="middle" font-size="7.5" font-weight="700">14</text>
+<circle cx="288" cy="138" r="8" fill="#ffffff" stroke="#9aa4ae" stroke-width="1.1"/>
+<text x="288" y="141" text-anchor="middle" font-size="7.5" font-weight="700">15</text>
+<text x="400" y="9" text-anchor="middle" font-size="9.5" font-weight="700">Step 3</text>
+<text x="400" y="20" text-anchor="middle" font-size="8" fill="#5a6570">j→j+8 (row 0 → row 2)</text>
+<line x1="352" y1="36" x2="384" y2="36" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="352" y1="36" x2="352" y2="70" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="384" y1="36" x2="416" y2="36" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="384" y1="36" x2="384" y2="70" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="416" y1="36" x2="448" y2="36" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="416" y1="36" x2="416" y2="70" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="448" y1="36" x2="448" y2="70" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="352" y1="70" x2="384" y2="70" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="352" y1="70" x2="352" y2="104" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="384" y1="70" x2="416" y2="70" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="384" y1="70" x2="384" y2="104" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="416" y1="70" x2="448" y2="70" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="416" y1="70" x2="416" y2="104" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="448" y1="70" x2="448" y2="104" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="352" y1="104" x2="384" y2="104" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="352" y1="104" x2="352" y2="138" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="384" y1="104" x2="416" y2="104" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="384" y1="104" x2="384" y2="138" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="416" y1="104" x2="448" y2="104" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="416" y1="104" x2="416" y2="138" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="448" y1="104" x2="448" y2="138" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="352" y1="138" x2="384" y2="138" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="384" y1="138" x2="416" y2="138" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="416" y1="138" x2="448" y2="138" stroke="#c3cad2" stroke-width="1.2"/>
+<path d="M356,42 Q366.0,70.0 356,97" fill="none" stroke="#c0560f" stroke-width="2" marker-end="url(#ah)"/>
+<path d="M388,42 Q398.0,70.0 388,97" fill="none" stroke="#c0560f" stroke-width="2" marker-end="url(#ah)"/>
+<path d="M420,42 Q430.0,70.0 420,97" fill="none" stroke="#c0560f" stroke-width="2" marker-end="url(#ah)"/>
+<path d="M452,42 Q462.0,70.0 452,97" fill="none" stroke="#c0560f" stroke-width="2" marker-end="url(#ah)"/>
+<circle cx="352" cy="36" r="8" fill="#cfe9da" stroke="#1a6e44" stroke-width="1.1"/>
+<text x="352" y="39" text-anchor="middle" font-size="7.5" font-weight="700">0</text>
+<circle cx="384" cy="36" r="8" fill="#cfe9da" stroke="#1a6e44" stroke-width="1.1"/>
+<text x="384" y="39" text-anchor="middle" font-size="7.5" font-weight="700">1</text>
+<circle cx="416" cy="36" r="8" fill="#cfe9da" stroke="#1a6e44" stroke-width="1.1"/>
+<text x="416" y="39" text-anchor="middle" font-size="7.5" font-weight="700">2</text>
+<circle cx="448" cy="36" r="8" fill="#cfe9da" stroke="#1a6e44" stroke-width="1.1"/>
+<text x="448" y="39" text-anchor="middle" font-size="7.5" font-weight="700">3</text>
+<circle cx="352" cy="70" r="8" fill="#ffffff" stroke="#9aa4ae" stroke-width="1.1"/>
+<text x="352" y="73" text-anchor="middle" font-size="7.5" font-weight="700">4</text>
+<circle cx="384" cy="70" r="8" fill="#ffffff" stroke="#9aa4ae" stroke-width="1.1"/>
+<text x="384" y="73" text-anchor="middle" font-size="7.5" font-weight="700">5</text>
+<circle cx="416" cy="70" r="8" fill="#ffffff" stroke="#9aa4ae" stroke-width="1.1"/>
+<text x="416" y="73" text-anchor="middle" font-size="7.5" font-weight="700">6</text>
+<circle cx="448" cy="70" r="8" fill="#ffffff" stroke="#9aa4ae" stroke-width="1.1"/>
+<text x="448" y="73" text-anchor="middle" font-size="7.5" font-weight="700">7</text>
+<circle cx="352" cy="104" r="8" fill="#fbd9b8" stroke="#c0560f" stroke-width="1.1"/>
+<text x="352" y="107" text-anchor="middle" font-size="7.5" font-weight="700">8</text>
+<circle cx="384" cy="104" r="8" fill="#fbd9b8" stroke="#c0560f" stroke-width="1.1"/>
+<text x="384" y="107" text-anchor="middle" font-size="7.5" font-weight="700">9</text>
+<circle cx="416" cy="104" r="8" fill="#fbd9b8" stroke="#c0560f" stroke-width="1.1"/>
+<text x="416" y="107" text-anchor="middle" font-size="7.5" font-weight="700">10</text>
+<circle cx="448" cy="104" r="8" fill="#fbd9b8" stroke="#c0560f" stroke-width="1.1"/>
+<text x="448" y="107" text-anchor="middle" font-size="7.5" font-weight="700">11</text>
+<circle cx="352" cy="138" r="8" fill="#ffffff" stroke="#9aa4ae" stroke-width="1.1"/>
+<text x="352" y="141" text-anchor="middle" font-size="7.5" font-weight="700">12</text>
+<circle cx="384" cy="138" r="8" fill="#ffffff" stroke="#9aa4ae" stroke-width="1.1"/>
+<text x="384" y="141" text-anchor="middle" font-size="7.5" font-weight="700">13</text>
+<circle cx="416" cy="138" r="8" fill="#ffffff" stroke="#9aa4ae" stroke-width="1.1"/>
+<text x="416" y="141" text-anchor="middle" font-size="7.5" font-weight="700">14</text>
+<circle cx="448" cy="138" r="8" fill="#ffffff" stroke="#9aa4ae" stroke-width="1.1"/>
+<text x="448" y="141" text-anchor="middle" font-size="7.5" font-weight="700">15</text>
+<text x="560" y="9" text-anchor="middle" font-size="9.5" font-weight="700">Step 4</text>
+<text x="560" y="20" text-anchor="middle" font-size="8" fill="#5a6570">j→j+4, j+8→j+12</text>
+<line x1="512" y1="36" x2="544" y2="36" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="512" y1="36" x2="512" y2="70" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="544" y1="36" x2="576" y2="36" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="544" y1="36" x2="544" y2="70" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="576" y1="36" x2="608" y2="36" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="576" y1="36" x2="576" y2="70" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="608" y1="36" x2="608" y2="70" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="512" y1="70" x2="544" y2="70" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="512" y1="70" x2="512" y2="104" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="544" y1="70" x2="576" y2="70" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="544" y1="70" x2="544" y2="104" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="576" y1="70" x2="608" y2="70" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="576" y1="70" x2="576" y2="104" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="608" y1="70" x2="608" y2="104" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="512" y1="104" x2="544" y2="104" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="512" y1="104" x2="512" y2="138" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="544" y1="104" x2="576" y2="104" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="544" y1="104" x2="544" y2="138" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="576" y1="104" x2="608" y2="104" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="576" y1="104" x2="576" y2="138" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="608" y1="104" x2="608" y2="138" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="512" y1="138" x2="544" y2="138" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="544" y1="138" x2="576" y2="138" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="576" y1="138" x2="608" y2="138" stroke="#c3cad2" stroke-width="1.2"/>
+<line x1="512.0" y1="44.0" x2="512.0" y2="62.0" stroke="#c0560f" stroke-width="2" marker-end="url(#ah)"/>
+<line x1="544.0" y1="44.0" x2="544.0" y2="62.0" stroke="#c0560f" stroke-width="2" marker-end="url(#ah)"/>
+<line x1="576.0" y1="44.0" x2="576.0" y2="62.0" stroke="#c0560f" stroke-width="2" marker-end="url(#ah)"/>
+<line x1="608.0" y1="44.0" x2="608.0" y2="62.0" stroke="#c0560f" stroke-width="2" marker-end="url(#ah)"/>
+<line x1="512.0" y1="112.0" x2="512.0" y2="130.0" stroke="#c0560f" stroke-width="2" marker-end="url(#ah)"/>
+<line x1="544.0" y1="112.0" x2="544.0" y2="130.0" stroke="#c0560f" stroke-width="2" marker-end="url(#ah)"/>
+<line x1="576.0" y1="112.0" x2="576.0" y2="130.0" stroke="#c0560f" stroke-width="2" marker-end="url(#ah)"/>
+<line x1="608.0" y1="112.0" x2="608.0" y2="130.0" stroke="#c0560f" stroke-width="2" marker-end="url(#ah)"/>
+<circle cx="512" cy="36" r="8" fill="#cfe9da" stroke="#1a6e44" stroke-width="1.1"/>
+<text x="512" y="39" text-anchor="middle" font-size="7.5" font-weight="700">0</text>
+<circle cx="544" cy="36" r="8" fill="#cfe9da" stroke="#1a6e44" stroke-width="1.1"/>
+<text x="544" y="39" text-anchor="middle" font-size="7.5" font-weight="700">1</text>
+<circle cx="576" cy="36" r="8" fill="#cfe9da" stroke="#1a6e44" stroke-width="1.1"/>
+<text x="576" y="39" text-anchor="middle" font-size="7.5" font-weight="700">2</text>
+<circle cx="608" cy="36" r="8" fill="#cfe9da" stroke="#1a6e44" stroke-width="1.1"/>
+<text x="608" y="39" text-anchor="middle" font-size="7.5" font-weight="700">3</text>
+<circle cx="512" cy="70" r="8" fill="#fbd9b8" stroke="#c0560f" stroke-width="1.1"/>
+<text x="512" y="73" text-anchor="middle" font-size="7.5" font-weight="700">4</text>
+<circle cx="544" cy="70" r="8" fill="#fbd9b8" stroke="#c0560f" stroke-width="1.1"/>
+<text x="544" y="73" text-anchor="middle" font-size="7.5" font-weight="700">5</text>
+<circle cx="576" cy="70" r="8" fill="#fbd9b8" stroke="#c0560f" stroke-width="1.1"/>
+<text x="576" y="73" text-anchor="middle" font-size="7.5" font-weight="700">6</text>
+<circle cx="608" cy="70" r="8" fill="#fbd9b8" stroke="#c0560f" stroke-width="1.1"/>
+<text x="608" y="73" text-anchor="middle" font-size="7.5" font-weight="700">7</text>
+<circle cx="512" cy="104" r="8" fill="#cfe9da" stroke="#1a6e44" stroke-width="1.1"/>
+<text x="512" y="107" text-anchor="middle" font-size="7.5" font-weight="700">8</text>
+<circle cx="544" cy="104" r="8" fill="#cfe9da" stroke="#1a6e44" stroke-width="1.1"/>
+<text x="544" y="107" text-anchor="middle" font-size="7.5" font-weight="700">9</text>
+<circle cx="576" cy="104" r="8" fill="#cfe9da" stroke="#1a6e44" stroke-width="1.1"/>
+<text x="576" y="107" text-anchor="middle" font-size="7.5" font-weight="700">10</text>
+<circle cx="608" cy="104" r="8" fill="#cfe9da" stroke="#1a6e44" stroke-width="1.1"/>
+<text x="608" y="107" text-anchor="middle" font-size="7.5" font-weight="700">11</text>
+<circle cx="512" cy="138" r="8" fill="#fbd9b8" stroke="#c0560f" stroke-width="1.1"/>
+<text x="512" y="141" text-anchor="middle" font-size="7.5" font-weight="700">12</text>
+<circle cx="544" cy="138" r="8" fill="#fbd9b8" stroke="#c0560f" stroke-width="1.1"/>
+<text x="544" y="141" text-anchor="middle" font-size="7.5" font-weight="700">13</text>
+<circle cx="576" cy="138" r="8" fill="#fbd9b8" stroke="#c0560f" stroke-width="1.1"/>
+<text x="576" y="141" text-anchor="middle" font-size="7.5" font-weight="700">14</text>
+<circle cx="608" cy="138" r="8" fill="#fbd9b8" stroke="#c0560f" stroke-width="1.1"/>
+<text x="608" y="141" text-anchor="middle" font-size="7.5" font-weight="700">15</text>
+</svg><figcaption>Broadcast from node 0 on a 4×4 mesh without wraparound (Lahore 2022 Q5c). Steps 1–2 fill row 0 (far first: 0→2), steps 3–4 fill all columns in parallel. Cost 4(t<sub>s</sub> + t<sub>w</sub>m), naive 15(t<sub>s</sub> + t<sub>w</sub>m).</figcaption></figure>
+
+<div class="two">
+<div>
+<pre><code> 1 procedure ONE_TO_ALL_BC(d, my_id, X)
+ 3   mask := 2^d - 1       /* all d bits 1 */
+ 4   for i := d-1 downto 0 do  /* high first */
+ 5     mask := mask XOR 2^i    /* clear bit i */
+ 6     if (my_id AND mask) = 0 then
+ 7       if (my_id AND 2^i) = 0 then
+ 8         dest := my_id XOR 2^i
+ 9         send X to dest
+10       else
+11         source := my_id XOR 2^i
+12         receive X from source</code></pre>
+</div>
+<div>
+<p><b>How to trace it:</b> write ranks in binary with d bits. For each i (downto): a node <b>takes part</b> only if its lowest i bits are 0 (line 6). If <b>bit i = 0 it sends</b>, if <b>bit i = 1 it receives</b>; partner = flip bit i.</p>
+<p><b>4-node ring, source 0</b> (2025 Q6a): d = 2, mask = 11. i = 1: mask = 01 → nodes 0, 2 take part, <b>0 → 2</b>. i = 0: mask = 00 → all take part, <b>0 → 1 and 2 → 3</b>. Cost 2(t<sub>s</sub>+t<sub>w</sub>m).</p>
+<p><b>p not a power of 2</b> (2025 Q6b): pass p; line 3: <b>d := ⌈log<sub>2</sub> p⌉</b>; line 9: <b>if dest &lt; p then send</b>. Receivers need no check (source = my_id − 2<sup>i</sup> &lt; p). 6 nodes: 0→4; 0→2 (4→6 skipped); 0→1, 2→3, 4→5.</p>
+<p><b>Source s ≠ 0:</b> use virtual rank <b>v = my_id XOR s</b>; real partner = (v XOR 2<sup>i</sup>) XOR s. Source 5: 5→1; 1→3, 5→7; …</p>
+</div>
+</div>
+<div class="box trap"><h4>Traps</h4>
+<ul>
+<li>Starting with 0 → 1: the loop counts <b>down</b>, so the first message goes to the <b>far</b> node (0 → 2 on 4 nodes, 0 → 4 on 8).</li>
+<li>MCQ: naive broadcast sends <b>p−1 messages to p−1 processes</b> → <b>under-utilization</b> of the network (not over-utilization).</li>
+<li>Rounding ⌊log p⌋ instead of ⌈log p⌉, or changing d but forgetting the <code>dest &lt; p</code> check.</li>
+<li>"How many all-to-one reductions to sum N results at one processor?" → <b>1</b> (one collective call).</li>
+</ul>
+</div>
+
+<h2>5 · Scatter and gather</h2>
+<p><b>Scatter</b> uses the <b>same arrows as broadcast</b> (log p steps, highest bit first), but the content differs: in step 1 the root gives its partner <b>half of all pieces</b> (mp/2 words), then each holder passes on a quarter (mp/4), … , finally m. <b>Gather</b> is the reverse: messages <b>double</b> m, 2m, …, mp/2. Gather <b>does not combine</b> (that is reduction).</p>
+<div class="two">
+<div class="box formula"><h4>Derivation</h4>
+<p>T = Σ<sub>i=1..log p</sub> (t<sub>s</sub> + t<sub>w</sub>·m·p/2<sup>i</sup>) = <b>t<sub>s</sub> log p + t<sub>w</sub>m(p−1)</b></p>
+<p>since p/2 + p/4 + … + 1 = p − 1. Same on ring, mesh, hypercube.</p>
+</div>
+<div class="box exam"><h4>Broadcast vs scatter</h4><span class="tag pp">2025 Q5a · 6 marks</span>
+<p>Broadcast: root has <b>one</b> message, everyone ends with a <b>copy</b>, m words every step, (t<sub>s</sub>+t<sub>w</sub>m) log p. Scatter: root has <b>p different pieces</b>, node i ends with <b>only piece i</b>, size halves, t<sub>s</sub> log p + t<sub>w</sub>m(p−1). Draw before/after boxes for P0–P3.</p>
+</div>
+</div>
+
+<h2>6 · All-to-all broadcast and all-to-all reduction</h2>
+<p>Every node broadcasts its own m words; at the end every node has <b>all p messages</b>. All-to-all reduction = dual (reverse, combine messages with the same destination).</p>
+<ul>
+<li><b>Ring:</b> each node sends its message to its neighbour; in every later step it <b>forwards what it just received</b>. <b>p−1 steps</b> of m words → (t<sub>s</sub>+t<sub>w</sub>m)(p−1).</li>
+<li><b>Mesh:</b> phase 1 = ring algorithm in every <b>row</b>: (t<sub>s</sub>+t<sub>w</sub>m)(√p−1). Now each node has √p messages and sends them as <b>one packet of √p·m words</b>. Phase 2 = ring in every <b>column</b>: (t<sub>s</sub>+t<sub>w</sub>√p·m)(√p−1). Sum, using (√p−1)(√p+1) = p−1: <b>2t<sub>s</sub>(√p−1) + t<sub>w</sub>m(p−1)</b>.</li>
+<li><b>Hypercube:</b> in step i, partners across dimension i <b>swap everything they have</b>, so the data doubles: m, 2m, 4m, … T = Σ<sub>i=1..log p</sub>(t<sub>s</sub> + 2<sup>i−1</sup>t<sub>w</sub>m) = <b>t<sub>s</sub> log p + t<sub>w</sub>m(p−1)</b>.</li>
+</ul>
+<div class="box exam"><h4>Worked: all-to-all broadcast on a 9-node mesh</h4><span class="tag pp">2024 Q8a · 5 marks</span>
+<p>p = 9, √p = 3. Row phase: 2 steps of m words = 2t<sub>s</sub> + 2t<sub>w</sub>m. Column phase: 2 steps of 3m words = 2t<sub>s</sub> + 6t<sub>w</sub>m. <b>Total = 4t<sub>s</sub> + 8t<sub>w</sub>m</b> = 2t<sub>s</sub>(√p−1) + t<sub>w</sub>m(p−1). Check: each node must receive 8 messages = 8m words. <i>Trap:</i> keeping size m in phase 2 gives 4t<sub>w</sub>m — impossible.</p>
+</div>
+<div class="box exam"><h4>Worked: 256 processes on an 8×32 mesh (8 rows, 32 columns)</h4><span class="tag pp">2026 Q1b · 5 marks</span> <span class="tag pp">2026 Q1c · 5 marks</span>
+<p><b>(b) Naive</b> (direct to everyone): each process sends <b>p−1 = 255</b>; total <b>p(p−1) = 65,280</b> messages (not 256², not ÷2). O(p²), long routes, congestion, 255 startups each.</p>
+<table>
+<tr><th>(c) Two-phase</th><th>Group size</th><th>Steps</th><th>Message size</th><th>Cost</th></tr>
+<tr><td>1. inside each row</td><td>32 (a row has 32 columns)</td><td>31</td><td>m</td><td>31(t<sub>s</sub> + t<sub>w</sub>m)</td></tr>
+<tr><td>2. inside each column</td><td>8</td><td>7</td><td>32m</td><td>7(t<sub>s</sub> + 32t<sub>w</sub>m)</td></tr>
+<tr><td><b>Total</b></td><td>256</td><td><b>38</b></td><td></td><td><b>38t<sub>s</sub> + 255t<sub>w</sub>m</b></td></tr>
+</table>
+<p>R×C mesh: (C−1) + (R−1) steps. Better than naive: <b>38 startups instead of 255</b>, only neighbour traffic, rows (then columns) work in parallel; 255t<sub>w</sub>m is already the minimum. <i>Trap:</i> log 32 + log 8 = 8 is the hypercube count.</p>
+</div>
+
+<h2>7 · All-reduce</h2>
+<p>Every node has m words; every node must end with the combined result (m words). Three ways:</p>
+<table>
+<tr><th>Algorithm</th><th style="width:22%">Cost</th><th style="width:22%">Best when</th></tr>
+<tr><td>All-to-one reduction, then one-to-all broadcast</td><td>2(t<sub>s</sub>+t<sub>w</sub>m) log p</td><td>simple; works on any network</td></tr>
+<tr><td><b>A:</b> recursive doubling on a hypercube = all-to-all broadcast pattern with <b>union replaced by +</b></td><td>(t<sub>s</sub>+t<sub>w</sub>m) log p</td><td>short messages</td></tr>
+<tr><td><b>B:</b> reduce-scatter, then all-gather (message halves / doubles)</td><td>2(t<sub>s</sub> log p + t<sub>w</sub>m)</td><td>long messages and p &gt; 4</td></tr>
+</table>
+<div class="two">
+<div>
+<pre><code>total := my_value
+for i := 0 to d-1 do    /* lowest bit first */
+  partner := my_id XOR 2^i
+  send total to partner; receive t
+  total := total + t    /* or max, min */</code></pre>
+<p>In every round <b>both partners</b> send, so <b>every node changes</b>. Message stays m words (values are added, not joined). Arrays: element by element, e.g. MAX of [2,9],[5,1],[4,4],[8,3] = [8,9] on all.</p>
+</div>
+<div class="box exam"><h4>A or B?</h4><span class="tag pp">2025 Q6d · 6 marks</span>
+<p>A &lt; B ⇔ t<sub>s</sub> log p + t<sub>w</sub>m log p &lt; 2t<sub>s</sub> log p + 2t<sub>w</sub>m ⇔ <b>t<sub>w</sub>m(log p − 2) &lt; t<sub>s</sub> log p</b>.</p>
+<ul><li><b>p ≤ 4:</b> left side ≤ 0 → <b>always A</b>.</li>
+<li><b>p &gt; 4:</b> A for m &lt; t<sub>s</sub> log p / (t<sub>w</sub>(log p−2)) (startup dominates; A has half the startups), B for larger m (B's data part 2t<sub>w</sub>m does not grow with p).</li>
+<li>e.g. p = 8, t<sub>s</sub> = 100, t<sub>w</sub> = 1: border m = 300.</li></ul>
+</div>
+</div>
+
+<h2>8 · Prefix sum (scan) on a hypercube</h2>
+<div class="two">
+<div>
+<pre><code> 3 result := my_number
+ 4 msg := result
+ 5 for i := 0 to d-1 do
+ 6   partner := my_id XOR 2^i
+ 7   send msg to partner
+ 8   receive number from partner
+ 9   msg := msg + number      /* always */
+10   if (partner &lt; my_id) then
+       result := result + number</code></pre>
+</div>
+<div>
+<p>Each node keeps <b>two numbers</b>: <b>result</b> = its prefix sum so far, <b>msg</b> = total of its whole subcube so far (this is what it <b>sends</b>). Add to result <b>only when the partner has a lower rank</b>. Cost <b>(t<sub>s</sub>+t<sub>w</sub>m) log p</b>, same messages as all-reduce.</p>
+<p>Exclusive scan (<code>MPI_Exscan</code>): start with result := 0. Removing the <code>partner &lt; my_id</code> test turns it into an <b>all-reduce</b>.</p>
+</div>
+</div>
+<div class="box exam"><h4>Worked: values 8 − i on a 3-D hypercube (result / msg)</h4><span class="tag pp">2025 Q5b · 24 marks</span>
+<table>
+<tr><th>Node</th><th class="c">0</th><th class="c">1</th><th class="c">2</th><th class="c">3</th><th class="c">4</th><th class="c">5</th><th class="c">6</th><th class="c">7</th></tr>
+<tr><td>Start</td><td class="c">8/8</td><td class="c">7/7</td><td class="c">6/6</td><td class="c">5/5</td><td class="c">4/4</td><td class="c">3/3</td><td class="c">2/2</td><td class="c">1/1</td></tr>
+<tr><td>Round 1 (bit 0): 0↔1 2↔3 4↔5 6↔7</td><td class="c">8/15</td><td class="c"><b>15</b>/15</td><td class="c">6/11</td><td class="c"><b>11</b>/11</td><td class="c">4/7</td><td class="c"><b>7</b>/7</td><td class="c">2/3</td><td class="c"><b>3</b>/3</td></tr>
+<tr><td>Round 2 (bit 1): 0↔2 1↔3 4↔6 5↔7</td><td class="c">8/26</td><td class="c">15/26</td><td class="c"><b>21</b>/26</td><td class="c"><b>26</b>/26</td><td class="c">4/10</td><td class="c">7/10</td><td class="c"><b>9</b>/10</td><td class="c"><b>10</b>/10</td></tr>
+<tr><td>Round 3 (bit 2): 0↔4 1↔5 2↔6 3↔7</td><td class="c">8/36</td><td class="c">15/36</td><td class="c">21/36</td><td class="c">26/36</td><td class="c"><b>30</b>/36</td><td class="c"><b>33</b>/36</td><td class="c"><b>35</b>/36</td><td class="c"><b>36</b>/36</td></tr>
+</table>
+<p>Bold = result changed (lower-rank partner). Paper's "stored values" = original values gathered so far (node 2 after round 2: 8,7,6,5). <b>Check: node 7 = 36 = total.</b> 3 rounds, cost 3(t<sub>s</sub>+t<sub>w</sub>). <span class="tag pp">2024 Q8b · 6 marks</span> asked the same on 8 nodes with your own values (e.g. 1…8 → 1, 3, 6, 10, 15, 21, 28, 36).</p>
+</div>
+<div class="box trap"><h4>Prefix-sum traps</h4>
+<ul><li>Sending <b>result</b> instead of <b>msg</b>: in round 2 node 0 must send 15, not 8 (else node 2 gets 14, not 21).</li>
+<li>Adding a value from a <b>higher</b> rank: node 0's result never changes.</li></ul>
+</div>
+
+<h2>9 · All-to-all personalized communication</h2>
+<p>Each node sends a <b>distinct</b> m-word message to every other node (<b>total exchange</b>). Example: <b>matrix transpose</b> with one row per process — element j of row i must go to process j.</p>
+<ul>
+<li><b>Ring:</b> each node packs its p−1 messages into one packet and sends it to its neighbour; every node <b>takes out the piece addressed to it</b> and forwards the rest. Sizes (p−1)m, (p−2)m, …, m. T = Σ<sub>i=1..p−1</sub>(t<sub>s</sub> + t<sub>w</sub>m(p−i)) = <b>(t<sub>s</sub> + t<sub>w</sub>mp/2)(p−1)</b>.</li>
+<li><b>Mesh:</b> phase 1 inside rows (ring of √p nodes, packets of √p·m per destination column), phase 2 inside columns. Each phase (t<sub>s</sub> + t<sub>w</sub>mp/2)(√p−1) → <b>(2t<sub>s</sub> + t<sub>w</sub>mp)(√p−1)</b>.</li>
+<li><b>Hypercube (lecture figure):</b> log p steps; in each step a node sends <b>half of its data, mp/2 words</b>, across one dimension → <b>(t<sub>s</sub> + t<sub>w</sub>mp/2) log p</b>. With direct pairwise exchange (p−1 steps of m words) it is (t<sub>s</sub> + t<sub>w</sub>m)(p−1).</li>
+</ul>
+<div class="box exam"><h4>Worked: 4×4 transpose on a 4-process ring</h4><span class="tag pp">2023 Q5 · 1+3+3 marks</span>
+<p>Rows: P0 (1,3,5,7), P1 (2,4,6,8), P2 (11,13,15,17), P3 (10,12,14,16). (i) Operation = <b>all-to-all personalized</b> (<code>MPI_Alltoall</code>). (ii) P0 keeps 1, sends {3,5,7}: P1 takes 3 → {5,7}, P2 takes 5 → {7}, P3 takes 7. (iii) P3 keeps 16, sends {10,12,14}: P0 takes 10, P1 takes 12, P2 takes 14. Result: P0 = (1,2,11,10) … P3 = (7,8,17,16). Cost 3t<sub>s</sub> + 6t<sub>w</sub> for m = 1. <i>Trap:</i> it is <b>not</b> an all-to-all broadcast — the packet shrinks.</p>
+</div>
+
+<h2>10 · How it is asked</h2>
+<p><b>2022:</b> MCQs on reductions, naive broadcast, saving (p−1) − log p; Q5c mesh broadcast (§4). <b>2023:</b> Q5 transpose on a ring (§9). <b>2024:</b> Q8a all-to-all broadcast on 9-node mesh (§6); Q8b prefix sum (§8). <b>2025:</b> Q5a broadcast vs scatter (§5); Q5b prefix-sum table (§8); Q6a–c trace ONE_TO_ALL_BC with line numbers, change it for p ≠ 2<sup>d</sup>, run on 6 nodes (§4); Q6d all-reduce A vs B (§7). <b>2026:</b> Q1b–c naive vs two-phase all-to-all on an 8×32 mesh (§6; Q1a, Q1d are topic 03).</p>
+<div class="recap"><h4>Last-minute recap</h4><ul>
+<li>One message <b>t<sub>s</sub> + t<sub>w</sub>m</b>; parallel messages on different links count once; ⌈log p⌉ if p ≠ 2<sup>d</sup>; partner = <code>my_id XOR 2^i</code>.</li>
+<li>Broadcast, reduction, all-reduce, prefix sum (cube): <b>(t<sub>s</sub>+t<sub>w</sub>m) log p</b>. Broadcast highest bit first; the others lowest bit first.</li>
+<li>Scatter/gather <b>t<sub>s</sub> log p + t<sub>w</sub>m(p−1)</b>. All-to-all bcast: ring (t<sub>s</sub>+t<sub>w</sub>m)(p−1); mesh 2t<sub>s</sub>(√p−1)+t<sub>w</sub>m(p−1); cube t<sub>s</sub> log p + t<sub>w</sub>m(p−1).</li>
+<li>Personalized: ring (t<sub>s</sub>+t<sub>w</sub>mp/2)(p−1); mesh (2t<sub>s</sub>+t<sub>w</sub>mp)(√p−1); cube (t<sub>s</sub>+t<sub>w</sub>mp/2) log p.</li>
+<li>All-reduce: A wins iff t<sub>w</sub>m(log p − 2) &lt; t<sub>s</sub> log p (p ≤ 4 → always A). Prefix: send <b>msg</b>, add to <b>result</b> only from a <b>lower</b> rank.</li>
+</ul></div>
+</body>
+</html>

@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>11 · Distributed systems concepts and fault tolerance · Revision notes</title>
+<style>
+@page{size:A4;margin:12mm 12mm 13mm;@bottom-center{content:"PDC revision notes · DS concepts and fault tolerance · page " counter(page);font:7.5pt "Helvetica Neue",Arial,sans-serif;color:#8a939c}}
+:root{--ink:#1c232b;--muted:#5a6570;--line:#d8dee5;--soft:#f4f6f9;--acc:#1f4e8c;--accbg:#edf3fb;--ok:#1a6e44;--okbg:#eaf6ef;--warn:#a3361f;--warnbg:#fcefeb;--gold:#8a5a00;--goldbg:#fff6e0;--sans:"Helvetica Neue",Helvetica,Arial,sans-serif;--mono:Menlo,"SF Mono",Consolas,monospace}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html{background:#fff}
+body{margin:0;color:var(--ink);font:9.4pt/1.42 Charter,"Iowan Old Style",Georgia,serif}
+h1,h2,h3,h4{font-family:var(--sans);line-height:1.2;break-after:avoid;margin:0}
+h1{font-size:18pt;letter-spacing:-.2px}
+.sub{font:9pt var(--sans);color:var(--muted);margin:3px 0 8px}
+h2{font-size:12pt;color:var(--acc);border-bottom:1.5px solid var(--acc);padding-bottom:2px;margin:12px 0 6px}
+h3{font-size:10pt;margin:8px 0 3px}
+p{margin:3px 0 5px}
+ul,ol{margin:2px 0 6px;padding-left:17px}li{margin:1px 0}
+code{font-family:var(--mono);font-size:.86em;background:var(--soft);padding:0 3px;border-radius:3px}
+pre{font:7.9pt/1.4 var(--mono);background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:6px 9px;margin:4px 0 7px;white-space:pre-wrap;break-inside:avoid}
+pre code{background:none;padding:0;font-size:1em}
+table{border-collapse:collapse;width:100%;margin:4px 0 8px;font-size:8.6pt;break-inside:avoid}
+th,td{border:1px solid var(--line);padding:3px 6px;text-align:left;vertical-align:top}
+th{background:var(--soft);font:700 8pt var(--sans);color:var(--muted)}
+td.c,th.c{text-align:center}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.box{border-radius:5px;padding:6px 10px;margin:6px 0;break-inside:avoid}
+.box h4{font-size:8.8pt;margin:0 0 3px;text-transform:uppercase;letter-spacing:.4px}
+.key{background:var(--accbg);border-left:4px solid var(--acc)}.key h4{color:var(--acc)}
+.formula{background:var(--goldbg);border-left:4px solid var(--gold)}.formula h4{color:var(--gold)}
+.trap{background:var(--warnbg);border-left:4px solid var(--warn)}.trap h4{color:var(--warn)}
+.exam{background:var(--okbg);border-left:4px solid var(--ok)}.exam h4{color:var(--ok)}
+.tag{display:inline-block;font:700 7.4pt var(--sans);padding:1px 6px;border-radius:3px;color:#fff;background:var(--acc);vertical-align:1px}
+.tag.pp{background:var(--ok)}
+.muted{color:var(--muted)}
+figure{margin:5px 0 7px;break-inside:avoid}figure svg{width:100%;height:auto;display:block}figcaption{font:7.8pt var(--sans);color:var(--muted);margin-top:2px}svg text{font-family:var(--sans)}
+.recap{border:1.5px solid var(--ink);border-radius:6px;padding:6px 11px;margin:10px 0 0;break-inside:avoid}.recap h4{font-size:9.5pt;margin-bottom:3px}
+@media screen{html{background:#e9edf1}body{max-width:860px;margin:24px auto;padding:30px 38px 50px;background:#fff;font-size:10.5pt;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,.08)}}
+@media screen and (max-width:700px){body{margin:0;padding:16px 13px;border-radius:0;box-shadow:none}.two{grid-template-columns:1fr}}
+.exam p{margin:2px 0 4px}
+</style>
+</head>
+<body>
+<h1>11 · Distributed systems concepts and fault tolerance</h1>
+<div class="sub">Revision notes · PDC (CS3006) · RPC, cloud, transparency, consensus, redundancy, course project · definitions, traps and how it is asked</div>
+
+<p>This topic is asked as <b>1-mark MCQs / True–False</b> (Lahore 2023 Q1), one <b>10-mark design question</b> on hardware redundancy (Lahore 2023 Q4), and a <b>10-mark question about your own course project</b> (Islamabad 2025 Q9). Learn the definitions and the one-line reasons.</p>
+
+<div class="box key"><h4>What is a distributed system? (L1)</h4>
+<b>Multiple computers</b>, <b>connected by a network</b>, <b>doing something together</b>. Why not one computer? <b>Failure</b> (one machine can die), <b>limited computation/storage</b>, and <b>physical location</b> (users are far apart). Goals: hide complexity behind a simple interface (file system, database, key-value store), be <b>scalable</b> (scale out), <b>reliable</b> (fault-tolerant) and have <b>well-defined semantics</b> (consistent).</div>
+
+<h2>1 · RPC and web services</h2>
+<div class="two">
+<div>
+<p><b>RPC (remote procedure call):</b> call a function that runs on <b>another machine</b> as if it were a <b>local</b> call.</p>
+<ol>
+<li>Client calls the <b>client stub</b>.</li>
+<li>Stub <b>marshals</b> the parameters (packs them into a message).</li>
+<li>Message goes over the network.</li>
+<li><b>Server stub unmarshals</b> them and calls the function.</li>
+<li>The result comes back the same way (marshal → unmarshal).</li>
+</ol>
+<p>The <b>stubs hide the network</b>. A stub is the code; <b>marshalling</b> is the name of the packing mechanism.</p>
+</div>
+<div>
+<table>
+<tr><th>Web service term</th><th>Role</th></tr>
+<tr><td><b>XML</b></td><td>general tagged text format; the others are built on it</td></tr>
+<tr><td><b>SOAP</b></td><td>format of the <b>messages</b> (how to send a request)</td></tr>
+<tr><td><b>WSDL</b></td><td><b>describes the service</b>: operations, types, address</td></tr>
+<tr><td><b>UDDI</b></td><td><b>registry/directory</b> to find services</td></tr>
+</table>
+</div>
+</div>
+<table>
+<tr><th>RPC call semantics</th><th>Client resends?</th><th>Server filters duplicates?</th><th>Function runs</th></tr>
+<tr><td><b>Maybe</b> (no fault-tolerance measures)</td><td>No</td><td>—</td><td>0 or 1 time, caller does not know</td></tr>
+<tr><td><b>At-least-once</b></td><td>Yes</td><td>No (runs again)</td><td>1 or more times. Safe only for <b>idempotent</b> calls</td></tr>
+<tr><td><b>At-most-once</b></td><td>Yes</td><td>Yes (sends saved reply)</td><td>exactly 1 if a reply arrives, else 0 or 1</td></tr>
+</table>
+<p class="muted"><b>Idempotent</b> = same final state if repeated: "set balance to 500" is idempotent; "add 500 to balance" is not (needs at-most-once). Exactly-once is the goal, but needs retries + duplicate filtering + saved state.</p>
+<div class="box exam"><h4>How it is asked</h4>
+<span class="tag pp">Lahore 2023 Q1 MCQ ii</span> Packing function parameters into a message is called → <b>Marshalling</b> (not "stubbing", not "RPC paradigm").<br>
+<span class="tag pp">Lahore 2023 Q1 MCQ iii</span> A meta language to <b>describe the services</b> offered by a provider → <b>WSDL</b> (XML is the tempting wrong option).<br>
+<span class="tag pp">Lahore 2023 Q1 MCQ viii</span> In RPC, ___ arises when no fault-tolerance measures are applied → <b>Maybe semantics</b>.</div>
+
+<h2>2 · Cloud computing</h2>
+<table>
+<tr><th>Layer</th><th class="c">IaaS</th><th class="c">PaaS</th><th class="c">SaaS</th></tr>
+<tr><td>Application, data</td><td class="c">You</td><td class="c"><b>You</b></td><td class="c">Provider</td></tr>
+<tr><td>Runtime, middleware, OS</td><td class="c">You</td><td class="c">Provider</td><td class="c">Provider</td></tr>
+<tr><td>Virtualization, servers, storage, network</td><td class="c">Provider</td><td class="c">Provider</td><td class="c">Provider</td></tr>
+<tr><td>Example</td><td class="c">Amazon EC2, Google Compute Engine</td><td class="c"><b>Google App Engine</b>, Heroku</td><td class="c">Gmail, Google Docs</td></tr>
+<tr><td>One line</td><td class="c">rent machines</td><td class="c">rent a platform for your code</td><td class="c">use finished software</td></tr>
+</table>
+<div class="two">
+<table style="margin:0">
+<tr><th></th><th>Grid</th><th>Cloud</th></tr>
+<tr><td>Owner</td><td><b>many organizations</b> share resources</td><td><b>one provider</b></td></tr>
+<tr><td>Purpose</td><td>collaboration, often <b>scientific</b></td><td>renting computing as a service</td></tr>
+<tr><td>Access</td><td>members, queued jobs</td><td>anyone, <b>on demand, pay per use</b></td></tr>
+</table>
+<div class="box exam" style="margin:0"><h4>How it is asked</h4>
+<span class="tag pp">Lahore 2023 Q1 MCQ v</span> Google App Engine is → <b>PaaS</b> (Gmail is SaaS; App Engine runs your code).<br>
+<span class="tag pp">Lahore 2023 Q1 MCQ x</span> "<b>Only</b> application and data managed by the end-user" → <b>PaaS</b>.<br>
+<span class="tag pp">Lahore 2023 Q1 T/F iv</span> "Integrated, collaborative use of computers, networks, databases and scientific instruments owned by <b>multiple organizations</b>" is a cloud → <b>False</b> (that is a <b>grid</b>).</div>
+</div>
+<p class="muted" style="margin-top:4px"><b>Cluster</b> = similar machines in one place with one owner.</p>
+
+<h2>3 · Transparency</h2>
+<p><b>Transparency</b> = the ability to view a distributed system <b>as if it were a single computer</b>. "Transparent" means <b>hidden</b>: you do not see the distribution.</p>
+<table>
+<tr><th>Type</th><th>What is hidden</th><th>Type</th><th>What is hidden</th></tr>
+<tr><td><b>Access</b></td><td>local vs remote: same operations for both</td><td><b>Concurrency</b></td><td>other users share the resource at the same time</td></tr>
+<tr><td><b>Location</b></td><td>where the resource is (machine, IP)</td><td><b>Failure</b></td><td>a part failed and was recovered</td></tr>
+<tr><td><b>Migration</b> (mobility)</td><td>the resource moved to another machine</td><td><b>Performance</b></td><td>reconfiguration when the load changes</td></tr>
+<tr><td><b>Replication</b></td><td>several copies exist</td><td><b>Scaling</b></td><td>the system grew, apps unchanged</td></tr>
+</table>
+<div class="box exam"><h4>How it is asked</h4>
+<span class="tag pp">Lahore 2023 Q1 MCQ ix</span> "The ability to view a distributed system as if it were a single computer" → <b>Transparency</b>. Distractors: <b>openness</b> (standard, published interfaces), <b>extensibility</b> (easy to add parts), <b>resource sharing</b> (many users share printers, files, data).</div>
+
+<h2>4 · Consensus</h2>
+<div class="box key"><h4>Core idea</h4>
+<b>Consensus</b>: all working processes <b>agree on one value</b>. An <b>f-resilient</b> algorithm still works when up to f processes crash.<br>
+In a <b>synchronous</b> system (rounds; a message sent in a round arrives in that round) with up to <b>f crashes</b>, consensus needs <b>f + 1 rounds</b>. Reason: a crash can spoil at most one round (a process dies <b>half-way through sending</b>, so some get its value and others do not). f crashes spoil at most f rounds, so among f + 1 rounds <b>one is clean</b>; after it all live processes hold the same set and decide the same (e.g. the minimum).<br>
+Example f = 1: P1 (value 0) crashes after sending 0 to P2 only. After round 1, P2 has {0, 1} and P3 has {1} → they would disagree. In round 2 (no crash) P2 passes 0 to P3 → both decide 0.<br>
+<span class="muted">In a fully <b>asynchronous</b> system no deterministic algorithm can guarantee consensus with even one crash (<b>FLP</b> result).</span></div>
+<div class="two">
+<div class="box formula" style="margin:0"><h4>How many copies / rounds</h4>
+<table style="margin:0;font-size:8.2pt">
+<tr><th>To survive k faults</th><th>Need</th><th class="c">k=1</th><th class="c">k=2</th></tr>
+<tr><td>Crash (silent stop)</td><td>k + 1 copies</td><td class="c">2</td><td class="c">3</td></tr>
+<tr><td>Wrong values, with a voter</td><td>2k + 1</td><td class="c">3</td><td class="c">5</td></tr>
+<tr><td>Byzantine agreement (liars)</td><td>3k + 1</td><td class="c">4</td><td class="c">7</td></tr>
+<tr><td>Raft/majority, f crashes</td><td>2f + 1 servers</td><td class="c">3</td><td class="c">5</td></tr>
+<tr><td>Consensus rounds, f crashes</td><td>f + 1 rounds</td><td class="c">2</td><td class="c">3</td></tr>
+</table></div>
+<div class="box exam" style="margin:0"><h4>How it is asked</h4>
+<span class="tag pp">Lahore 2023 Q1 MCQ vi</span> An f-resilient algorithm needs ___ rounds for f failed processors → <b>f + 1</b> (f is too few; f + 2 and 2f are more than needed).<br>
+<span class="tag pp">Lahore 2023 Q1 MCQ vii</span> A consensus algorithm for <b>replicated logs</b> → <b>RAFT</b>. Not logical clocks (they order events), not Byzantine (a fault type), not YARN (Hadoop's resource manager).<br>
+<span class="muted">Raft: leader election, the leader copies its log, an entry is committed when a <b>majority</b> stores it. Details in the Raft notes.</span></div>
+</div>
+
+<h2>5 · Fault tolerance and hardware redundancy</h2>
+<div class="two">
+<div class="box key" style="margin:0"><h4>Failure words</h4>
+<b>Fault</b> (the cause) → <b>error</b> (wrong internal state) → <b>failure</b> (the user sees wrong service).<br>
+By time: <b>transient</b> (once, goes away), <b>intermittent</b> (comes and goes), <b>permanent</b> (until repaired).<br>
+By behaviour: <b>crash</b> (stops silently) vs <b>Byzantine</b> (sends wrong or conflicting values).<br>
+Kinds of redundancy: <b>hardware</b> (extra modules), <b>software</b>, <b>time</b> (repeat the work), <b>information</b> (extra bits, e.g. parity/ECC).<br>
+<b>Fault masking</b>: a module fails but the output stays correct, with <b>no pause</b>.</div>
+<div class="box formula" style="margin:0"><h4>Numbers</h4>
+<b>NMR</b> (N copies + majority voter) masks <b>⌊(N − 1)/2⌋</b> faults at once, so f faults need <b>N = 2f + 1</b>. <b>TMR</b>: N = 3, masks 1.<br>
+<b>Hybrid</b> (N voting + S spares): tolerates <b>S + ⌊(N − 1)/2⌋</b> faults if they come <b>one at a time</b>.<br>
+<span class="muted">Formula sheet extras: availability A = MTTF / (MTTF + MTTR); series A₁·A₂; parallel 1 − (1 − A₁)(1 − A₂). TMR reliability with a perfect voter = 3R² − 2R³, better than one module only if R &gt; 0.5 (R = 0.9 → 0.972).</span></div>
+</div>
+<table>
+<tr><th>Hardware redundancy</th><th>How it works</th><th>Masks the error?</th><th>Examples</th></tr>
+<tr><td><b>Passive</b></td><td>all copies run, a <b>voter</b> takes the majority; nothing is replaced</td><td><b>Yes</b></td><td>TMR, NMR</td></tr>
+<tr><td><b>Active</b></td><td><b>detect</b> the fault, <b>locate</b> it, <b>switch</b> to another module (reconfigure)</td><td><b>No</b> — short wrong output or pause</td><td>standby sparing, duplication with comparison</td></tr>
+<tr><td><b>Hybrid</b></td><td>voter hides the error <b>and</b> the bad module is replaced by a spare</td><td><b>Yes</b></td><td>NMR with spares</td></tr>
+</table>
+<p><b>Spare policies:</b> <b>permanently evicted</b> — the failed node never comes back, so <b>each failure uses up one spare</b> (4 spares, 3 failures → 1 left). <b>Repaired and returned</b> — the node is fixed and rejoins as a spare, so the spare count stays about constant.</p>
+<div class="box exam"><h4>How it is asked (1 mark each)</h4>
+<span class="tag pp">Lahore 2023 Q1 MCQ iv</span> Which redundancy does <b>not</b> provide error masking? → <b>Active</b> (passive and TMR use a voter; hybrid contains a voter).<br>
+<span class="tag pp">Lahore 2023 Q1 T/F ii</span> "In the permanently evicted strategy, spares remain constant over time" → <b>False</b> (spares go down with every failure).</div>
+
+<h3>The 10-mark design question</h3>
+<div class="box exam" style="break-inside:auto"><h4><span class="tag pp">Lahore 2023 Q4 · 10 marks</span> Tolerate 4 hardware faults, 100% availability, no downtime, no area/cost limit, less power is a plus</h4>
+<p><b>Reasoning:</b> no downtime ⇒ need <b>masking</b> ⇒ need a <b>voter</b> (pure active is out: it pauses to switch). Pure passive 9-MR (2·4 + 1 = 9) works but keeps <b>9 modules powered</b>. Low power ⇒ keep a small voting core on and the rest <b>off as cold spares</b> ⇒ <b>hybrid</b>.</p>
+<p><b>Strategy: hybrid redundancy = TMR + 3 cold spares = 6 identical modules.</b> Faults tolerated = S + ⌊(N − 1)/2⌋ = 3 + 1 = <b>4</b>. Plus a 2-of-3 majority <b>voter (itself triplicated</b>, so it is not a single point of failure), a <b>disagreement detector</b> and a <b>switch</b>.</p>
+<figure style="margin:3px 0">
+<svg viewBox="0 0 700 232" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1c232b"/></marker></defs>
+<g font-size="12" text-anchor="middle" fill="#1c232b">
+<rect x="10" y="95" width="70" height="34" rx="4" fill="#f4f6f9" stroke="#5a6570"/><text x="45" y="116">Input</text>
+<rect x="110" y="8" width="80" height="208" rx="4" fill="#f4f6f9" stroke="#5a6570"/><text x="150" y="108" font-weight="700">Switch</text><text x="150" y="124" font-size="11">picks 3 of 6</text>
+<rect x="240" y="12" width="100" height="24" rx="3" fill="#edf3fb" stroke="#1f4e8c" stroke-width="1.5"/><text x="290" y="28">M1 (on)</text>
+<rect x="240" y="44" width="100" height="24" rx="3" fill="#edf3fb" stroke="#1f4e8c" stroke-width="1.5"/><text x="290" y="60">M2 (on)</text>
+<rect x="240" y="76" width="100" height="24" rx="3" fill="#edf3fb" stroke="#1f4e8c" stroke-width="1.5"/><text x="290" y="92">M3 (on)</text>
+<rect x="240" y="124" width="100" height="24" rx="3" fill="#fff" stroke="#8a939c" stroke-dasharray="4 3"/><text x="290" y="140" fill="#5a6570">Spare S1 (off)</text>
+<rect x="240" y="156" width="100" height="24" rx="3" fill="#fff" stroke="#8a939c" stroke-dasharray="4 3"/><text x="290" y="172" fill="#5a6570">Spare S2 (off)</text>
+<rect x="240" y="188" width="100" height="24" rx="3" fill="#fff" stroke="#8a939c" stroke-dasharray="4 3"/><text x="290" y="204" fill="#5a6570">Spare S3 (off)</text>
+<rect x="400" y="30" width="110" height="64" rx="4" fill="#fff6e0" stroke="#8a5a00" stroke-width="1.5"/><text x="455" y="52" font-weight="700">Voter</text><text x="455" y="68" font-size="11">majority 2 of 3</text><text x="455" y="83" font-size="11">(triplicated)</text>
+<rect x="580" y="45" width="100" height="34" rx="4" fill="#eaf6ef" stroke="#1a6e44" stroke-width="1.5"/><text x="630" y="66" font-weight="700">Output</text>
+<rect x="400" y="128" width="110" height="44" rx="4" fill="#fcefeb" stroke="#a3361f" stroke-width="1.5"/><text x="455" y="147">Disagreement</text><text x="455" y="162">detector</text>
+</g>
+<g stroke="#1c232b" stroke-width="1.3" fill="none">
+<line x1="80" y1="112" x2="108" y2="112" marker-end="url(#a2)"/>
+<line x1="190" y1="24" x2="238" y2="24" marker-end="url(#a2)"/>
+<line x1="190" y1="56" x2="238" y2="56" marker-end="url(#a2)"/>
+<line x1="190" y1="88" x2="238" y2="88" marker-end="url(#a2)"/>
+<polyline points="340,24 365,24 398,50" marker-end="url(#a2)"/>
+<polyline points="340,56 365,56 398,62" marker-end="url(#a2)"/>
+<polyline points="340,88 365,88 398,74" marker-end="url(#a2)"/>
+<polyline points="365,24 365,150 398,150" marker-end="url(#a2)"/>
+<line x1="510" y1="62" x2="578" y2="62" marker-end="url(#a2)"/>
+<polyline points="545,62 545,150 512,150" marker-end="url(#a2)"/>
+<polyline points="455,172 455,226 150,226 150,218" marker-end="url(#a2)"/>
+</g>
+<g stroke="#8a939c" stroke-width="1" stroke-dasharray="3 3"><line x1="190" y1="136" x2="240" y2="136"/><line x1="190" y1="168" x2="240" y2="168"/><line x1="190" y1="200" x2="240" y2="200"/></g>
+<g fill="#1c232b"><circle cx="365" cy="24" r="2.5"/><circle cx="365" cy="56" r="2.5"/><circle cx="365" cy="88" r="2.5"/><circle cx="545" cy="62" r="2.5"/></g>
+<g font-size="10.5" fill="#5a6570" stroke="#fff" stroke-width="3" paint-order="stroke">
+<text x="372" y="118">module outputs</text>
+<text x="552" y="112">voted result</text>
+<text x="465" y="200">which module differs? → remove it,</text>
+<text x="465" y="214">power on a spare (switch)</text>
+</g>
+</svg>
+<figcaption>TMR core (solid) + 3 cold spares (dashed). Only the 3 modules chosen by the switch are powered and voted on.</figcaption>
+</figure>
+<p><b>Working:</b> the 3 active modules compute the same input in parallel; the voter outputs the majority. If one module fails, the other two still agree, so the output stays correct with <b>no pause</b>. The detector compares each output with the voted result to find the bad module; the switch removes it and powers on a spare, which copies the state and joins the vote. Faults 1, 2, 3 each use a spare; at <b>fault 4</b> no spare is left but the voter still masks it <b>2 to 1</b>. A 5th fault is not guaranteed.</p>
+<p><b>Assumption to write:</b> faults come <b>one at a time</b> (replaced before the next). If 4 faults can happen <b>at the same time</b>, use <b>9-MR</b> (all 9 powered).</p></div>
+<div class="box trap"><h4>Traps</h4>
+<ul style="margin:0">
+<li>"<b>TMR + 4 spares = 7</b>" works but uses one module too many: the TMR core itself masks the last fault. "<b>5-MR</b>" alone masks only 2 faults, not 4.</li>
+<li>The word <b>"active" has two meanings</b>. Hardware: active redundancy = detect and switch (does <b>not</b> mask). Software replication: active replication = all replicas execute every request (does mask) and passive = primary-backup. When options include Hybrid and TMR, use the hardware meaning.</li>
+<li>T/F about clouds owned by "multiple organizations" or using "scientific instruments" → that is a <b>grid</b>.</li>
+<li>At-least-once RPC is only safe for <b>idempotent</b> operations.</li>
+</ul></div>
+
+<h2>6 · Course project question</h2>
+<div class="box exam"><h4><span class="tag pp">Islamabad 2025 Q9 · 3 + 4 + 3 marks</span> Your parallel graph project (MPI / OpenMP / METIS)</h4>
+<p><b>(a, 3)</b> The core computational challenge of your paper. <b>(b, 4)</b> Key considerations when parallelizing with MPI or OpenMP, including <b>data partitioning</b> and <b>load balancing</b>. <b>(c, 3)</b> One unexpected issue and how you fixed it. There is <b>no printed key</b>: prepare your own answer before the exam.</p>
+<table style="margin:2px 0 4px">
+<tr><th>Part</th><th>What to write (one point per idea)</th></tr>
+<tr><td>a</td><td>The problem, <b>why it is expensive</b> (e.g. recomputing from scratch), <b>why it is hard to parallelize</b> (irregular, unknown work, changes spread).</td></tr>
+<tr><td>b</td><td><b>Partitioning</b> with <b>METIS</b> (equal parts = load balance, few cut edges = less communication); <b>ghost vertices</b> refreshed each round; <b>load balance</b> inside a node with <code>schedule(dynamic, chunk)</code> because degrees differ; <b>races</b> avoided with critical/atomic; stop test with <code>MPI_Allreduce</code>.</td></tr>
+<tr><td>c</td><td>Symptom → cause → fix → how you checked it. Typical: a <b>deadlock</b> when every rank calls <code>MPI_Send</code> first with large messages → fix with <code>MPI_Irecv</code>/<code>MPI_Isend</code>/<code>MPI_Waitall</code>; or <b>load imbalance</b> when the changed vertices sit in one part.</td></tr>
+</table>
+<p class="muted">Name <b>your</b> problem, <b>your</b> partitioning and <b>your</b> bug. General MPI facts alone lose marks. Never invent speedup numbers.</p></div>
+
+<div class="recap"><h4>Last-minute recap</h4><ul>
+<li>RPC: <b>stubs</b> hide the network; packing = <b>marshalling</b>. Semantics: <b>maybe</b> (no measures), <b>at-least-once</b> (retry; idempotent only), <b>at-most-once</b> (retry + duplicate filter). WSDL describes, SOAP messages, UDDI registry.</li>
+<li>IaaS: you manage OS and up. <b>PaaS: only app + data</b> (Google App Engine). SaaS: nothing (Gmail). Multiple organizations + scientific instruments = <b>grid</b>.</li>
+<li><b>Transparency</b> = looks like one computer: access, location, migration, replication, concurrency, failure, performance, scaling.</li>
+<li>Consensus with f crashes (synchronous): <b>f + 1 rounds</b>. Replicated logs: <b>Raft</b>, 2f + 1 servers. Byzantine: 3f + 1.</li>
+<li><b>Passive</b> (voter, masks) · <b>Active</b> (detect–locate–switch, does <b>not</b> mask) · <b>Hybrid</b> (both). NMR masks ⌊(N−1)/2⌋; hybrid tolerates S + ⌊(N−1)/2⌋.</li>
+<li>4 faults, no downtime, low power → <b>TMR + 3 cold spares (6 modules)</b>, triplicated voter, detector, switch. Evicted spares are used up.</li>
+</ul></div>
+</body>
+</html>

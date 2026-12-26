@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>03 · Interconnection networks and topology metrics · Revision notes</title>
+<style>
+@page{size:A4;margin:12mm 12mm 13mm;@bottom-center{content:"PDC revision notes · Interconnection networks · page " counter(page);font:7.5pt "Helvetica Neue",Arial,sans-serif;color:#8a939c}}
+:root{--ink:#1c232b;--muted:#5a6570;--line:#d8dee5;--soft:#f4f6f9;--acc:#1f4e8c;--accbg:#edf3fb;--ok:#1a6e44;--okbg:#eaf6ef;--warn:#a3361f;--warnbg:#fcefeb;--gold:#8a5a00;--goldbg:#fff6e0;--sans:"Helvetica Neue",Helvetica,Arial,sans-serif;--mono:Menlo,"SF Mono",Consolas,monospace}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html{background:#fff}
+body{margin:0;color:var(--ink);font:9.4pt/1.42 Charter,"Iowan Old Style",Georgia,serif}
+h1,h2,h3,h4{font-family:var(--sans);line-height:1.2;break-after:avoid;margin:0}
+h1{font-size:18pt;letter-spacing:-.2px}
+.sub{font:9pt var(--sans);color:var(--muted);margin:3px 0 8px}
+h2{font-size:12pt;color:var(--acc);border-bottom:1.5px solid var(--acc);padding-bottom:2px;margin:12px 0 6px}
+h3{font-size:10pt;margin:8px 0 3px}
+p{margin:3px 0 5px}
+ul,ol{margin:2px 0 6px;padding-left:17px}li{margin:1px 0}
+code{font-family:var(--mono);font-size:.86em;background:var(--soft);padding:0 3px;border-radius:3px}
+pre{font:7.9pt/1.4 var(--mono);background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:6px 9px;margin:4px 0 7px;white-space:pre-wrap;break-inside:avoid}
+pre code{background:none;padding:0;font-size:1em}
+table{border-collapse:collapse;width:100%;margin:4px 0 8px;font-size:8.6pt;break-inside:avoid}
+th,td{border:1px solid var(--line);padding:3px 6px;text-align:left;vertical-align:top}
+th{background:var(--soft);font:700 8pt var(--sans);color:var(--muted)}
+td.c,th.c{text-align:center}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.box{border-radius:5px;padding:6px 10px;margin:6px 0;break-inside:avoid}
+.box h4{font-size:8.8pt;margin:0 0 3px;text-transform:uppercase;letter-spacing:.4px}
+.key{background:var(--accbg);border-left:4px solid var(--acc)}.key h4{color:var(--acc)}           /* definitions, core idea */
+.formula{background:var(--goldbg);border-left:4px solid var(--gold)}.formula h4{color:var(--gold)} /* formulas to memorise */
+.trap{background:var(--warnbg);border-left:4px solid var(--warn)}.trap h4{color:var(--warn)}     /* exam traps / common mistakes */
+.exam{background:var(--okbg);border-left:4px solid var(--ok)}.exam h4{color:var(--ok)}           /* how it is asked + model answer */
+.tag{display:inline-block;font:700 7.4pt var(--sans);padding:1px 6px;border-radius:3px;color:#fff;background:var(--acc);vertical-align:1px}
+.tag.pp{background:var(--ok)}
+.muted{color:var(--muted)}
+figure{margin:5px 0 7px;break-inside:avoid}figure svg{width:100%;height:auto;display:block}figcaption{font:7.8pt var(--sans);color:var(--muted);margin-top:2px}svg text{font-family:var(--sans)}
+.recap{border:1.5px solid var(--ink);border-radius:6px;padding:6px 11px;margin:10px 0 0;break-inside:avoid}.recap h4{font-size:9.5pt;margin-bottom:3px}
+@media screen{html{background:#e9edf1}body{max-width:860px;margin:24px auto;padding:30px 38px 50px;background:#fff;font-size:10.5pt;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,.08)}}
+@media screen and (max-width:700px){body{margin:0;padding:16px 13px;border-radius:0;box-shadow:none}.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<h1>03 · Interconnection networks and topology metrics</h1>
+<div class="sub">Revision notes · PDC (CS3006) · what to know, formulas, traps and how it is asked · past-paper tags are Lahore finals</div>
+
+<p>An <b>interconnection network</b> is the set of <b>links and switches</b> that joins processors to each other (or processors to memory). The exam asks you to <b>define the four metrics</b>, <b>calculate them</b> for a mesh, tree or hypercube, <b>draw</b> an Omega network or a fat tree, and <b>explain what the numbers mean</b> for communication (2026 Q1: an 8×32 mesh against a hypercube).</p>
+
+<h2>1 · Static vs dynamic networks</h2>
+<div class="two">
+<div class="box key"><h4>Static (direct) network</h4>
+<p>Fixed <b>point-to-point links directly between nodes</b>. Each node is a processor with a switch inside.</p>
+<p>Examples: <b>linear array, ring, 2-D mesh, torus, tree, hypercube, star, fully connected</b>. Cost = number of <b>links</b>.</p>
+</div>
+<div class="box key"><h4>Dynamic (indirect) network</h4>
+<p>Messages pass through <b>switches</b> that are <b>set for each message</b>. Processors (and memories) sit at the edge.</p>
+<p>Examples: <b>bus, crossbar, multistage networks (Omega)</b>. Cost = number of <b>switches</b>.</p>
+</div>
+</div>
+
+<h2>2 · The four metrics (plus degree)</h2>
+<table>
+<tr><th style="width:16%">Metric</th><th>Exact definition (learn the words)</th><th style="width:30%">What it tells you</th></tr>
+<tr><td><b>Diameter</b></td><td>The <b>maximum</b>, over all pairs of nodes, of the <b>shortest path</b> (in hops) between them. "Longest of the shortest paths."</td><td>Worst-case distance / number of steps. <b>Smaller is better.</b></td></tr>
+<tr><td><b>Bisection width</b></td><td>The <b>minimum number of links</b> to remove so the network splits into <b>two equal halves</b>.</td><td>How much traffic can cross between halves. <b>Larger is better.</b></td></tr>
+<tr><td><b>Arc connectivity</b></td><td>The <b>minimum number of links</b> to remove so the network becomes <b>disconnected</b> (two parts of <b>any</b> size).</td><td>Fault tolerance, number of separate paths. <b>Larger is better.</b></td></tr>
+<tr><td><b>Cost</b></td><td>The <b>total number of links</b> (static) or switches (dynamic).</td><td>Wiring / hardware price. <b>Smaller is better.</b></td></tr>
+<tr><td>Degree</td><td>Number of links on one node.</td><td>Ports per node; small = cheap.</td></tr>
+</table>
+<div class="two">
+<div class="box formula"><h4>Checks that save marks</h4>
+<ul>
+<li><b>Links = (sum of all degrees) ÷ 2</b>.</li>
+<li><b>Arc connectivity ≤ smallest degree</b> (cut all links of one node).</li>
+<li>Bisection <b>bandwidth</b> = bisection width × bandwidth of one link.</li>
+<li><b>Bisection width ≥ arc connectivity</b> always (a bisection cut also disconnects the network).</li>
+</ul>
+</div>
+<div class="box trap"><h4>Trap: bisection vs arc connectivity</h4>
+<p>Both cut links. <b>Bisection</b> needs <b>two equal halves</b>; <b>arc connectivity</b> needs <b>only a disconnection</b> (cutting off one node is enough). In a 4×4 mesh: bisection <b>4</b>, arc connectivity <b>2</b>. Diameter is a <b>max of mins</b> — not the longest path.</p>
+</div>
+</div>
+<div class="box exam"><h4>How it is asked</h4><span class="tag pp">2022 Q5a · 4 marks</span> "Briefly describe diameter, bisection width, arc connectivity, cost (no. of links)." One mark each: write the definition above <b>with the words maximum / minimum / equal halves</b>, plus one line on why it matters.</div>
+
+<h3>Metrics in numbers: p = 64 (check yourself with the table in §3)</h3>
+<table>
+<tr><th>Network (64 nodes)</th><th class="c">Diameter</th><th class="c">Bisection</th><th class="c">Arc conn.</th><th class="c">Links</th></tr>
+<tr><td>Ring</td><td class="c">32</td><td class="c">2</td><td class="c">2</td><td class="c">64</td></tr>
+<tr><td>Mesh 8×8, no wraparound</td><td class="c">2(8 − 1) = 14</td><td class="c">8</td><td class="c">2</td><td class="c">2(64 − 8) = 112</td></tr>
+<tr><td>Torus 8×8</td><td class="c">2·4 = 8</td><td class="c">16</td><td class="c">4</td><td class="c">128</td></tr>
+<tr><td>Hypercube, d = 6</td><td class="c">6</td><td class="c">32</td><td class="c">6</td><td class="c">64·6/2 = 192</td></tr>
+<tr><td>Fully connected</td><td class="c">1</td><td class="c">64²/4 = 1024</td><td class="c">63</td><td class="c">64·63/2 = 2016</td></tr>
+</table>
+
+<h2>3 · Master table (p nodes, logs base 2)</h2>
+<table>
+<tr><th>Network</th><th class="c">Diameter</th><th class="c">Bisection width</th><th class="c">Arc conn.</th><th class="c">Cost (links)</th><th class="c">Max degree</th></tr>
+<tr><td>Fully connected</td><td class="c">1</td><td class="c">p²/4</td><td class="c">p − 1</td><td class="c">p(p − 1)/2</td><td class="c">p − 1</td></tr>
+<tr><td>Star</td><td class="c">2</td><td class="c">1 *</td><td class="c">1</td><td class="c">p − 1</td><td class="c">p − 1</td></tr>
+<tr><td>Linear array</td><td class="c">p − 1</td><td class="c">1</td><td class="c">1</td><td class="c">p − 1</td><td class="c">2</td></tr>
+<tr><td>Ring</td><td class="c">⌊p/2⌋</td><td class="c">2</td><td class="c">2</td><td class="c">p</td><td class="c">2</td></tr>
+<tr><td>Complete binary tree</td><td class="c">2 log((p + 1)/2)</td><td class="c">1</td><td class="c">1</td><td class="c">p − 1</td><td class="c">3</td></tr>
+<tr><td>2-D mesh √p × √p, no wraparound</td><td class="c">2(√p − 1)</td><td class="c">√p</td><td class="c">2</td><td class="c">2(p − √p)</td><td class="c">4</td></tr>
+<tr><td>2-D mesh M × N, no wraparound</td><td class="c">(M − 1) + (N − 1)</td><td class="c">min(M, N)</td><td class="c">2</td><td class="c">2MN − (M + N)</td><td class="c">4</td></tr>
+<tr><td>2-D torus √p × √p (with wraparound)</td><td class="c">2⌊√p/2⌋</td><td class="c">2√p</td><td class="c">4</td><td class="c">2p</td><td class="c">4</td></tr>
+<tr><td>2-D torus M × N</td><td class="c">⌊M/2⌋ + ⌊N/2⌋</td><td class="c">2 min(M, N)</td><td class="c">4</td><td class="c">2MN</td><td class="c">4</td></tr>
+<tr><td>Hypercube, p = 2<sup>d</sup></td><td class="c">log p</td><td class="c">p/2</td><td class="c">log p</td><td class="c">(p log p)/2</td><td class="c">log p</td></tr>
+</table>
+<p class="muted" style="font-size:8.3pt">* Star: 1 is the value in the course tables (textbook). By the strict "equal halves" definition the cut is ⌊p/2⌋ leaf links — say which you use if asked.</p>
+
+<h2>4 · Network by network</h2>
+<h3>Linear array and ring</h3>
+<p>Linear array: p nodes in a line; diameter p − 1 (end to end), one link cut disconnects it. <b>Ring</b> = linear array + one wraparound link: diameter <b>⌊p/2⌋</b> (go the short way), every cut into halves crosses <b>2</b> links. Ring of 8: diameter 4, bisection 2, arc 2, 8 links. Hops on a ring of n: min(d, n − d).</p>
+
+<h3>2-D mesh and torus</h3>
+<div class="two">
+<figure style="margin:0"><svg viewBox="0 0 230 192" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c0560f"/></marker><marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f4e8c"/></marker></defs>
+<line x1="30" y1="22" x2="74" y2="22" stroke="#aab3bc" stroke-width="1.4"/>
+<line x1="30" y1="22" x2="30" y2="62" stroke="#aab3bc" stroke-width="1.4"/>
+<line x1="74" y1="22" x2="118" y2="22" stroke="#aab3bc" stroke-width="1.4"/>
+<line x1="74" y1="22" x2="74" y2="62" stroke="#aab3bc" stroke-width="1.4"/>
+<line x1="118" y1="22" x2="162" y2="22" stroke="#aab3bc" stroke-width="1.4"/>
+<line x1="118" y1="22" x2="118" y2="62" stroke="#aab3bc" stroke-width="1.4"/>
+<line x1="162" y1="22" x2="162" y2="62" stroke="#aab3bc" stroke-width="1.4"/>
+<line x1="30" y1="62" x2="74" y2="62" stroke="#aab3bc" stroke-width="1.4"/>
+<line x1="30" y1="62" x2="30" y2="102" stroke="#aab3bc" stroke-width="1.4"/>
+<line x1="74" y1="62" x2="118" y2="62" stroke="#aab3bc" stroke-width="1.4"/>
+<line x1="74" y1="62" x2="74" y2="102" stroke="#aab3bc" stroke-width="1.4"/>
+<line x1="118" y1="62" x2="162" y2="62" stroke="#aab3bc" stroke-width="1.4"/>
+<line x1="118" y1="62" x2="118" y2="102" stroke="#aab3bc" stroke-width="1.4"/>
+<line x1="162" y1="62" x2="162" y2="102" stroke="#aab3bc" stroke-width="1.4"/>
+<line x1="30" y1="102" x2="74" y2="102" stroke="#aab3bc" stroke-width="1.4"/>
+<line x1="30" y1="102" x2="30" y2="142" stroke="#aab3bc" stroke-width="1.4"/>
+<line x1="74" y1="102" x2="118" y2="102" stroke="#aab3bc" stroke-width="1.4"/>
+<line x1="74" y1="102" x2="74" y2="142" stroke="#aab3bc" stroke-width="1.4"/>
+<line x1="118" y1="102" x2="162" y2="102" stroke="#aab3bc" stroke-width="1.4"/>
+<line x1="118" y1="102" x2="118" y2="142" stroke="#aab3bc" stroke-width="1.4"/>
+<line x1="162" y1="102" x2="162" y2="142" stroke="#aab3bc" stroke-width="1.4"/>
+<line x1="30" y1="142" x2="74" y2="142" stroke="#aab3bc" stroke-width="1.4"/>
+<line x1="74" y1="142" x2="118" y2="142" stroke="#aab3bc" stroke-width="1.4"/>
+<line x1="118" y1="142" x2="162" y2="142" stroke="#aab3bc" stroke-width="1.4"/>
+<polyline points="30,22 74,22 118,22 162,22 162,62 162,102 162,142" fill="none" stroke="#1f4e8c" stroke-width="3" opacity=".55"/>
+<line x1="96.0" y1="8" x2="96.0" y2="156" stroke="#a3361f" stroke-width="1.8" stroke-dasharray="5,3"/>
+<circle cx="30" cy="22" r="9" fill="#fff" stroke="#5a6570" stroke-width="1.1"/>
+<text x="30" y="25" text-anchor="middle" font-size="8" font-weight="700">0</text>
+<circle cx="74" cy="22" r="9" fill="#fff" stroke="#5a6570" stroke-width="1.1"/>
+<text x="74" y="25" text-anchor="middle" font-size="8" font-weight="700">1</text>
+<circle cx="118" cy="22" r="9" fill="#fff" stroke="#5a6570" stroke-width="1.1"/>
+<text x="118" y="25" text-anchor="middle" font-size="8" font-weight="700">2</text>
+<circle cx="162" cy="22" r="9" fill="#fff" stroke="#5a6570" stroke-width="1.1"/>
+<text x="162" y="25" text-anchor="middle" font-size="8" font-weight="700">3</text>
+<circle cx="30" cy="62" r="9" fill="#fff" stroke="#5a6570" stroke-width="1.1"/>
+<text x="30" y="65" text-anchor="middle" font-size="8" font-weight="700">4</text>
+<circle cx="74" cy="62" r="9" fill="#fff" stroke="#5a6570" stroke-width="1.1"/>
+<text x="74" y="65" text-anchor="middle" font-size="8" font-weight="700">5</text>
+<circle cx="118" cy="62" r="9" fill="#fff" stroke="#5a6570" stroke-width="1.1"/>
+<text x="118" y="65" text-anchor="middle" font-size="8" font-weight="700">6</text>
+<circle cx="162" cy="62" r="9" fill="#fff" stroke="#5a6570" stroke-width="1.1"/>
+<text x="162" y="65" text-anchor="middle" font-size="8" font-weight="700">7</text>
+<circle cx="30" cy="102" r="9" fill="#fff" stroke="#5a6570" stroke-width="1.1"/>
+<text x="30" y="105" text-anchor="middle" font-size="8" font-weight="700">8</text>
+<circle cx="74" cy="102" r="9" fill="#fff" stroke="#5a6570" stroke-width="1.1"/>
+<text x="74" y="105" text-anchor="middle" font-size="8" font-weight="700">9</text>
+<circle cx="118" cy="102" r="9" fill="#fff" stroke="#5a6570" stroke-width="1.1"/>
+<text x="118" y="105" text-anchor="middle" font-size="8" font-weight="700">10</text>
+<circle cx="162" cy="102" r="9" fill="#fff" stroke="#5a6570" stroke-width="1.1"/>
+<text x="162" y="105" text-anchor="middle" font-size="8" font-weight="700">11</text>
+<circle cx="30" cy="142" r="9" fill="#fcefeb" stroke="#5a6570" stroke-width="1.1"/>
+<text x="30" y="145" text-anchor="middle" font-size="8" font-weight="700">12</text>
+<circle cx="74" cy="142" r="9" fill="#fff" stroke="#5a6570" stroke-width="1.1"/>
+<text x="74" y="145" text-anchor="middle" font-size="8" font-weight="700">13</text>
+<circle cx="118" cy="142" r="9" fill="#fff" stroke="#5a6570" stroke-width="1.1"/>
+<text x="118" y="145" text-anchor="middle" font-size="8" font-weight="700">14</text>
+<circle cx="162" cy="142" r="9" fill="#fff" stroke="#5a6570" stroke-width="1.1"/>
+<text x="162" y="145" text-anchor="middle" font-size="8" font-weight="700">15</text>
+<text x="5" y="188" font-size="8" fill="#1f4e8c">blue: diameter 0→15 = 3 + 3 = 6</text>
+<text x="5" y="177" font-size="8" fill="#a3361f">red cut: 4 links = bisection; corner 12: 2 links</text>
+</svg><figcaption>4×4 mesh without wraparound (Lahore 2022 Q5b).</figcaption></figure>
+<div>
+<p><b>Diameter:</b> corner to opposite corner, √p − 1 across + √p − 1 down = <b>2(√p − 1)</b> = 6.</p>
+<p><b>Bisection:</b> cut down the middle; one link per row, √p rows → <b>√p</b> = 4.</p>
+<p><b>Arc connectivity:</b> a corner has only 2 links → <b>2</b>. One cut is never enough (every link is in a small square).</p>
+<p><b>Cost:</b> √p rows × (√p − 1) links, same for columns → 2√p(√p − 1) = <b>2(p − √p)</b> = 24.</p>
+<p><b>M × N:</b> cut across the <b>longer</b> side → min(M, N); links M(N − 1) + N(M − 1) = 2MN − (M + N).</p>
+<p><b>Torus</b> (wraparound): every node has 4 links. 16 nodes: diameter 4, bisection 8, arc 4, links 32.</p>
+</div>
+</div>
+<div class="box exam"><h4>How it is asked</h4><span class="tag pp">2022 Q5b · 6 marks</span> "Draw a 2-D mesh without wraparound with 16 nodes; give/derive the formulas and calculate the parameters." Answer: draw the grid, then the four lines above: <b>6, 4, 2, 24</b>. <span class="tag pp">2022 MCQ 12 · 2 marks</span> M×N mesh: arc connectivity <b>2</b>, bisection <b>min(M, N)</b>, cost <b>2MN − (M + N)</b> (option d). Rejects: 3 (edge node, not corner), 4 (torus), max(M, N) (wrong-way cut).</div>
+
+<h3>Hypercube</h3>
+<div class="two">
+<div>
+<ul>
+<li>A d-dimensional hypercube has <b>p = 2<sup>d</sup> nodes</b>, each with a d-bit label and <b>d = log p links</b>.</li>
+<li>Two nodes are linked <b>iff their labels differ in exactly one bit</b>.</li>
+<li><b>Distance</b> between a and b = number of 1s in <b>a XOR b</b> (Hamming distance). Max = d → <b>diameter log p</b>.</li>
+<li><b>Routing:</b> flip the differing bits one at a time. 010 → 111: XOR = 101, distance 2, path 010 → 011 → 111.</li>
+<li><b>Build</b> a (d+1)-cube: take two d-cubes, put 0 in front of one and 1 in front of the other, join equal labels.</li>
+<li><b>Bisection p/2:</b> cut all links of one dimension (each node has one). <b>Arc log p</b>: cut all d links of a node. <b>Links</b> = p·d/2 = (p log p)/2.</li>
+</ul>
+</div>
+<figure style="margin:0 auto;width:78%"><svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">
+<line x1="30" y1="125" x2="120" y2="125" stroke="#1f4e8c" stroke-width="2"/>
+<line x1="30" y1="125" x2="30" y2="50" stroke="#1a6e44" stroke-width="2"/>
+<line x1="30" y1="125" x2="75" y2="87" stroke="#c0560f" stroke-width="2"/>
+<line x1="120" y1="125" x2="120" y2="50" stroke="#1a6e44" stroke-width="2"/>
+<line x1="120" y1="125" x2="165" y2="87" stroke="#c0560f" stroke-width="2"/>
+<line x1="30" y1="50" x2="120" y2="50" stroke="#1f4e8c" stroke-width="2"/>
+<line x1="30" y1="50" x2="75" y2="12" stroke="#c0560f" stroke-width="2"/>
+<line x1="120" y1="50" x2="165" y2="12" stroke="#c0560f" stroke-width="2"/>
+<line x1="75" y1="87" x2="165" y2="87" stroke="#1f4e8c" stroke-width="2"/>
+<line x1="75" y1="87" x2="75" y2="12" stroke="#1a6e44" stroke-width="2"/>
+<line x1="165" y1="87" x2="165" y2="12" stroke="#1a6e44" stroke-width="2"/>
+<line x1="75" y1="12" x2="165" y2="12" stroke="#1f4e8c" stroke-width="2"/>
+<circle cx="30" cy="125" r="12" fill="#fff" stroke="#1c232b" stroke-width="1.1"/>
+<text x="30" y="128" text-anchor="middle" font-size="8.5" font-weight="700">000</text>
+<circle cx="120" cy="125" r="12" fill="#fff" stroke="#1c232b" stroke-width="1.1"/>
+<text x="120" y="128" text-anchor="middle" font-size="8.5" font-weight="700">001</text>
+<circle cx="30" cy="50" r="12" fill="#fff" stroke="#1c232b" stroke-width="1.1"/>
+<text x="30" y="53" text-anchor="middle" font-size="8.5" font-weight="700">010</text>
+<circle cx="120" cy="50" r="12" fill="#fff" stroke="#1c232b" stroke-width="1.1"/>
+<text x="120" y="53" text-anchor="middle" font-size="8.5" font-weight="700">011</text>
+<circle cx="75" cy="87" r="12" fill="#fff" stroke="#1c232b" stroke-width="1.1"/>
+<text x="75" y="90" text-anchor="middle" font-size="8.5" font-weight="700">100</text>
+<circle cx="165" cy="87" r="12" fill="#fff" stroke="#1c232b" stroke-width="1.1"/>
+<text x="165" y="90" text-anchor="middle" font-size="8.5" font-weight="700">101</text>
+<circle cx="75" cy="12" r="12" fill="#fff" stroke="#1c232b" stroke-width="1.1"/>
+<text x="75" y="15" text-anchor="middle" font-size="8.5" font-weight="700">110</text>
+<circle cx="165" cy="12" r="12" fill="#fff" stroke="#1c232b" stroke-width="1.1"/>
+<text x="165" y="15" text-anchor="middle" font-size="8.5" font-weight="700">111</text>
+<text x="2" y="146" font-size="7.8"><tspan fill="#1f4e8c">bit 0</tspan> · <tspan fill="#1a6e44">bit 1</tspan> · <tspan fill="#c0560f">bit 2</tspan> links</text>
+</svg><figcaption>3-D hypercube (8 nodes, 3 links each, 12 links). Colour = which bit differs.</figcaption></figure>
+</div>
+<div class="box exam"><h4>MCQ</h4><span class="tag pp">2022 MCQ 2 · 1 mark</span> "A hypercube has ___ nodes": <b>2<sup>d</sup></b>. Not d (that is the degree) and not 2d (true only for d = 1, 2; a cube has 8 corners, not 6).</div>
+
+<h3>Trees, fat tree, star, fully connected</h3>
+<div class="two">
+<div>
+<p><b>Complete binary tree</b> of height h: p = 2<sup>h+1</sup> − 1 nodes. Diameter = leaf → root → leaf = <b>2h = 2 log((p+1)/2)</b>. Links <b>p − 1</b> (one per non-root node). Bisection <b>1</b>: cut one link at the root; all traffic between halves crosses the root → <b>bottleneck</b>.</p>
+<p><b>Star:</b> all nodes linked to one centre: diameter 2, centre is a bottleneck and a single point of failure. <b>Fully connected:</b> diameter 1, best metrics, but <b>p(p−1)/2 links</b> — too expensive.</p>
+</div>
+<div class="box exam"><h4>Worked: complete binary tree</h4><span class="tag pp">2023 Q2c · 3 marks</span>
+<p>Figure shows levels 0–3 (text says "3 levels"): h = 3, p = 1+2+4+8 = <b>15</b>. Diameter = 2 log(16/2) = <b>6</b>; cost = 15 − 1 = <b>14</b>; bisection = <b>1</b> (halves of 7 and 8). Follow the figure and state it. (A 7-node tree would give 4, 6, 1.)</p>
+</div>
+</div>
+<div class="box key"><h4>Fat tree</h4><span class="tag pp">2022 Q1a · part of 9 marks</span>
+<p>A tree where processors are leaves, switches are inner nodes, and the <b>number of parallel links (capacity) increases towards the root</b> (e.g. 1, 2, 4). It fixes the root bottleneck of a plain tree: bisection width grows from <b>1 to p/2</b>. The <b>distance does not change</b>, only the capacity. Price: more wires, bigger switches near the root. <i>Trap:</i> "fat" means fatter <b>links</b>, not more children per node.</p>
+</div>
+
+<h2>5 · Dynamic networks: bus, crossbar, Omega</h2>
+<table>
+<tr><th>Network</th><th>Structure</th><th>Cost</th><th>Blocking?</th></tr>
+<tr><td><b>Bus</b></td><td>one shared medium for all</td><td>O(p), cheapest</td><td>only <b>one transfer at a time</b>; does not scale</td></tr>
+<tr><td><b>Crossbar</b></td><td>grid of switch points, p processors × m memories</td><td><b>p × m</b> switches (O(p²))</td><td><b>non-blocking</b></td></tr>
+<tr><td><b>Omega</b> (multistage)</td><td><b>log p stages</b>, each with <b>p/2</b> 2×2 switches, perfect shuffle before each stage</td><td><b>(p/2) log p</b> switches (O(p log p))</td><td><b>blocking</b>: one path per pair</td></tr>
+</table>
+<div class="two">
+<div>
+<p><b>Perfect shuffle</b> = rotate the binary label <b>one place left</b>. p = 4: 0→0, 1→2, 2→1, 3→3. p = 8: 0→0, 1→2, 2→4, 3→6, 4→1, 5→3, 6→5, 7→7.</p>
+<p><b>2×2 switch</b>: <b>pass-through</b> (straight) or <b>crossover</b>. p = 8: 3 stages × 4 = <b>12 switches</b>.</p>
+<p><b>Routing:</b> stage k reads the k-th bit of the <b>destination</b> (MSB first): <b>0 → upper output, 1 → lower</b>. <b>Check:</b> source XOR destination, bit <b>0 → pass-through, 1 → crossover</b>.</p>
+<p><b>Blocking:</b> one path per pair, so messages to <b>different</b> memories can need the same switch output.</p>
+</div>
+<figure style="margin:0"><svg viewBox="0 0 420 165" xmlns="http://www.w3.org/2000/svg">
+<text x="4" y="31" font-size="8.5" font-weight="700">P0 <tspan font-weight="400" fill="#5a6570">00</tspan></text>
+<text x="388" y="31" font-size="8.5" font-weight="700">M0</text>
+<text x="4" y="61" font-size="8.5" font-weight="700">P1 <tspan font-weight="400" fill="#5a6570">01</tspan></text>
+<text x="388" y="61" font-size="8.5" font-weight="700">M1</text>
+<text x="4" y="101" font-size="8.5" font-weight="700">P2 <tspan font-weight="400" fill="#5a6570">10</tspan></text>
+<text x="388" y="101" font-size="8.5" font-weight="700">M2</text>
+<text x="4" y="131" font-size="8.5" font-weight="700">P3 <tspan font-weight="400" fill="#5a6570">11</tspan></text>
+<text x="388" y="131" font-size="8.5" font-weight="700">M3</text>
+<line x1="40" y1="28" x2="150" y2="28" stroke="#8a939c" stroke-width="1.1"/>
+<line x1="40" y1="58" x2="150" y2="98" stroke="#8a939c" stroke-width="1.1"/>
+<line x1="40" y1="98" x2="150" y2="58" stroke="#8a939c" stroke-width="1.1"/>
+<line x1="40" y1="128" x2="150" y2="128" stroke="#c0560f" stroke-width="2.4"/>
+<line x1="184" y1="28" x2="300" y2="28" stroke="#8a939c" stroke-width="1.1"/>
+<line x1="184" y1="58" x2="300" y2="98" stroke="#8a939c" stroke-width="1.1"/>
+<line x1="184" y1="98" x2="300" y2="58" stroke="#8a939c" stroke-width="1.1"/>
+<line x1="184" y1="128" x2="300" y2="128" stroke="#c0560f" stroke-width="2.4"/>
+<rect x="150" y="18" width="34" height="50" rx="3" fill="#edf3fb" stroke="#1f4e8c" stroke-width="1.2"/>
+<text x="167.0" y="15" text-anchor="middle" font-size="8.5" fill="#1f4e8c" font-weight="700">1A</text>
+<rect x="150" y="88" width="34" height="50" rx="3" fill="#edf3fb" stroke="#1f4e8c" stroke-width="1.2"/>
+<text x="167.0" y="85" text-anchor="middle" font-size="8.5" fill="#1f4e8c" font-weight="700">1B</text>
+<rect x="300" y="18" width="34" height="50" rx="3" fill="#edf3fb" stroke="#1f4e8c" stroke-width="1.2"/>
+<text x="317.0" y="15" text-anchor="middle" font-size="8.5" fill="#1f4e8c" font-weight="700">2A</text>
+<rect x="300" y="88" width="34" height="50" rx="3" fill="#edf3fb" stroke="#1f4e8c" stroke-width="1.2"/>
+<text x="317.0" y="85" text-anchor="middle" font-size="8.5" fill="#1f4e8c" font-weight="700">2B</text>
+<line x1="150" y1="128" x2="184" y2="128" stroke="#c0560f" stroke-width="2.4"/>
+<line x1="300" y1="128" x2="334" y2="98" stroke="#c0560f" stroke-width="2.4"/>
+<line x1="334" y1="28" x2="385" y2="28" stroke="#8a939c" stroke-width="1.1"/>
+<line x1="334" y1="58" x2="385" y2="58" stroke="#8a939c" stroke-width="1.1"/>
+<line x1="334" y1="98" x2="385" y2="98" stroke="#c0560f" stroke-width="2.4"/>
+<line x1="334" y1="128" x2="385" y2="128" stroke="#8a939c" stroke-width="1.1"/>
+<text x="95.0" y="152" text-anchor="middle" font-size="8" fill="#5a6570">perfect shuffle</text>
+<text x="167" y="152" text-anchor="middle" font-size="8" fill="#5a6570">stage 1: bit 1</text>
+<text x="242.0" y="152" text-anchor="middle" font-size="8" fill="#5a6570">perfect shuffle</text>
+<text x="317" y="152" text-anchor="middle" font-size="8" fill="#5a6570">stage 2: bit 0</text>
+<text x="167" y="163" text-anchor="middle" font-size="7.6" fill="#c0560f">straight</text>
+<text x="317" y="163" text-anchor="middle" font-size="7.6" fill="#c0560f">crossover</text>
+</svg><figcaption>4×4 Omega network (4 processors, 4 memories): 2 stages × 2 switches. Orange = P3 → M2: straight in 1B, crossover in 2B.</figcaption></figure>
+</div>
+<div class="box exam"><h4>Worked: draw a 4×4 Omega network, route P3 → M2</h4><span class="tag pp">2023 Q2b · 4 marks</span>
+<p>log 4 = <b>2 stages</b>, 4/2 = <b>2 switches per stage</b>, shuffle 0→0, 1→2, 2→1, 3→3 before each stage. P3 = 11, M2 = <b>10</b>. Stage 1: shuffle 11 → 11, lower input of switch 1B; destination bit 1 = <b>1 → lower output</b> (pass-through). Stage 2: shuffle 11 → 11, lower input of 2B; destination bit 0 = <b>0 → upper output</b> (crossover) = position 10 = <b>M2</b>. Check: 11 XOR 10 = 01 → pass, cross ✓. <b>Blocking:</b> P1 → M3 also needs the lower output of 1B, so it cannot run at the same time as P3 → M2.</p>
+<p><i>Traps:</i> using the destination bit as the setting (bit 1 ≠ "crossover"); forgetting the shuffle before stage 2.</p>
+</div>
+
+<h2>6 · Worked: 8×32 mesh vs 256-node hypercube</h2>
+<p>256 MPI processes in an <b>8×32 mesh</b> (8 rows, 32 columns), every process must share its data with all others (<b>all-to-all broadcast</b>). Not square → use the <b>M × N</b> formulas, M = 8, N = 32. No wraparound mentioned → assume <b>none</b> (say so).</p>
+<table>
+<tr><th>Property</th><th>8×32 mesh</th><th>8×32 torus (if assumed)</th><th>Hypercube, d = log 256 = 8</th><th>Better</th></tr>
+<tr><td>Diameter</td><td>7 + 31 = <b>38</b></td><td>4 + 16 = 20</td><td><b>8</b></td><td>hypercube</td></tr>
+<tr><td>Bisection width</td><td>min(8, 32) = <b>8</b></td><td>2 × 8 = 16</td><td>256/2 = <b>128</b></td><td>hypercube</td></tr>
+<tr><td>Arc connectivity</td><td><b>2</b> (corner)</td><td>4</td><td><b>8</b></td><td>hypercube</td></tr>
+<tr><td>Links (cost)</td><td>2·256 − 40 = <b>472</b></td><td>512</td><td>256·8/2 = <b>1024</b></td><td>mesh</td></tr>
+<tr><td>Ports per node</td><td>at most 4</td><td>4</td><td>8</td><td>mesh</td></tr>
+<tr><td>All-to-all broadcast</td><td>31 + 7 = 38 steps: <b>38t<sub>s</sub> + 255t<sub>w</sub>m</b></td><td>—</td><td>8 steps: <b>8t<sub>s</sub> + 255t<sub>w</sub>m</b></td><td>hypercube</td></tr>
+</table>
+<div class="two">
+<div class="box exam"><h4>Q1a: properties + which two limit all-to-all</h4><span class="tag pp">2026 Q1a · 5 marks</span>
+<p>Diameter <b>38</b>, arc connectivity <b>2</b>, bisection width <b>8</b>. The two that most directly constrain all-to-all broadcast:</p>
+<ul><li><b>Bisection width</b>: data of 128 nodes on each side must cross through only <b>8 links</b> → bandwidth bottleneck.</li>
+<li><b>Diameter</b>: data from one corner must travel <b>38 hops</b> → at least 38 neighbour steps.</li></ul>
+<p>Arc connectivity is mainly about <b>fault tolerance</b>.</p>
+</div>
+<div class="box exam"><h4>Q1d: switch to a hypercube?</h4><span class="tag pp">2026 Q1d · 5 marks</span>
+<p><b>Property that helps:</b> smaller <b>diameter</b>, 8 vs 38 → 8 startups instead of 38 (8t<sub>s</sub> vs 38t<sub>s</sub>; the 255t<sub>w</sub>m part is the same). Or: bisection <b>128 vs 8</b>.</p>
+<p><b>Why keep the mesh:</b> <b>472 vs 1024 links</b> and 4 vs 8 ports per node → cheaper, easier to wire; it <b>matches the 2-D grid</b> (neighbour tiles on neighbour nodes); it can grow by one row, a hypercube only by doubling.</p>
+</div>
+</div>
+<div class="box trap"><h4>Traps (whole topic)</h4>
+<ul>
+<li><b>√p vs p:</b> a √p×√p mesh has diameter 2(√p − 1), not 2(p − 1); bisection √p, not p/2. For 8×32 do <b>not</b> use √256 = 16 (that gives 30 and 16 — wrong).</li>
+<li><b>Wraparound</b> changes everything: torus 16 nodes = 4, 8, 4, 32; mesh 16 nodes = 6, 4, 2, 24. Read "with / without wraparound".</li>
+<li><b>Hypercube:</b> d = log p is the dimension, the degree, the diameter and the arc connectivity; nodes = 2<sup>d</sup>; links = (p log p)/2, not p log p.</li>
+<li>Bisection of M × N: <b>min</b>(M, N) (cut across the long side), and a torus doubles it.</li>
+<li>Tree: count the levels in the figure; bisection is <b>1</b> (fat tree: p/2).</li>
+</ul>
+</div>
+
+<div class="recap"><h4>Last-minute recap</h4><ul>
+<li>Diameter = <b>max of shortest paths</b>; bisection = <b>min cut into equal halves</b>; arc connectivity = <b>min cut to disconnect</b>; cost = <b>number of links</b>.</li>
+<li>Mesh √p×√p: <b>2(√p−1), √p, 2, 2(p−√p)</b>. M×N: <b>M+N−2, min(M,N), 2, 2MN−(M+N)</b>. Torus: 2⌊√p/2⌋, 2√p, 4, 2p.</li>
+<li>Hypercube: <b>log p, p/2, log p, (p log p)/2</b>; neighbours differ in 1 bit; distance = 1s in a XOR b.</li>
+<li>Ring: ⌊p/2⌋, 2, 2, p. Binary tree: 2 log((p+1)/2), 1, 1, p−1. Fully connected: 1, p²/4, p−1, p(p−1)/2. Star: 2, 1, 1, p−1.</li>
+<li>Omega: <b>log p stages × p/2 switches</b>, shuffle = rotate left, destination bit 0 = up / 1 = down, XOR bit 0 = straight / 1 = cross, <b>blocking</b>.</li>
+<li>8×32 mesh: <b>38, 2, 8, 472</b>; 256-hypercube: <b>8, 8, 128, 1024</b>.</li>
+</ul></div>
+</body>
+</html>

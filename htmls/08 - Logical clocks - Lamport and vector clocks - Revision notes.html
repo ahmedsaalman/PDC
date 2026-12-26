@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>08 · Logical clocks: Lamport and vector clocks · Revision notes</title>
+<style>
+@page{size:A4;margin:12mm 12mm 13mm;@bottom-center{content:"PDC revision notes · Logical clocks · page " counter(page);font:7.5pt "Helvetica Neue",Arial,sans-serif;color:#8a939c}}
+:root{--ink:#1c232b;--muted:#5a6570;--line:#d8dee5;--soft:#f4f6f9;--acc:#1f4e8c;--accbg:#edf3fb;--ok:#1a6e44;--okbg:#eaf6ef;--warn:#a3361f;--warnbg:#fcefeb;--gold:#8a5a00;--goldbg:#fff6e0;--sans:"Helvetica Neue",Helvetica,Arial,sans-serif;--mono:Menlo,"SF Mono",Consolas,monospace}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html{background:#fff}
+body{margin:0;color:var(--ink);font:9.4pt/1.42 Charter,"Iowan Old Style",Georgia,serif}
+h1,h2,h3,h4{font-family:var(--sans);line-height:1.2;break-after:avoid;margin:0}
+h1{font-size:18pt;letter-spacing:-.2px}
+.sub{font:9pt var(--sans);color:var(--muted);margin:3px 0 8px}
+h2{font-size:12pt;color:var(--acc);border-bottom:1.5px solid var(--acc);padding-bottom:2px;margin:12px 0 6px}
+h3{font-size:10pt;margin:8px 0 3px}
+p{margin:3px 0 5px}
+ul,ol{margin:2px 0 6px;padding-left:17px}li{margin:1px 0}
+code{font-family:var(--mono);font-size:.86em;background:var(--soft);padding:0 3px;border-radius:3px}
+pre{font:7.9pt/1.4 var(--mono);background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:6px 9px;margin:4px 0 7px;white-space:pre-wrap;break-inside:avoid}
+pre code{background:none;padding:0;font-size:1em}
+table{border-collapse:collapse;width:100%;margin:4px 0 8px;font-size:8.6pt;break-inside:avoid}
+th,td{border:1px solid var(--line);padding:3px 6px;text-align:left;vertical-align:top}
+th{background:var(--soft);font:700 8pt var(--sans);color:var(--muted)}
+td.c,th.c{text-align:center}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.box{border-radius:5px;padding:6px 10px;margin:6px 0;break-inside:avoid}
+.box h4{font-size:8.8pt;margin:0 0 3px;text-transform:uppercase;letter-spacing:.4px}
+.key{background:var(--accbg);border-left:4px solid var(--acc)}.key h4{color:var(--acc)}
+.formula{background:var(--goldbg);border-left:4px solid var(--gold)}.formula h4{color:var(--gold)}
+.trap{background:var(--warnbg);border-left:4px solid var(--warn)}.trap h4{color:var(--warn)}
+.exam{background:var(--okbg);border-left:4px solid var(--ok)}.exam h4{color:var(--ok)}
+.tag{display:inline-block;font:700 7.4pt var(--sans);padding:1px 6px;border-radius:3px;color:#fff;background:var(--acc);vertical-align:1px}
+.tag.pp{background:var(--ok)}
+.muted{color:var(--muted)}
+figure{margin:5px 0 7px;break-inside:avoid}figure svg{width:100%;height:auto;display:block}figcaption{font:7.8pt var(--sans);color:var(--muted);margin-top:2px}svg text{font-family:var(--sans)}
+.recap{border:1.5px solid var(--ink);border-radius:6px;padding:6px 11px;margin:10px 0 0;break-inside:avoid}.recap h4{font-size:9.5pt;margin-bottom:3px}
+@media screen{html{background:#e9edf1}body{max-width:860px;margin:24px auto;padding:30px 38px 50px;background:#fff;font-size:10.5pt;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,.08)}}
+@media screen and (max-width:700px){body{margin:0;padding:16px 13px;border-radius:0;box-shadow:none}.two{grid-template-columns:1fr}}
+.L{color:var(--acc);font-weight:700}.V{color:var(--ok);font-weight:700}
+.exam p{margin:2px 0 4px}
+</style>
+</head>
+<body>
+<h1>08 · Logical clocks: Lamport and vector clocks</h1>
+<div class="sub">Revision notes · PDC (CS3006) · slides L5 (Time) and L6 (Vector clocks) · rules, worked diagram, traps and how it is asked</div>
+
+<p>Machines in a distributed system do not share one exact clock. So we do not order events by the time of day. We order them by <b>cause and effect</b>. In the exam you get a <b>space-time diagram</b> and must write timestamps, or you get timestamps and must say what they <b>prove</b>. Lahore 2025 gave this topic a whole question (Q1, 30 marks).</p>
+
+<h2>1 · Why physical clocks are not enough (L5)</h2>
+<ul>
+<li><b>Clock drift:</b> quartz is accurate to about <b>one part per million</b> (about <b>1 s of drift every 12 days</b>). The network is <b>asynchronous</b> (any delay) and <b>best-effort</b> (messages can be lost), so a time reading from another machine is always a bit old.</li>
+<li>Slide examples: <code>make</code> compares file times from two machines and wrongly skips the compiler; two bank replicas apply "deposit $100" and "add 1% interest" in a different order and end with <b>$1,111</b> vs <b>$1,110</b>.</li>
+<li><b>Take-away:</b> clocks are <b>never exactly synchronized</b> (NTP gives about 100s of µs to ms). Often we only need the <b>order of events</b>, not the real time.</li>
+</ul>
+<div class="box formula"><h4>Cristian's algorithm (time server) — also the idea behind NTP</h4>
+Client sends at <b>T1</b> (client clock), server receives at <b>T2</b> and replies at <b>T3</b> (server clock), client receives at <b>T4</b> (client clock).<br>
+Round-trip network time <b>δ = (T4 − T1) − (T3 − T2)</b>. Assume both directions take the same time, so the client sets its clock to <b>T3 + δ/2</b>.<br>
+<span class="muted">Example: T1 = 1000, T2 = 1130, T3 = 1135, T4 = 1045 → δ = 45 − 5 = 40 → new clock = 1135 + 20 = <b>1155</b>.</span></div>
+
+<h2>2 · Happened-before (→) and concurrency (||)</h2>
+<div class="box key"><h4>Definitions (Lamport, 1978)</h4>
+An <b>event</b> is a local step, a <b>send</b> or a <b>receive</b>. A send and its receive are <b>two different events</b>.<br>
+<b>a → b</b> ("a happened before b") is true in exactly three cases:
+<ol style="margin:2px 0 3px">
+<li><b>Same process</b>, and a comes first.</li>
+<li>a is the <b>send</b> of a message and b is the <b>receive</b> of the same message.</li>
+<li><b>Transitive</b>: a → c and c → b, so a → b (a chain).</li>
+</ol>
+<b>Concurrent, a || b:</b> neither a → b nor b → a. It does <b>not</b> mean "at the same time". It means neither event <b>could have affected</b> the other (no chain of messages links them).</div>
+
+<h2>3 · Lamport clocks</h2>
+<div class="box formula"><h4>Rules, as on the slides (L5)</h4>
+Each process P<sub>i</sub> keeps one integer C<sub>i</sub>, starting at <b>0</b>.
+<ol style="margin:2px 0 2px">
+<li><b>Before every event</b> (local or send): <b>C<sub>i</sub> = C<sub>i</sub> + 1</b>. The event gets this value.</li>
+<li><b>Send:</b> attach the new C<sub>i</sub> to the message. This is the <b>message timestamp</b> C(m).</li>
+<li><b>Receive</b> of message m at P<sub>j</sub>: <b>C<sub>j</sub> = 1 + max(C<sub>j</sub>, C(m))</b>. The receive event gets this value.</li>
+</ol>
+<span class="muted">Why max + 1? The receive must be bigger than its send and bigger than the previous event on its own line.</span></div>
+
+<div class="two">
+<div class="box key"><h4>What a Lamport value can tell you</h4>
+<b>Clock condition:</b> if <b>a → b</b> then <b>C(a) &lt; C(b)</b>.<br>
+The <b>converse is false</b>: C(a) &lt; C(b) does <b>not</b> prove a → b. You can only say: <b>b did not happen before a</b> (so a → b or a || b).<br>
+<b>C(a) = C(b)</b> on different processes ⇒ <b>a || b</b>. If a || b, the values tell you <b>nothing</b>.<br>
+<b>Lamport clocks cannot detect concurrency.</b></div>
+<div class="box key"><h4>Total order (tie-break by process id)</h4>
+Write each timestamp as <b>C.i</b> (value . process number).<br>
+C(a).i comes before C(b).j if <b>C(a) &lt; C(b)</b>, or <b>C(a) = C(b) and i &lt; j</b>.<br>
+Now every two events are ordered: a <b>total order</b>, consistent with →. <span class="muted">3.2 is not a decimal: 3.2 comes before 3.10.</span><br>
+<b>Use (L6): totally-ordered multicast.</b> Replicas queue updates sorted by C.i, ack only the head, and apply the head when all have acked it, so all apply updates in the <b>same order</b> (fixes the bank example; assumes no failures or message loss).</div>
+</div>
+
+<h2>4 · Vector clocks (L6)</h2>
+<div class="box formula"><h4>Rules</h4>
+With N processes, each process keeps a vector of <b>N integers</b>, all starting at <b>[0, 0, …, 0]</b>. Entry k = how many events of P<sub>k</sub> causally precede (or are) this event.
+<ol style="margin:2px 0 2px">
+<li><b>Local event or send</b> on P<sub>i</sub>: add 1 to <b>your own entry</b> only (V[i] = V[i] + 1).</li>
+<li><b>Send:</b> attach the <b>whole vector</b> to the message (it "piggybacks").</li>
+<li><b>Receive</b> on P<sub>j</sub> of message with vector T: first <b>V[k] = max(V[k], T[k]) for every k</b> (element-wise max), <b>then V[j] = V[j] + 1</b>.</li>
+</ol></div>
+<div class="two">
+<div class="box formula"><h4>Comparing two vectors</h4>
+<b>V(a) = V(b)</b>: every entry equal → same event.<br>
+<b>V(a) &lt; V(b)</b>: <b>every entry ≤</b> and <b>at least one &lt;</b> (V(a) ≠ V(b)) → <b>a → b</b>.<br>
+<b>V(a) || V(b)</b>: some entry bigger in a <b>and</b> some entry bigger in b → <b>a || b</b>.<br>
+<b>Vector clocks capture → exactly:</b> a → b ⇔ V(a) &lt; V(b).</div>
+<div class="box key"><h4>Lamport vs vector</h4>
+<table style="margin:0;font-size:8.2pt">
+<tr><th></th><th>Lamport</th><th>Vector</th></tr>
+<tr><td>Size</td><td>1 integer, O(1)</td><td>N integers, O(N)</td></tr>
+<tr><td>a → b ⇒</td><td>C(a) &lt; C(b)</td><td>V(a) &lt; V(b)</td></tr>
+<tr><td>Small ⇒ a → b?</td><td><b>No</b></td><td><b>Yes</b></td></tr>
+<tr><td>Detects ||?</td><td><b>No</b></td><td><b>Yes</b></td></tr>
+<tr><td>Total order?</td><td>Yes (with C.i)</td><td>No, only partial</td></tr>
+</table></div>
+</div>
+
+
+<h2>5 · Worked example: both clocks on one diagram</h2>
+<p>Three processes, time runs <b>left to right</b> (as in the past papers). Each event shows its name, its <span class="L">Lamport value</span> and its <span class="V">vector (P1, P2, P3)</span>. Message labels show the <span style="color:var(--gold);font-weight:700">timestamp carried</span>.</p>
+<figure>
+<svg viewBox="0 0 760 300" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a5a00"/></marker>
+<marker id="tl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5a6570"/></marker></defs>
+<!-- process lines -->
+<g stroke="#5a6570" stroke-width="1.6">
+<line x1="50" y1="60" x2="735" y2="60" marker-end="url(#tl)"/>
+<line x1="50" y1="150" x2="735" y2="150" marker-end="url(#tl)"/>
+<line x1="50" y1="240" x2="735" y2="240" marker-end="url(#tl)"/>
+</g>
+<g font-size="15" font-weight="700" fill="#1c232b">
+<text x="14" y="65">P1</text><text x="14" y="155">P2</text><text x="14" y="245">P3</text></g>
+<text x="735" y="290" font-size="11" fill="#5a6570" text-anchor="end">time →</text>
+<!-- messages -->
+<g stroke="#8a5a00" stroke-width="1.8" fill="none">
+<line x1="170" y1="60" x2="266" y2="146" marker-end="url(#ah)"/>
+<line x1="390" y1="150" x2="476" y2="236" marker-end="url(#ah)"/>
+<line x1="570" y1="240" x2="658" y2="65" marker-end="url(#ah)"/>
+</g>
+<g font-size="11.5" font-weight="700" fill="#8a5a00" stroke="#fff" stroke-width="3" paint-order="stroke">
+<text x="199" y="96" text-anchor="end">m1: 2 · (2,0,0)</text>
+<text x="446" y="188">m2: 4 · (2,3,0)</text>
+<text x="640" y="116">m3: 6 · (2,3,4)</text>
+</g>
+<!-- events -->
+<g fill="#1c232b">
+<circle cx="90" cy="60" r="4.5"/><circle cx="170" cy="60" r="4.5"/><circle cx="320" cy="60" r="4.5"/><circle cx="660" cy="60" r="4.5"/>
+<circle cx="110" cy="150" r="4.5"/><circle cx="270" cy="150" r="4.5"/><circle cx="390" cy="150" r="4.5"/>
+<circle cx="100" cy="240" r="4.5"/><circle cx="230" cy="240" r="4.5"/><circle cx="480" cy="240" r="4.5"/><circle cx="570" cy="240" r="4.5"/>
+</g>
+<!-- labels: line 1 = name + Lamport, line 2 = vector -->
+<g font-size="12.5" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">
+<!-- P1, above -->
+<text x="90" y="34"><tspan font-weight="700" fill="#1c232b">a</tspan> <tspan fill="#1f4e8c" font-weight="700">1</tspan></text><text x="90" y="49" fill="#1a6e44">(1,0,0)</text>
+<text x="170" y="34"><tspan font-weight="700" fill="#1c232b">b</tspan> <tspan fill="#1f4e8c" font-weight="700">2</tspan></text><text x="170" y="49" fill="#1a6e44">(2,0,0)</text>
+<text x="320" y="34"><tspan font-weight="700" fill="#1c232b">c</tspan> <tspan fill="#1f4e8c" font-weight="700">3</tspan></text><text x="320" y="49" fill="#1a6e44">(3,0,0)</text>
+<text x="660" y="34"><tspan font-weight="700" fill="#1c232b">d</tspan> <tspan fill="#1f4e8c" font-weight="700">7</tspan></text><text x="660" y="49" fill="#1a6e44">(4,3,4)</text>
+<!-- P2 -->
+<text x="110" y="124"><tspan font-weight="700" fill="#1c232b">e</tspan> <tspan fill="#1f4e8c" font-weight="700">1</tspan></text><text x="110" y="139" fill="#1a6e44">(0,1,0)</text>
+<text x="270" y="170"><tspan font-weight="700" fill="#1c232b">f</tspan> <tspan fill="#1f4e8c" font-weight="700">3</tspan></text><text x="270" y="185" fill="#1a6e44">(2,2,0)</text>
+<text x="390" y="124"><tspan font-weight="700" fill="#1c232b">g</tspan> <tspan fill="#1f4e8c" font-weight="700">4</tspan></text><text x="390" y="139" fill="#1a6e44">(2,3,0)</text>
+<!-- P3, below -->
+<text x="100" y="260"><tspan font-weight="700" fill="#1c232b">h</tspan> <tspan fill="#1f4e8c" font-weight="700">1</tspan></text><text x="100" y="275" fill="#1a6e44">(0,0,1)</text>
+<text x="230" y="260"><tspan font-weight="700" fill="#1c232b">i</tspan> <tspan fill="#1f4e8c" font-weight="700">2</tspan></text><text x="230" y="275" fill="#1a6e44">(0,0,2)</text>
+<text x="480" y="260"><tspan font-weight="700" fill="#1c232b">j</tspan> <tspan fill="#1f4e8c" font-weight="700">5</tspan></text><text x="480" y="275" fill="#1a6e44">(2,3,3)</text>
+<text x="570" y="260"><tspan font-weight="700" fill="#1c232b">k</tspan> <tspan fill="#1f4e8c" font-weight="700">6</tspan></text><text x="570" y="275" fill="#1a6e44">(2,3,4)</text>
+</g>
+</svg>
+<figcaption>Black = event name, blue = Lamport value, green = vector clock (P1, P2, P3), gold = message timestamp. a, c, e, h, i are local events.</figcaption>
+</figure>
+
+<table>
+<tr><th>#</th><th>Event</th><th>Kind</th><th>Lamport</th><th>Vector: max first (receives only), then +1 on own entry</th></tr>
+<tr><td>1</td><td>a (P1)</td><td>local</td><td>0 + 1 = <b>1</b></td><td>(0,0,0) → <b>(1,0,0)</b></td></tr>
+<tr><td>2</td><td>e (P2)</td><td>local</td><td>0 + 1 = <b>1</b></td><td>(0,0,0) → <b>(0,1,0)</b></td></tr>
+<tr><td>3</td><td>h (P3)</td><td>local</td><td>0 + 1 = <b>1</b></td><td>(0,0,0) → <b>(0,0,1)</b></td></tr>
+<tr><td>4</td><td>b (P1)</td><td>send m1</td><td>1 + 1 = <b>2</b>; m1 carries 2</td><td>(1,0,0) → <b>(2,0,0)</b>; m1 carries (2,0,0)</td></tr>
+<tr><td>5</td><td>c (P1)</td><td>local</td><td>2 + 1 = <b>3</b></td><td>(2,0,0) → <b>(3,0,0)</b></td></tr>
+<tr><td>6</td><td>f (P2)</td><td>receive m1</td><td>1 + max(1, 2) = <b>3</b></td><td>max{(0,1,0), (2,0,0)} = (2,1,0) → <b>(2,2,0)</b></td></tr>
+<tr><td>7</td><td>g (P2)</td><td>send m2</td><td>3 + 1 = <b>4</b>; m2 carries 4</td><td>(2,2,0) → <b>(2,3,0)</b>; m2 carries (2,3,0)</td></tr>
+<tr><td>8</td><td>i (P3)</td><td>local</td><td>1 + 1 = <b>2</b></td><td>(0,0,1) → <b>(0,0,2)</b></td></tr>
+<tr><td>9</td><td>j (P3)</td><td>receive m2</td><td>1 + max(2, 4) = <b>5</b></td><td>max{(0,0,2), (2,3,0)} = (2,3,2) → <b>(2,3,3)</b></td></tr>
+<tr><td>10</td><td>k (P3)</td><td>send m3</td><td>5 + 1 = <b>6</b>; m3 carries 6</td><td>(2,3,3) → <b>(2,3,4)</b>; m3 carries (2,3,4)</td></tr>
+<tr><td>11</td><td>d (P1)</td><td>receive m3</td><td>1 + max(3, 6) = <b>7</b></td><td>max{(3,0,0), (2,3,4)} = (3,3,4) → <b>(4,3,4)</b></td></tr>
+</table>
+
+<h3>Reading the diagram (this is what "what can you infer" questions test)</h3>
+<table>
+<tr><th>Pair</th><th>Lamport says</th><th>Vector says</th><th>Truth</th></tr>
+<tr><td>c (3) and g (4)</td><td>3 &lt; 4, so "g did not happen before c". Nothing more.</td><td>(3,0,0) vs (2,3,0): 3 &gt; 2 but 0 &lt; 3</td><td><b>c || g</b>, even though 3 &lt; 4</td></tr>
+<tr><td>i (2) and f (3)</td><td>2 &lt; 3, can't decide</td><td>(0,0,2) vs (2,2,0): mixed</td><td><b>i || f</b></td></tr>
+<tr><td>a, e, h (all 1)</td><td>equal values ⇒ concurrent</td><td>(1,0,0), (0,1,0), (0,0,1): mixed</td><td><b>mutually concurrent</b>. Total order: 1.1, 1.2, 1.3</td></tr>
+<tr><td>b (2) and j (5)</td><td>2 &lt; 5, can't decide</td><td>(2,0,0) ≤ (2,3,3), one entry smaller</td><td><b>b → j</b> (chain b → f → g → j)</td></tr>
+</table>
+<div class="box key"><h4>Two quick checks (use them in the exam)</h4>
+<b>Lamport:</b> the value = number of events in the <b>longest chain</b> that ends at the event. d: a → b → f → g → j → k → d = 7 events, so d = 7 ✓.<br>
+<b>Vector:</b> entry k = number of events of P<sub>k</sub> in the past of the event (itself included). d: P1 has a, b, c, d = 4; P2 has e, f, g = 3; P3 has h, i, j, k = 4 → (4,3,4) ✓. Your <b>own entry = position of the event on its own line</b> (d is the 4th event on P1).<br>
+Also: values always <b>grow along a line</b> and <b>along every arrow</b>.</div>
+
+<h2>6 · Method for any diagram question</h2>
+<ol>
+<li><b>Find every event first.</b> Every arrow has two ends and <b>each end is an event</b>, even if it has no letter. Count: arrows × 2 vs named events. (Lahore 2025: 12 arrows = 24 ends, only 21 letters, so <b>3 unnamed events</b>.)</li>
+<li>Write the start values (0, or (0,…,0)) and the entry order, e.g. (P1, P2, P3, P4).</li>
+<li>Go <b>left to right</b>. Do a <b>receive only after its send</b> has a value. If you reach a receive whose send has no value yet, switch to the sender's line.</li>
+<li>Lamport: send/local = <b>C + 1</b>; receive = <b>1 + max(C, C(m))</b>. Vector: send/local = own entry + 1; receive = <b>max of each entry, then own entry + 1</b>.</li>
+<li>Write the message timestamps too, if asked ("also show the timestamp on each message").</li>
+<li><b>Check</b> with the longest chain (Lamport) or by counting events (vector).</li>
+</ol>
+<div class="box trap"><h4>Traps that lose marks</h4>
+<ul style="margin:0">
+<li><b>Cascading errors:</b> the paper says "any cascading errors because you used a wrong value earlier will be considered wrong". One missed hidden event spoils every later value (Lahore 2025 Q1a: without the 3 hidden events q comes out 9, not 12).</li>
+<li><b>Forgetting the +1 on a receive.</b> A marked script wrote (7,5,5,4) for q instead of (7,5,6,4) and lost a mark. After every receive ask: "did I add 1 to my <b>own</b> entry?"</li>
+<li>Forgetting to <b>tick on a send</b> (a send is an event). Adding 1 to the message stamp but <b>ignoring the receiver's own clock</b>. <b>Adding</b> vectors instead of taking the max. Adding 1 to the <b>sender's</b> entry at the receiver.</li>
+<li>"100 &lt; 200, so x → y" — <b>wrong for Lamport</b>. Also wrong: "we can infer nothing" — we can rule out y → x.</li>
+<li>Comparing only one entry of two vectors. <b>Equal entries do not make events concurrent</b>: ≤ everywhere and &lt; somewhere is still →.</li>
+<li>Concurrent ≠ "at the same physical time".</li>
+</ul></div>
+
+<div class="box trap"><h4>Drawback of vector clocks (Lahore 2025 Q1f, 1 mark)</h4>
+<b>Higher overhead / poor scalability:</b> every process must store, and <b>every message must carry, N integers</b> (O(N)), while a Lamport clock is <b>one integer</b>. Every receive compares N entries. Also N must be known, so processes <b>joining or leaving</b> is hard. One point is enough.</div>
+
+<h2>7 · How it is asked (past papers)</h2>
+<div class="box exam"><h4>Diagram questions</h4>
+<p><span class="tag pp">Lahore 2025 Q1a · 8 marks</span> 4 processes, events a–u, "give the <b>Lamport timestamp of event q</b>"; notes warn that some events are unnamed and cascading errors count as wrong. <b>Answer: q = 12</b> (P3 is at 9 after p; the message from g carries 11; 1 + max(9, 11) = 12). Show the full working on the figure.</p>
+<p><span class="tag pp">Lahore 2025 Q1c · 8 marks</span> Same figure, "give the <b>vector clock of q</b>". <b>Answer: (7,5,6,4)</b> = max{(4,3,5,4), (7,5,5,4)} then +1 on P3's entry.</p>
+<p><span class="tag pp">Lahore 2023 Q6a · 8 marks</span> 3 processes: show the logical (Lamport) clock <b>after every event</b> and the <b>timestamp on each message</b>. Use the method above; give a per-process list plus the message stamps.</p>
+<p><span class="tag pp">Lahore 2023 Q6b · 2 marks</span> P<sub>A</sub> (clock (4,1,0)) sends to P<sub>C</sub> (clock (0,0,2)). P<sub>C</sub> after the receive? max = (4,1,2), then +1 on P<sub>C</sub>'s entry → <b>(4,1,3)</b>. <span class="muted">State your assumption that (4,1,0) is the stamp on the message; if it is P<sub>A</sub>'s clock before the send, the answer is (5,1,3).</span></p></div>
+<div class="box exam"><h4>"What can you infer?" questions — model answers</h4>
+<p><span class="tag pp">Lahore 2025 Q1b · 5 marks</span> x and y on two separate processes, <b>Lamport</b> C(x) = 100, C(y) = 200.<br>
+<b>We cannot conclude x → y.</b> Lamport only guarantees: if x → y then C(x) &lt; C(y); the converse is not true. What we <b>can</b> infer: <b>y did not happen before x</b> (that would need 200 &lt; 100). So <b>either x → y or x || y</b>. Counterexample: P1 does 100 local events, P2 does 200, no messages — then x || y with the same values. Vector clocks are needed to decide.</p>
+<p><span class="tag pp">Lahore 2025 Q1d · 5 marks</span> <b>Vector</b> V(x) = [100, 200], V(y) = [200, 300].<br>
+100 &lt; 200 and 200 &lt; 300: every entry of V(x) is smaller, so V(x) &lt; V(y). For vector clocks a → b ⇔ V(a) &lt; V(b), so <b>x happened before y</b> (x → y). They are not concurrent, and y did not happen before x. This is stronger than the Lamport case.</p>
+<p><span class="tag pp">Lahore 2025 Q1e · 3 marks</span> Pick the option with three <b>mutually concurrent</b> vectors (4 processes). Check all <b>three pairs</b>; each pair needs one entry bigger on each side. <b>Answer: b</b> — (2,1,3,4), (2,2,3,3), (3,3,2,5): pair 1–2: 1 &lt; 2 but 4 &gt; 3; pair 1–3: 2 &lt; 3 but 3 &gt; 2; pair 2–3: 2 &lt; 3 but 3 &gt; 2. <span class="muted">Option a looks tempting: (3,1,5,7) ≤ (3,2,6,7) in every entry, so that pair is ordered. Options c and d are chains.</span></p>
+<p><span class="tag pp">Lahore 2025 Q1f · 1 mark</span> One drawback of vector clocks vs Lamport: <b>size grows with the number of processes</b> (N integers stored and sent with every message, vs 1).</p></div>
+
+<div class="recap"><h4>Last-minute recap</h4><ul>
+<li><b>→</b>: same process order, send → its receive, transitivity. <b>||</b>: no chain either way.</li>
+<li><b>Lamport</b>: +1 before every event; message carries C; receive = <b>1 + max(local, message)</b>. a → b ⇒ C(a) &lt; C(b), <b>not the converse</b>. Equal values ⇒ concurrent. Tie-break <b>C.i</b> gives a total order.</li>
+<li><b>Vector</b>: +1 on own entry; message carries the whole vector; receive = <b>element-wise max, then +1 own entry</b>. a → b ⇔ V(a) &lt; V(b) (≤ all, &lt; one). Mixed ⇒ concurrent.</li>
+<li>Exam: mark <b>hidden events</b> (arrow ends) first, go left to right, check with longest chain / counting. Cascading errors cost everything after.</li>
+<li>Lamport 100 vs 200 ⇒ "y did not happen before x; x → y or x || y". Vector [100,200] vs [200,300] ⇒ "x → y for sure".</li>
+<li>Vector clock drawback: <b>O(N) size</b> per process and per message.</li>
+</ul></div>
+</body>
+</html>

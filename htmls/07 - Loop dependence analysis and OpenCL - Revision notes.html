@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>07 · Loop dependence analysis and OpenCL · Revision notes</title>
+<style>
+@page{size:A4;margin:12mm 12mm 13mm;@bottom-center{content:"PDC revision notes · Loop dependence and OpenCL · page " counter(page);font:7.5pt "Helvetica Neue",Arial,sans-serif;color:#8a939c}}
+:root{--ink:#1c232b;--muted:#5a6570;--line:#d8dee5;--soft:#f4f6f9;--acc:#1f4e8c;--accbg:#edf3fb;--ok:#1a6e44;--okbg:#eaf6ef;--warn:#a3361f;--warnbg:#fcefeb;--gold:#8a5a00;--goldbg:#fff6e0;--sans:"Helvetica Neue",Helvetica,Arial,sans-serif;--mono:Menlo,"SF Mono",Consolas,monospace}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html{background:#fff}
+body{margin:0;color:var(--ink);font:9.4pt/1.42 Charter,"Iowan Old Style",Georgia,serif}
+h1,h2,h3,h4{font-family:var(--sans);line-height:1.2;break-after:avoid;margin:0}
+h1{font-size:18pt;letter-spacing:-.2px}
+.sub{font:9pt var(--sans);color:var(--muted);margin:3px 0 8px}
+h2{font-size:12pt;color:var(--acc);border-bottom:1.5px solid var(--acc);padding-bottom:2px;margin:12px 0 6px}
+h3{font-size:10pt;margin:8px 0 3px}
+p{margin:3px 0 5px}
+ul,ol{margin:2px 0 6px;padding-left:17px}li{margin:1px 0}
+code{font-family:var(--mono);font-size:.86em;background:var(--soft);padding:0 3px;border-radius:3px}
+pre{font:7.9pt/1.4 var(--mono);background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:6px 9px;margin:4px 0 7px;white-space:pre-wrap;break-inside:avoid}
+pre code{background:none;padding:0;font-size:1em}
+table{border-collapse:collapse;width:100%;margin:4px 0 8px;font-size:8.6pt;break-inside:avoid}
+th,td{border:1px solid var(--line);padding:3px 6px;text-align:left;vertical-align:top}
+th{background:var(--soft);font:700 8pt var(--sans);color:var(--muted)}
+td.c,th.c{text-align:center}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.box{border-radius:5px;padding:6px 10px;margin:6px 0;break-inside:avoid}
+.box h4{font-size:8.8pt;margin:0 0 3px;text-transform:uppercase;letter-spacing:.4px}
+.key{background:var(--accbg);border-left:4px solid var(--acc)}.key h4{color:var(--acc)}           /* definitions, core idea */
+.formula{background:var(--goldbg);border-left:4px solid var(--gold)}.formula h4{color:var(--gold)} /* formulas to memorise */
+.trap{background:var(--warnbg);border-left:4px solid var(--warn)}.trap h4{color:var(--warn)}     /* exam traps / common mistakes */
+.exam{background:var(--okbg);border-left:4px solid var(--ok)}.exam h4{color:var(--ok)}           /* how it is asked + model answer */
+.tag{display:inline-block;font:700 7.4pt var(--sans);padding:1px 6px;border-radius:3px;color:#fff;background:var(--acc);vertical-align:1px}
+.tag.pp{background:var(--ok)}
+.muted{color:var(--muted)}
+figure{margin:5px 0 7px;break-inside:avoid}figure svg{width:100%;height:auto;display:block}figcaption{font:7.8pt var(--sans);color:var(--muted);margin-top:2px}svg text{font-family:var(--sans)}
+.recap{border:1.5px solid var(--ink);border-radius:6px;padding:6px 11px;margin:10px 0 0;break-inside:avoid}.recap h4{font-size:9.5pt;margin-bottom:3px}
+@media screen{html{background:#e9edf1}body{max-width:860px;margin:24px auto;padding:30px 38px 50px;background:#fff;font-size:10.5pt;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,.08)}}
+@media screen and (max-width:700px){body{margin:0;padding:16px 13px;border-radius:0;box-shadow:none}.two{grid-template-columns:1fr}}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.tight li{margin:0}
+.small{font-size:8.4pt}
+.nb{break-inside:avoid}
+.pb{break-before:page}
+</style>
+
+</head>
+<body>
+<h1>07 · Loop dependence analysis and OpenCL</h1>
+<div class="sub">Revision notes · PDC (CS3006) · what to know, formulas, traps and how it is asked</div>
+
+<p>In our papers this topic came in the <b>Islamabad 2025 final</b>: Q6 dependences (20 marks), Q7 loop transformations (15 marks), Q4 OpenCL kernel (15 marks). The same skill answers OpenMP questions like "can this loop get a <code>parallel for</code>?".</p>
+
+<h2>1 · Data dependence: the three types</h2>
+<p>Two statement executions are <b>dependent</b> when they touch the <b>same memory location</b> and <b>at least one writes</b> it. Their order must stay the same. The one that runs first is the <b>source</b>, the later one is the <b>sink</b>: source → sink. <b>Read + read is never a dependence.</b></p>
+<table>
+<tr><th>Type</th><th>Also called</th><th>Order</th><th>Example</th><th>Real or only a name?</th></tr>
+<tr><td><b>Flow</b></td><td><b>True</b>, RAW (read after write)</td><td>write, then read</td><td><code>x = 1; y = x;</code></td><td><b>Real</b>: a value travels. Cannot be removed by renaming.</td></tr>
+<tr><td><b>Anti</b></td><td>WAR (write after read)</td><td>read, then write</td><td><code>y = x; x = 1;</code></td><td><b>Name</b> dependence: give the second use a new variable and it is gone.</td></tr>
+<tr><td><b>Output</b></td><td>WAW (write after write)</td><td>write, then write</td><td><code>x = 1; x = 2;</code></td><td>Name dependence: the last write must win.</td></tr>
+</table>
+
+<h2>2 · Loop-carried, distance and direction</h2>
+<div class="two">
+<div class="box key"><h4>Definitions</h4>
+<b>Loop-independent</b>: source and sink in the <b>same iteration</b>. Does not stop parallel iterations.<br>
+<b>Loop-carried</b>: source and sink in <b>different iterations</b>. The loop that carries it cannot simply run in parallel.<br>
+<b>Distance vector</b> = sink iteration − source iteration, one number per loop, <b>outer loop first</b>, e.g. (1, 0).<br>
+<b>Direction vector</b> = the sign of each entry: + → <b>&lt;</b>, 0 → <b>=</b>, − → <b>&gt;</b>. e.g. (&lt;, =).<br>
+<b>Carrying loop</b> = the loop of the <b>first non-zero</b> entry. The first non-zero entry must be <b>positive</b> (the sink cannot run before the source).</div>
+<div class="box formula"><h4>Method: write A[w], read A[r + k]</h4>
+1. Label statements S1, S2…; table of reads (right side, happens first) and writes (left side, last).<br>
+2. Pair every write with every read and every other write of the same array (also a statement with itself).<br>
+3. Set subscripts equal, compute <b>d = r − w</b> (read iteration − write iteration):<br>
+· <b>d &gt; 0</b>: write first → <b>flow</b>, carried, distance d<br>
+· <b>d &lt; 0</b>: read first → <b>anti</b>, carried, distance |d|<br>
+· <b>d = 0</b>: same iteration; statement order decides (write first: flow, read first: anti)<br>
+4. Check with numbers, e.g. i = 5.</div>
+</div>
+<div class="box exam nb"><h4>Worked example (1 loop)</h4>
+<div class="two" style="gap:6px">
+<pre style="margin:0">for (i = 2; i &lt; N-1; i++) {
+  A[i] = A[i-2] + B[i];   // S1
+  B[i] = A[i+1];          // S2
+}</pre>
+<table style="margin:0" class="small">
+<tr><th>Pair</th><th>d</th><th>Result</th></tr>
+<tr><td>S1 writes A[w], S1 reads A[r−2]</td><td>2</td><td><b>Flow</b> S1 → S1, carried, distance 2</td></tr>
+<tr><td>S1 writes A[w], S2 reads A[r+1]</td><td>−1</td><td><b>Anti</b> S2 → S1, carried, distance 1</td></tr>
+<tr><td>S2 writes B[w], S1 reads B[r]</td><td>0</td><td><b>Anti</b> S1 → S2, loop-independent</td></tr>
+</table>
+</div>
+The "+" trap: <code>A[i+1]</code> looks into the future; that cell is not written yet, so it is <b>anti</b> and the reader is the source.</div>
+
+<h3>Which loop can run in parallel? (two nested loops, i outer, j inner)</h3>
+<div class="two">
+<table>
+<tr><th>Vectors in the nest</th><th class="c">i parallel?</th><th class="c">j parallel?</th></tr>
+<tr><td>(1, 0) only — carried by i</td><td class="c">no</td><td class="c"><b>yes</b></td></tr>
+<tr><td>(0, 1) only — carried by j</td><td class="c"><b>yes</b> (best)</td><td class="c">no</td></tr>
+<tr><td>(1, 1) — carried by i</td><td class="c">no</td><td class="c"><b>yes</b></td></tr>
+<tr><td>(1, 0) and (0, 1)</td><td class="c">no</td><td class="c">no → <b>wavefront</b></td></tr>
+<tr><td>only (0, 0)</td><td class="c">yes</td><td class="c">yes</td></tr>
+</table>
+<div>
+<p><b>A loop can be parallelised</b> if it carries <b>no dependence</b>. Loops inside the carrying loop are free for that dependence (the outer loop already orders it).</p>
+<p><b>Wavefront</b>: with (1, 0) and (0, 1), both distances raise i + j by 1, so all cells of one anti-diagonal (same i + j) are independent. Run diagonals one after another, cells of a diagonal in parallel: 2N − 3 steps for (N − 1)² iterations.</p>
+</div>
+</div>
+<p class="small"><b>Practice (not from a paper)</b>, body of <code>for i, for j</code>: <code>A[i][j] = A[i-1][j-1]</code> → flow (1, 1) (&lt;, &lt;), j parallel · <code>A[i][j] = A[i][j+1]</code> → anti (0, 1) (=, &lt;), i parallel · <code>A[i][j] = A[i+1][j-1]</code> → anti (1, −1) (&lt;, &gt;), j parallel · <code>A[i][j] = B[i][j-1] + B[i-1][j]</code> → none, both parallel.</p>
+
+<h2>3 · Past paper: dependences in a 2-D loop <span class="tag pp">Islamabad 2025 Q6 a, b, c · 6 + 6 + 8</span></h2>
+<div class="two">
+<div>
+<pre>for (i = 1; i &lt; N; i++)
+  for (j = 1; j &lt; N; j++) {
+    A[i][j] = A[i-1][j];             // S1
+    A[i][j] = A[i][j] + A[i][j-1];   // S2
+    A[i][j] = A[i][j] + A[i][j];     // S3
+  }</pre>
+<p class="small">The paper does not print S1–S3; write the labels first. All three statements write the same cell A[i][j]; S3 is its <b>last writer</b> in every iteration.</p>
+</div>
+<div>
+<p><b>(a)</b> find each dependence, source, sink, variable. <b>(b)</b> carried or independent, which loop. <b>(c)</b> distance and direction vectors.</p>
+<p>Distance for the read <code>A[i-1][j]</code>: sink (i, j) − source (i−1, j) = <b>(1, 0)</b>. Offset is −1 but distance is <b>+1</b>.</p>
+</div>
+</div>
+<table>
+<tr><th>Source → sink</th><th>Type</th><th>Variable</th><th>Carried?</th><th>Loop</th><th>Distance</th><th>Direction</th></tr>
+<tr><td>S1 → S2</td><td>RAW (flow) + WAW</td><td>A[i][j]</td><td>independent</td><td>none</td><td>(0, 0)</td><td>(=, =)</td></tr>
+<tr><td>S2 → S3</td><td>RAW + <b>WAR</b> + WAW</td><td>A[i][j]</td><td>independent</td><td>none</td><td>(0, 0)</td><td>(=, =)</td></tr>
+<tr><td>S1 → S3</td><td>WAW (output)</td><td>A[i][j]</td><td>independent</td><td>none</td><td>(0, 0)</td><td>(=, =)</td></tr>
+<tr><td>S3 → S1 (also S1 → S1, S2 → S1)</td><td>RAW</td><td>A[i-1][j]</td><td><b>carried</b></td><td><b>i</b></td><td>(1, 0)</td><td>(&lt;, =)</td></tr>
+<tr><td>S3 → S2 (also S2 → S2, S1 → S2)</td><td>RAW</td><td>A[i][j-1]</td><td><b>carried</b></td><td><b>j</b></td><td>(0, 1)</td><td>(=, &lt;)</td></tr>
+</table>
+<div class="box trap"><h4>The printed key differs</h4>The key gives S1 → S1 for A[i-1][j] and S2 → S2 for A[i][j-1]. These pairs touch the same cell, so they fit the basic definition, but the value really comes from <b>S3</b> (last writer). The key also lists <b>no anti-dependence</b>, although S2 reads A[i][j] and S3 then overwrites it (WAR S2 → S3). <b>Write</b>: "S3 → S1; S1 and S2 also write this cell, so S1 → S1 exists too". Consequence: neither i nor j can be a plain <code>parallel for</code>; use the <b>wavefront</b>.</div>
+
+<div class="box key"><h4>GCD test (quick check for A[a·i + b] written, A[c·i + d] read)</h4>A dependence is possible only if <b>gcd(a, c) divides (d − b)</b>. Does not divide → certainly <b>no</b> dependence. Divides → only <b>possible</b> (the test ignores loop bounds). <code>A[2*i] = A[2*i+1]</code>: gcd 2 does not divide 1 → none (even cells written, odd cells read).</div>
+
+<h2>4 · Loop transformations: normalisation and distribution</h2>
+<div class="two">
+<div class="box formula"><h4>Normalisation (always legal)</h4>
+Loop from L to U (included), step s → new counter k from 0, step 1:<br>
+<b>count = ⌊(U − L) ÷ s⌋ + 1</b>, k = 0 … count − 1, <b>i = L + s × k</b><br>
+Replace i by L + s·k in every subscript. Check the first and last value.<br>
+Example: <code>for (i = 10; i &gt;= 1; i -= 3)</code>: count = ⌊−9 ÷ −3⌋ + 1 = 4, i = 10 − 3k → 10, 7, 4, 1.<br>
+Distances count <b>iterations</b>: with step 2, A[i] = A[i−4] has distance 2, not 4.</div>
+<div class="box formula"><h4>Distribution / fission</h4>
+Split one loop with several statements into one loop per statement. Afterwards all iterations of S1 run before any of S2.<br>
+<b>Legal when</b>: no <b>cycle</b> of dependences between the separated statements, and the <b>source loop comes first</b>.<br>
+Rule: one node per statement, one arrow per dependence; order loops so every arrow goes forward. A cycle (S1 → S2 and S2 → S1) → those statements stay in one loop.<br>
+Use: if only one statement carries a dependence, split it off; the others become parallel loops.</div>
+</div>
+<table>
+<tr><th>Other tools (one line each)</th><th>Use it when</th><th>Legal when</th></tr>
+<tr><td><b>Interchange</b> (swap loops; swaps vector entries)</td><td>inner loop is parallel but you want the outer</td><td>no vector becomes negative first: illegal for (&lt;, &gt;)</td></tr>
+<tr><td><b>Skewing</b> (t = i + j), then interchange</td><td>both loops carry a dependence</td><td>skewing always; check new vectors → wavefront</td></tr>
+<tr><td><b>Privatisation / renaming</b></td><td>anti or output dependence on a temporary</td><td>each iteration writes it before reading; never removes <b>flow</b></td></tr>
+<tr><td><b>Reduction</b></td><td>sum, product, min, max into one variable</td><td>order of the operations does not matter</td></tr>
+</table>
+<div class="box exam"><h4>Islamabad 2025 Q7 a, b, c · 5 + 5 + 5</h4>
+<div class="two" style="gap:8px">
+<div>
+<pre style="margin:0 0 4px">for (i = 2; i &lt;= 1000000; i += 2) {
+  A[i] = B[i] + C[i];     // S1
+  D[i] = A[i] * 2;        // S2
+  E[i] = D[i] - C[i];     // S3
+}</pre>
+<b>(a)</b> count = ⌊(1000000 − 2) ÷ 2⌋ + 1 = <b>500000</b>; <b>i = 2·i1 + 2</b>, every [i] becomes [2*i1+2] (i1 = 0 → 2, i1 = 499999 → 1000000).
+</div>
+<pre style="margin:0">/* (b) distributed, normalised */
+for (i1 = 0; i1 &lt; 500000; i1++)
+  A[2*i1+2] = B[2*i1+2] + C[2*i1+2];
+for (i1 = 0; i1 &lt; 500000; i1++)
+  D[2*i1+2] = A[2*i1+2] * 2;
+for (i1 = 0; i1 &lt; 500000; i1++)
+  E[2*i1+2] = D[2*i1+2] - C[2*i1+2];</pre>
+</div>
+<b>(b) Legal</b>: the only dependences, S1 → S2 on A and S2 → S3 on D, are flow, distance 0, and go <b>forward</b>; C is only read.<br>
+<b>(c) Advantage</b>: each loop is one simple statement → easier to <b>vectorise</b>/parallelise separately, fewer registers and arrays at a time. <b>Disadvantage</b>: loop overhead paid 3 times and <b>temporal locality lost</b> (A, D, C loaded again: 5 loads per i instead of 2); with OpenMP, 3 barriers instead of 1.<br>
+<b>Printed key</b>: its normalised loop says <code>i1 &lt; 5</code>, a typing mistake; correct bound is <b>500000</b> (the key itself uses 500000 in part b).</div>
+
+<h2>5 · OpenCL: platform, execution and memory model</h2>
+<p>OpenCL runs the same small function, the <b>kernel</b>, for many indexes at once on a <b>device</b> (GPU, CPU…). A parallel loop and a kernel are the same thing: the loop disappears, <b>the loop counter becomes <code>get_global_id(0)</code></b> and the bound becomes the <b>global size</b> given by the host. Only loops that <b>carry no dependence</b> can become the NDRange.</p>
+<div class="two">
+<figure>
+<svg viewBox="0 0 330 150" xmlns="http://www.w3.org/2000/svg">
+<g font-size="8.5">
+<rect x="2" y="20" width="70" height="105" rx="4" fill="#f4f6f9" stroke="#5a6570"/>
+<text x="37" y="34" text-anchor="middle" font-weight="700">Host</text>
+<text x="37" y="50" text-anchor="middle">CPU program</text><text x="37" y="62" text-anchor="middle">buffers, build,</text><text x="37" y="74" text-anchor="middle">enqueue kernel,</text><text x="37" y="86" text-anchor="middle">read results</text>
+<text x="37" y="115" text-anchor="middle" fill="#5a6570">host memory</text>
+<line x1="72" y1="72" x2="88" y2="72" stroke="#5a6570" stroke-width="1.5"/>
+<rect x="88" y="4" width="238" height="142" rx="4" fill="#fff" stroke="#1f4e8c"/>
+<text x="207" y="16" text-anchor="middle" font-weight="700" fill="#1f4e8c">Device (e.g. GPU)</text>
+<g>
+<rect x="95" y="22" width="72" height="88" rx="3" fill="#edf3fb" stroke="#1f4e8c"/><text x="131" y="33" text-anchor="middle">Compute unit 0</text>
+<rect x="100" y="38" width="62" height="13" fill="#fff" stroke="#8a939c"/><text x="131" y="47.5" text-anchor="middle">PE + private</text>
+<rect x="100" y="54" width="62" height="13" fill="#fff" stroke="#8a939c"/><text x="131" y="63.5" text-anchor="middle">PE + private</text>
+<rect x="100" y="70" width="62" height="13" fill="#fff" stroke="#8a939c"/><text x="131" y="79.5" text-anchor="middle">PE + private</text>
+<rect x="100" y="89" width="62" height="15" fill="#fff6e0" stroke="#8a5a00"/><text x="131" y="99.5" text-anchor="middle">local memory</text>
+</g>
+<g transform="translate(78 0)">
+<rect x="95" y="22" width="72" height="88" rx="3" fill="#edf3fb" stroke="#1f4e8c"/><text x="131" y="33" text-anchor="middle">Compute unit 1</text>
+<rect x="100" y="38" width="62" height="13" fill="#fff" stroke="#8a939c"/><text x="131" y="47.5" text-anchor="middle">PE + private</text>
+<rect x="100" y="54" width="62" height="13" fill="#fff" stroke="#8a939c"/><text x="131" y="63.5" text-anchor="middle">PE + private</text>
+<rect x="100" y="70" width="62" height="13" fill="#fff" stroke="#8a939c"/><text x="131" y="79.5" text-anchor="middle">PE + private</text>
+<rect x="100" y="89" width="62" height="15" fill="#fff6e0" stroke="#8a5a00"/><text x="131" y="99.5" text-anchor="middle">local memory</text>
+</g>
+<text x="290" y="68" text-anchor="middle" font-size="12">…</text>
+<rect x="95" y="118" width="224" height="22" rx="3" fill="#eaf6ef" stroke="#1a6e44"/>
+<text x="207" y="132" text-anchor="middle" font-size="7.6">global + constant memory (all work-items; host via buffers)</text>
+</g>
+</svg>
+<figcaption>Platform model: one host + devices; a device has compute units, each with processing elements (PE). A work-group runs on one compute unit, its work-items on the PEs.</figcaption>
+</figure>
+<table>
+<tr><th>Memory</th><th>Keyword</th><th>Who can see it</th></tr>
+<tr><td><b>Global</b></td><td><code>__global</code></td><td>All work-items; host reads/writes via buffers. Large, slow</td></tr>
+<tr><td><b>Constant</b></td><td><code>__constant</code></td><td>All work-items, <b>read only</b></td></tr>
+<tr><td><b>Local</b></td><td><code>__local</code></td><td>Work-items of <b>one work-group</b>. Small, fast</td></tr>
+<tr><td><b>Private</b></td><td><code>__private</code> (default)</td><td><b>One work-item</b> (normal variables)</td></tr>
+</table>
+</div>
+<div class="two">
+<div class="box key"><h4>Execution model</h4>
+<b>Kernel</b>: the function run on the device (<code>__kernel void</code>). <b>NDRange</b>: the index space, 1, 2 or 3 dimensions. <b>Work-item</b>: one execution of the kernel for one index. <b>Work-group</b>: equal-size group of work-items; they can share local memory and use a barrier.<br>
+<code>get_global_id(d)</code>, <code>get_local_id(d)</code>, <code>get_group_id(d)</code>, <code>get_global_size(d)</code>, <code>get_local_size(d)</code>, <code>get_num_groups(d)</code>.</div>
+<div class="box formula"><h4>Index formulas + example</h4>
+<b>global id = group id × local size + local id</b><br>
+group id = ⌊global id ÷ local size⌋ · local id = global id mod local size<br>
+work-items = product of global sizes · work-groups = Π(global ÷ local)<br>
+Global 1024 × 768, local 16 × 16 → <b>786432</b> work-items, 64 × 48 = <b>3072</b> groups. Item (100, 40) → group (6, 2), local id (4, 8).</div>
+</div>
+<p><b>Kernel rules</b>: start with <code>__kernel void</code> (no return value; results go to <code>__global</code> arrays). Every <b>pointer argument</b> needs <code>__global</code>, <code>__constant</code> or <code>__local</code>. No <code>malloc</code>, no recursion. A matrix is a 1-D array: element (i, j) = <code>A[i*n + j]</code>.</p>
+<p><b>Host steps, in order</b>: platform → device → <b>context</b> → <b>command queue</b> → program (build) → kernel → buffers → <code>clSetKernelArg</code> → <code>clEnqueueNDRangeKernel</code> → <code>clEnqueueReadBuffer</code> → release.</p>
+<table>
+<tr><th></th><th>Barrier</th><th>Atomic</th></tr>
+<tr><td>Written</td><td><code>barrier(CLK_LOCAL_MEM_FENCE);</code></td><td><code>atomic_inc(p)</code>, <code>atomic_add(p, v)</code></td></tr>
+<tr><td>Purpose</td><td>nobody continues until all have arrived</td><td>safe update of one shared cell; <b>returns the old value</b></td></tr>
+<tr><td>Who</td><td>only the work-items of <b>one work-group</b></td><td>all work-items using that cell</td></tr>
+<tr><td>Rule</td><td>never inside an <code>if</code> only some enter; to wait for all groups, end the kernel</td><td>use the returned value; do not read the cell again</td></tr>
+</table>
+
+<div class="box exam"><h4>Islamabad 2025 Q4 · 15 marks: partition an array by a threshold, use atomics</h4>
+<pre style="margin:2px 0 4px">__kernel void partition_array(__global const int* input,
+        __global int* out_a,                // values &lt;= threshold
+        __global int* out_b,                // values &gt;  threshold
+        volatile __global int* index_a,     // shared counters, the host sets both to 0
+        volatile __global int* index_b,
+        const int threshold, const int size)
+{
+    int gid = get_global_id(0);             // one work-item per element
+    if (gid &gt;= size) return;                // global size may be padded
+    int val = input[gid];
+    if (val &lt;= threshold) { int pos = atomic_inc(index_a); out_a[pos] = val; } // OLD value
+    else                  { int pos = atomic_inc(index_b); out_b[pos] = val; } // = own slot
+}</pre>
+<b>Idea: ticket machine.</b> One shared counter per output array. <code>atomic_inc</code> returns a different old value to each work-item, so each writes its <b>own slot</b> with no lock. At the end <code>*index_a</code> and <code>*index_b</code> are the <b>sizes</b> of the outputs ("dynamically determined"); together they equal size. Order inside each output is not preserved (not required).
+<b>Why not <code>(*index_a)++</code>?</b> It is read, add, write: two work-items both read 5, both write 6 and both store into slot 5, so a value is lost.
+<b>Printed key</b> uses <code>int pos = *index_a++;</code>. That means <code>*(index_a++)</code>: it moves the private pointer and never changes the counter (every item gets slot 0), and it is not atomic. Write <code>atomic_inc</code>.</div>
+
+<div class="box trap"><h4>Traps</h4><ul class="tight">
+<li>Distance is sink − source: <code>A[i-1]</code> read → distance <b>+1</b>, not −1. A vector like (−1, 2) is impossible: swap source and sink → (1, −2).</li>
+<li><code>A[i] = A[i+1]</code> is <b>anti</b>, not flow. Renaming removes anti/output, <b>never flow</b>.</li>
+<li>GCD "divides" means a dependence is <b>possible</b>, not certain. Loop distribution is <b>not always</b> legal (cycle).</li>
+<li><code>__local</code> memory is shared only inside one work-group; <code>barrier()</code> does not synchronise different groups.</li>
+<li>Do not call <code>atomic_inc(p)</code> and then read <code>*p</code> again; another work-item may have changed it. <code>volatile</code> does not make anything atomic.</li>
+</ul></div>
+
+<h3>Quick true / false (practice, not from a paper)</h3>
+<table class="small">
+<tr><th>Statement</th><th>Answer and reason</th></tr>
+<tr><td>A loop with only loop-independent dependences can run in parallel.</td><td><b>True</b>: one thread runs a whole iteration in order.</td></tr>
+<tr><td>With distance (0, 1) the outer loop can run in parallel.</td><td><b>True</b>: the inner loop carries it; rows are independent.</td></tr>
+<tr><td>Interchange is legal if the only dependence has distance (1, 1).</td><td><b>True</b>: after the swap it is still (1, 1).</td></tr>
+<tr><td>Work-items of different work-groups can share <code>__local</code> memory.</td><td><b>False</b>: different groups share only global memory.</td></tr>
+<tr><td>If the counter is 7, <code>atomic_inc</code> returns 7.</td><td><b>True</b>: it returns the old value; the counter becomes 8.</td></tr>
+</table>
+
+<div class="recap"><h4>Last-minute recap</h4><ul class="tight">
+<li><b>Flow/true (RAW)</b> write→read, <b>anti (WAR)</b> read→write, <b>output (WAW)</b> write→write. Need same cell + at least one write.</li>
+<li>Distance = sink − source (outer first); direction = signs (&lt;, =, &gt;); first non-zero entry is positive and names the <b>carrying loop</b>.</li>
+<li>Loop-independent (0, 0) does not block parallelism; a loop that <b>carries</b> a dependence cannot be a plain parallel loop. (1,0)+(0,1) → wavefront.</li>
+<li>Normalise: count = ⌊(U − L)/s⌋ + 1, i = L + s·k. Distribute only without a dependence cycle, source loop first.</li>
+<li>OpenCL: host + device (compute units → PEs); NDRange → work-groups → work-items; global = group × local size + local id; memory global / constant / local / private.</li>
+<li>Kernel: <code>__kernel void</code>, <code>__global</code> pointers, index from <code>get_global_id(0)</code>, shared counters with <code>atomic_inc</code> (returns old value).</li>
+</ul></div>
+
+</body>
+</html>

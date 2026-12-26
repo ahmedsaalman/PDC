@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>05 · MPI programming · Revision notes</title>
+<style>
+@page{size:A4;margin:12mm 12mm 13mm;@bottom-center{content:"PDC revision notes · MPI programming · page " counter(page);font:7.5pt "Helvetica Neue",Arial,sans-serif;color:#8a939c}}
+:root{--ink:#1c232b;--muted:#5a6570;--line:#d8dee5;--soft:#f4f6f9;--acc:#1f4e8c;--accbg:#edf3fb;--ok:#1a6e44;--okbg:#eaf6ef;--warn:#a3361f;--warnbg:#fcefeb;--gold:#8a5a00;--goldbg:#fff6e0;--sans:"Helvetica Neue",Helvetica,Arial,sans-serif;--mono:Menlo,"SF Mono",Consolas,monospace}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html{background:#fff}
+body{margin:0;color:var(--ink);font:9.4pt/1.42 Charter,"Iowan Old Style",Georgia,serif}
+h1,h2,h3,h4{font-family:var(--sans);line-height:1.2;break-after:avoid;margin:0}
+h1{font-size:18pt;letter-spacing:-.2px}
+.sub{font:9pt var(--sans);color:var(--muted);margin:3px 0 8px}
+h2{font-size:12pt;color:var(--acc);border-bottom:1.5px solid var(--acc);padding-bottom:2px;margin:12px 0 6px}
+h3{font-size:10pt;margin:8px 0 3px}
+p{margin:3px 0 5px}
+ul,ol{margin:2px 0 6px;padding-left:17px}li{margin:1px 0}
+code{font-family:var(--mono);font-size:.86em;background:var(--soft);padding:0 3px;border-radius:3px}
+pre{font:7.9pt/1.4 var(--mono);background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:6px 9px;margin:4px 0 7px;white-space:pre-wrap;break-inside:avoid}
+pre code{background:none;padding:0;font-size:1em}
+table{border-collapse:collapse;width:100%;margin:4px 0 8px;font-size:8.6pt;break-inside:avoid}
+th,td{border:1px solid var(--line);padding:3px 6px;text-align:left;vertical-align:top}
+th{background:var(--soft);font:700 8pt var(--sans);color:var(--muted)}
+td.c,th.c{text-align:center}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.box{border-radius:5px;padding:6px 10px;margin:6px 0;break-inside:avoid}
+.box h4{font-size:8.8pt;margin:0 0 3px;text-transform:uppercase;letter-spacing:.4px}
+.key{background:var(--accbg);border-left:4px solid var(--acc)}.key h4{color:var(--acc)}           /* definitions, core idea */
+.formula{background:var(--goldbg);border-left:4px solid var(--gold)}.formula h4{color:var(--gold)} /* formulas to memorise */
+.trap{background:var(--warnbg);border-left:4px solid var(--warn)}.trap h4{color:var(--warn)}     /* exam traps / common mistakes */
+.exam{background:var(--okbg);border-left:4px solid var(--ok)}.exam h4{color:var(--ok)}           /* how it is asked + model answer */
+.tag{display:inline-block;font:700 7.4pt var(--sans);padding:1px 6px;border-radius:3px;color:#fff;background:var(--acc);vertical-align:1px}
+.tag.pp{background:var(--ok)}
+.muted{color:var(--muted)}
+figure{margin:5px 0 7px;break-inside:avoid}figure svg{width:100%;height:auto;display:block}figcaption{font:7.8pt var(--sans);color:var(--muted);margin-top:2px}svg text{font-family:var(--sans)}
+.recap{border:1.5px solid var(--ink);border-radius:6px;padding:6px 11px;margin:10px 0 0;break-inside:avoid}.recap h4{font-size:9.5pt;margin-bottom:3px}
+@media screen{html{background:#e9edf1}body{max-width:860px;margin:24px auto;padding:30px 38px 50px;background:#fff;font-size:10.5pt;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,.08)}}
+@media screen and (max-width:700px){body{margin:0;padding:16px 13px;border-radius:0;box-shadow:none}.two{grid-template-columns:1fr}}
+h2{margin:9px 0 4px}
+table{font-size:8.3pt}th,td{padding:2px 5px}
+.box ul{margin:2px 0 2px}
+.box.exam,.box.formula,.box.key{break-inside:auto}
+</style>
+
+</head>
+<body>
+<h1>05 · MPI programming</h1>
+<div class="sub">Revision notes · PDC (CS3006) · Lectures 14–18 (MPI, MPI-II, MPI-IV, hybrid) · every Lahore final 2022–2026 has an MPI code question</div>
+
+<div class="box key"><h4>The one idea behind everything</h4>
+<b>mpiexec -n p</b> starts <b>p copies of the same program</b> (SPMD). Each copy is a <b>process</b> with its <b>own memory</b>. Nothing is shared: data moves only by <b>messages</b>. The only thing that makes the copies behave differently is their <b>rank</b>, which you test with <code>if (rank == …)</code> or pass to MPI as <code>dest</code>, <code>source</code> or <code>root</code>.</div>
+
+<h2>1 · Setup: rank, size, communicator</h2>
+<div class="two">
+<div>
+<pre>MPI_Init(&amp;argc, &amp;argv);  // first call
+MPI_Comm_size(MPI_COMM_WORLD, &amp;size);
+                          // how many
+MPI_Comm_rank(MPI_COMM_WORLD, &amp;rank);
+                          // me: 0 … size−1
+MPI_Finalize();           // last call</pre>
+</div>
+<div>
+<ul>
+<li><b>Rank</b> numbering <b>starts at 0</b>: ranks are <b>0 … size−1</b>. With <code>-n 5</code> the largest rank is <b>4</b>.</li>
+<li>A <b>communicator</b> = a group of processes that can talk. <code>MPI_COMM_WORLD</code> = all of them. <b>Ranks are per communicator</b>: the same process can be rank 5 in WORLD and rank 1 in a sub-communicator.</li>
+<li>Results come back <b>through a pointer</b> (<code>&amp;rank</code>); the return value is the error code (<code>MPI_SUCCESS</code>).</li>
+</ul>
+</div>
+</div>
+<div class="box trap"><h4>Trap</h4>The names are exact: <b>MPI_Comm_rank</b> and <b>MPI_Comm_size</b>. A graded 2025 script wrote "MPI_World_Rank" and lost the mark. "WORLD" belongs to the communicator argument, not to the function name.</div>
+
+<h2>2 · Argument memory system (rebuild any signature)</h2>
+<p>Every call is built from the same blocks, <b>always in this order</b>:
+<b>① data triple</b> (buf, count, type) → <b>② address</b> (dest/source, tag) → <b>③ comm</b> → <b>④ outputs last</b> (&amp;status or &amp;request).</p>
+<table>
+<tr><th>Call</th><th>Arguments</th><th>How to remember</th></tr>
+<tr><td><code>MPI_Send</code></td><td>buf, count, type, <b>dest</b>, tag, comm</td><td>triple + address + comm = 6</td></tr>
+<tr><td><code>MPI_Recv</code></td><td>buf, count, type, <b>source</b>, tag, comm, <b>&amp;status</b></td><td>same + output status = 7</td></tr>
+<tr><td><code>MPI_Isend / Irecv</code></td><td>(Send's 6 / Recv's first 6), <b>&amp;request</b>. Then <code>MPI_Wait(&amp;req,&amp;status)</code> or <code>MPI_Waitall(n,reqs,statuses)</code></td><td><b>I</b> adds &amp;request (Irecv has no status; Wait gives it)</td></tr>
+<tr><td><code>MPI_Sendrecv</code></td><td>sendbuf, scount, stype, dest, <b>sendtag</b>, recvbuf, rcount, rtype, source, <b>recvtag</b>, comm, &amp;status</td><td>Send's 5 + Recv's 5 + comm + status = <b>12</b>, <b>two tags</b></td></tr>
+<tr><td><code>MPI_Sendrecv_replace</code></td><td>buf, count, type, dest, sendtag, source, recvtag, comm, &amp;status</td><td><b>one</b> buffer triple = <b>9</b></td></tr>
+<tr><td><code>MPI_Bcast</code></td><td>buf, count, type, <b>root</b>, comm</td><td>collective: <b>tag dropped, root added</b></td></tr>
+<tr><td><code>Scatter / Gather</code></td><td>sendbuf, scount, stype, recvbuf, rcount, rtype, <b>root</b>, comm</td><td><b>send triple + recv triple</b>, counts <b>per process</b></td></tr>
+<tr><td><code>Allgather / Alltoall</code></td><td>sendbuf, scount, stype, recvbuf, rcount, rtype, comm</td><td>"<b>All</b>…" drops root</td></tr>
+<tr><td><code>MPI_Reduce</code></td><td>sendbuf, recvbuf, count, type, <b>op</b>, root, comm</td><td>2 buffers share 1 count+type, then op. <b>Allreduce / Scan / Exscan</b>: same, no root</td></tr>
+<tr><td><code>Scatterv / Gatherv</code></td><td>Scatterv: sendbuf, <b>sendcounts[], displs[]</b>, stype, recvbuf, rcount, rtype, root, comm</td><td><b>v</b> = count becomes counts[] + displs[] on the root side</td></tr>
+</table>
+
+<h2>3 · Point-to-point: tags, matching, status</h2>
+<div class="box key"><h4>Matching rule</h4>
+A receive takes a message only if <b>source + tag + communicator</b> all match. <code>dest</code> means <b>only that rank</b> can receive it. The <b>tag</b> is just a <b>label</b> (int ≥ 0) so the receiver can tell messages apart. The receive <b>count is a maximum</b>: a shorter message is fine (read the real size with <code>MPI_Get_count</code>); a longer one is a <b>truncation error</b>.</div>
+<ul>
+<li><b>Wildcards are receiver-side only</b>: <code>MPI_ANY_SOURCE</code>, <code>MPI_ANY_TAG</code>. A sender must always name one dest (there is no "ANY_DEST").</li>
+<li>After a wildcard receive, <b>status.MPI_SOURCE</b> and <b>status.MPI_TAG</b> tell who sent it and with which tag. <code>MPI_STATUS_IGNORE</code> throws this away.</li>
+<li><b>Non-overtaking</b>: two messages from the same sender, same tag and comm, arrive in the order sent. Messages from different senders have no fixed order.</li>
+</ul>
+<div class="box trap"><h4>Trap: tag mismatch gives no error</h4>If the receive waits for tag 1 and the message has tag 0, the message is kept as "unexpected" and the <b>receive waits forever</b>. No error message, the program just <b>hangs</b>.</div>
+<div class="box exam"><h4>How it is asked</h4>
+<span class="tag pp">2025 Q4c · 5 marks</span> Rank 0: <code>Recv(…, source=1, tag=1, …)</code>; rank 1: <code>Send(…, dest=0, tag=0, …)</code>. Why does it hang? <b>Answer:</b> "Receive matches only if communicator, source <i>and tag</i> agree. Line 3 waits for tag 1 but line 6 sends tag 0, so the receive is never satisfied and the program hangs. Fix: use the same tag (0) on both sides, or receive with MPI_ANY_TAG." Rewrite the lines.<br>
+<span class="tag pp">2025 Q4d · 5 marks</span> With MPI_ANY_SOURCE, can the receiver know the sender? <b>Yes</b>: pass <code>&amp;status</code>; after the receive, <code>status.MPI_SOURCE</code> holds the sender's rank (and <code>status.MPI_TAG</code> the tag). Show one line: <code>MPI_Recv(&amp;x,1,MPI_INT,MPI_ANY_SOURCE,MPI_ANY_TAG,MPI_COMM_WORLD,&amp;status);</code></div>
+
+<h2>4 · Blocking semantics (slides: MPI-II s16–s22)</h2>
+<p>Slide 16: P0 does <code>a=100; send(&amp;a); a=0;</code> and P1 must receive <b>100</b>, so a send may not return while changing <code>a</code> could still change the message.</p>
+<table>
+<tr><th>Protocol (slide 17)</th><th>When does send return?</th><th>Advantage</th><th>Drawback</th></tr>
+<tr><td><b>Blocking non-buffered</b></td><td>after the <b>matching receive</b> is reached and data is transferred (handshake: request → ok → data)</td><td><b>simple</b>, easy to enforce semantics</td><td><b>idling</b> and <b>deadlocks</b></td></tr>
+<tr><td><b>Blocking buffered</b></td><td>as soon as the data is <b>copied into a buffer</b></td><td><b>less idling</b></td><td><b>buffer-management overhead</b>; bounded buffer; receives still block</td></tr>
+<tr><td><b>Non-blocking</b> (with/without buffer)</td><td><b>at once</b>, before it is safe; you must check later</td><td>almost entirely <b>masks communication overhead</b></td><td><b>difficult to ensure semantics</b> (slide: "recommended not to use")</td></tr>
+</table>
+<div class="box formula"><h4>Slide 22 · MPI rules for send/receive (quote this)</h4>
+"MPI usually uses <b>blocking buffered</b> Send only if there is <b>enough buffer space to store the whole message</b>. Otherwise, it uses <b>blocking send</b>. <b>Receive is always blocking.</b>"<br>
+So: small message → copied, <code>MPI_Send</code> returns at once. Large message → <code>MPI_Send</code> <b>waits for the receiver</b>. <b>Either way MPI_Send is BLOCKING</b>: it returns only when the send buffer is safe to reuse.</div>
+<table>
+<tr><th>Call</th><th>Blocking?</th><th>Returns when</th></tr>
+<tr><td><code>MPI_Send</code></td><td><b>Yes</b></td><td>buffer safe to reuse: copied (small) or received (large). Returning does <b>not</b> prove the message was received.</td></tr>
+<tr><td><code>MPI_Ssend</code></td><td><b>Yes</b></td><td>only after the <b>matching receive has started</b>. Never buffers.</td></tr>
+<tr><td><code>MPI_Recv</code></td><td><b>Yes</b> (always)</td><td>the message has arrived in buf</td></tr>
+<tr><td><code>MPI_Isend / Irecv</code></td><td><b>No</b></td><td>at once. Don't touch buf until <code>MPI_Wait</code> (or <code>MPI_Test</code> gives flag=1)</td></tr>
+</table>
+<div class="box trap"><h4>Traps</h4>
+<ul>
+<li>Never call MPI_Send "non-blocking", even when it is buffered. <b>Buffered ≠ non-blocking.</b> Non-blocking means <b>MPI_Isend / MPI_Irecv + MPI_Wait</b>.</li>
+<li>A blocking call <b>never moves past its line</b> until it is done. The code after it does not run.</li>
+<li>After <code>MPI_Isend</code>, changing the buffer before <code>MPI_Wait</code> can send the new values (a race on the buffer).</li>
+</ul></div>
+
+<h2>5 · Deadlock</h2>
+<div class="box key"><h4>Definition</h4>Processes wait for each other in a <b>circle</b> (circular wait), so none can continue.</div>
+<table>
+<tr><th>Pattern</th><th>Why it hangs</th><th>Seen in</th></tr>
+<tr><td>Both (or a whole ring) <b>Send first</b>, then Recv</td><td>with large messages / no buffering, each send waits for a receive that the other never reaches</td><td>slide 23 · 2025 Q4b</td></tr>
+<tr><td>Both <b>Recv first</b></td><td><b>always</b> hangs: receive always blocks, nobody sends (buffering can't help)</td><td>slide 17 "blocking receives"</td></tr>
+<tr><td><b>Tag / source mismatch</b></td><td>receive waits for a message that never matches</td><td>2025 Q4c</td></tr>
+<tr><td><b>Ssend to yourself</b> before your own Recv</td><td>Ssend waits for a receive that comes later <b>in the same process</b></td><td>2026 Q2</td></tr>
+</table>
+<div class="box formula"><h4>Send-first code is "unsafe" · default exam assumption</h4>
+With a small message (1 int) MPI usually buffers, so send-first code often <b>runs</b>. It is still <b>unsafe</b>: it works only by luck of buffering, and hangs with big messages or MPI_Ssend. <b>In the exam, assume no buffering</b> → it is a deadlock.</div>
+<p><b>Three fixes</b> (show code):</p>
+<pre>// Fix 1 · reorder by rank parity (slide 24: odd ranks send first, even ranks receive first)
+if (rank % 2 == 1) { MPI_Send(a,…,next,…); MPI_Recv(b,…,prev,…); }
+else               { MPI_Recv(b,…,prev,…); MPI_Send(a,…,next,…); }
+// Fix 2 · one combined call (slide 25)
+MPI_Sendrecv(a,10,MPI_INT,next,1,  b,10,MPI_INT,prev,1,  MPI_COMM_WORLD,&amp;status);
+// Fix 3 · non-blocking
+MPI_Irecv(b,10,MPI_INT,prev,1,MPI_COMM_WORLD,&amp;req[0]);
+MPI_Isend(a,10,MPI_INT,next,1,MPI_COMM_WORLD,&amp;req[1]);
+MPI_Waitall(2, req, MPI_STATUSES_IGNORE);</pre>
+<ul>
+<li><b>MPI_Sendrecv is a blocking call</b> (it returns only when both parts are done), but <b>inside it the send and receive progress at the same time</b>, so it cannot form the Send/Send circle. Send and receive buffers must be different; for one buffer use <code>MPI_Sendrecv_replace</code>.</li>
+<li><b>Odd p with the parity fix</b>: ranks p−1 and 0 are neighbours and both even. Still <b>no deadlock</b>: the odd ranks receive first, so the circle is broken; it only takes one extra step.</li>
+</ul>
+<div class="box exam"><h4>How it is asked + answer template</h4>
+<span class="tag pp">2025 Q4b · 5 marks</span> Two processes: both do <code>MPI_Send</code> (lines 3, 7) then <code>MPI_Recv</code> (lines 4, 8). "What is the reason for the deadlock? Rewrite the code."<br>
+<b>Template:</b> (1) <i>Lines</i>: both call blocking MPI_Send first (3 and 7). (2) <i>Why</i>: a blocking send may not return until the matching receive is posted (slide 22, message not buffered). Line 3 waits for line 8; line 7 waits for line 4; neither reaches its receive → <b>circular wait = deadlock</b>. (3) <i>Fix</i>: rank 1 receives first (or MPI_Sendrecv), <b>with rewritten code</b>. (4) <i>Note</i>: with 1 int it may run due to buffering, but it is unsafe.<br>
+A graded script got only <b>2/5</b>: it explained the cause but did not rewrite the code. Always write the code when asked.</div>
+<div class="box exam"><h4>2026 Q2 pattern: self-deadlock with MPI_Ssend</h4>
+<span class="tag pp">2026 Q2a–d · 3+7+5+5 marks</span> Rank 0 sends blocks of 250 of 1…1000 to ranks 1–3, adds its own block, then <code>MPI_Ssend(&amp;partial,1,MPI_INT,0,1,…)</code> <b>to itself</b> (line 18). The matching <code>MPI_Recv</code> (line 28, i = 0) is later in the <b>same process</b>.<br>
+<b>(a)</b> Parallel sum of 1…1000 (<b>500500</b>): 4 blocks, each process sums one, master adds the partial sums.
+<b>(b)</b> Lines 18 + 28. Ssend returns only when the matching receive has started, but rank 0 can reach line 28 only after leaving line 18 → it waits for itself forever; nothing is printed. Term: <b>deadlock</b> (self-deadlock).
+<b>(c)</b> Delete line 18; <code>int result = partial, val;</code> and loop <code>for (i = 1; i &lt; size; i++)</code>. Rank 0 uses its own sum directly, so every remaining receive has a matching send. (Keeping i = 0 still hangs; Ssend→Send is still unsafe.)
+<b>(d)</b> Phase 1 → <code>MPI_Scatter(data,250,MPI_INT,buf,250,MPI_INT,0,comm)</code> (count is <b>per process</b>, 250 not 1000). Phase 2 → <code>MPI_Reduce(&amp;partial,&amp;result,1,MPI_INT,MPI_SUM,0,comm)</code>.</div>
+
+<h2>6 · Collectives</h2>
+<div class="box key"><h4>Rules (this answers "how does each process know its role?")</h4>
+<ul>
+<li><b>Every process</b> in the communicator <b>must call</b> the collective, in the <b>same order</b>.</li>
+<li>There are <b>no tags</b>. Collectives are matched by <b>call order</b>: the 1st collective of each process goes together, then the 2nd, …</li>
+<li>The <b>root</b> argument tells every process its role. <b>MPI does the rank check inside</b>: in <code>MPI_Bcast(&amp;n,1,MPI_INT,0,comm)</code>, the process whose rank equals root (0) sends; all others receive into <code>&amp;n</code>. You write <b>no</b> <code>if(rank==0)</code> around it.</li>
+<li>Data is placed <b>by position</b>, not by value: in Scatter, <b>piece i</b> (elements i·count … i·count+count−1) goes to <b>rank i</b>; in Gather, rank i's data lands at <b>index i·count</b>.</li>
+</ul></div>
+<table>
+<tr><th>Collective (p = 4)</th><th>Before: P0, P1, P2, P3</th><th>After</th><th>Buffer sizes</th></tr>
+<tr><td><code>MPI_Bcast</code> root 0</td><td>A, –, –, –</td><td>A, A, A, A</td><td>buf: count on all</td></tr>
+<tr><td><code>MPI_Scatter</code> root 0</td><td>ABCD, –, –, –</td><td>A, B, C, D</td><td>sendbuf <b>p×count</b> at root; recvbuf count</td></tr>
+<tr><td><code>MPI_Gather</code> root 0</td><td>A, B, C, D</td><td>ABCD at P0 only</td><td>recvbuf <b>p×recvcount</b> at root</td></tr>
+<tr><td><code>MPI_Allgather</code></td><td>A, B, C, D</td><td>ABCD at every process</td><td>recvbuf p×count on all</td></tr>
+<tr><td><code>MPI_Alltoall</code></td><td>P<sub>i</sub> holds row i: a<sub>i0</sub> a<sub>i1</sub> a<sub>i2</sub> a<sub>i3</sub></td><td>P<sub>j</sub> holds column j (<b>transpose</b>)</td><td>send and recv p×count on all</td></tr>
+<tr><td><code>MPI_Reduce</code> SUM root 0</td><td>5, 2, 8, 1</td><td>16 at P0; others unchanged</td><td>count (combining)</td></tr>
+<tr><td><code>MPI_Allreduce</code> MAX</td><td>5, 2, 8, 1</td><td>8, 8, 8, 8</td><td>count</td></tr>
+<tr><td><code>MPI_Scan</code> SUM</td><td>5, 2, 8, 1</td><td>5, 7, 15, 16 (<b>inclusive</b>)</td><td>count</td></tr>
+<tr><td><code>MPI_Exscan</code> SUM</td><td>5, 2, 8, 1</td><td><b>undefined</b>, 5, 7, 15 (<b>exclusive</b>; slide: P0 "unchanged")</td><td>count</td></tr>
+</table>
+<div class="box formula"><h4>Formulas to memorise</h4>
+<ul>
+<li><b>Alltoall</b>: item j of P<sub>i</sub> → slot i of P<sub>j</sub>, i.e. <code>recv<sub>j</sub>[i] = send<sub>i</sub>[j]</code>.</li>
+<li><b>Reductions are element-wise across processes</b>: <code>result[k] = op(x<sub>P0</sub>[k], x<sub>P1</sub>[k], …)</code>. If each process's array is a row, the result is the <b>column</b> SUM/MAX/…; the <code>op</code> (MPI_SUM, MPI_MAX, MPI_MIN, MPI_PROD, …) decides which. <b>Never</b> sums the elements inside one process. 3 ints per process → 3 results. Column sums <i>and</i> column max = two calls.</li>
+<li><b>Counts are per process</b>: Scatter of N items to p processes uses count <b>N/p</b>, not N. Gather recvcount = what <b>one</b> process sends.</li>
+<li><b>Gatherv/Scatterv displs</b> = running total of counts: counts 1,2,3,4 → displs <b>0,1,3,6</b>. Scatter the <b>even rows</b> of a 2P×P array (stored 1-D): counts[i] = P, <b>displs[i] = 2i·P</b>.</li>
+<li><b>Allreduce = Reduce + Bcast</b> in effect, but one Allreduce is faster: ≈ log p steps vs ≈ 2 log p.</li>
+</ul></div>
+<div class="box trap"><h4>Trap: collective inside if (rank == 0)</h4>
+<pre>if (rank == 0) { n = 100; k = 7; MPI_Bcast(&amp;n,1,MPI_INT,0,comm); }   // only root calls it
+MPI_Bcast(&amp;k,1,MPI_INT,0,comm);</pre>
+Rank 0 makes 2 Bcasts, others make 1. Matching is by order, so the others' first Bcast (for k) pairs with root's Bcast of n → they print <b>n = 0, k = 100</b>: the value lands in the <b>wrong variable</b>, with no error (or the program hangs). <b>Fix</b>: only the assignment goes inside the if; every process calls both Bcasts. Also: never receive a Bcast with MPI_Recv.</div>
+
+<h3>Name the collective (2 questions)</h3>
+<p>① Are the numbers <b>new</b> (computed → Reduce/Allreduce/Scan) or only <b>moved</b> (Bcast/Scatter/Gather/Allgather/Alltoall)? ② Is the result the <b>same everywhere</b> (All…/Bcast) or <b>different</b> per process (Scan, Scatter, Alltoall), or only at one process (Reduce, Gather)?</p>
+<div class="box exam"><h4>How it is asked</h4>
+<span class="tag pp">2024 Q4 · 4 × 1.5 marks</span> P0…P4 hold 1–5, 6–10, …, 21–25. (a) all have 55 60 65 70 75 → new + same → <b>Allreduce (SUM)</b> (1+6+11+16+21 = 55). (b) P0 = 1 6 11 16 21, P1 = 2 7 12 17 22 … → moved + different, rows became columns → <b>Alltoall</b>. (c) all have 1 2 3 4 5 → <b>Bcast root 0</b>. (d) P1 = 7 9 11 13 15, P4 = 55 … → new + different, running totals → <b>Scan (SUM)</b>. Not Reduce for (a) (root only); not Allgather for (b) (that gives all 25 numbers).<br>
+<span class="tag pp">2025 Q4e · 8 marks</span> <code>sendbuf = {rank, rank+1, rank+2, rank+3}; MPI_Alltoall(sendbuf,1,MPI_INT,recvbuf,4,MPI_INT,comm)</code>, p = 4. P<sub>j</sub> gets send<sub>i</sub>[j] = i + j at slot i → recvbuf of P<sub>j</sub> = {j, j+1, j+2, j+3}: <b>same as its sendbuf</b> (the matrix is symmetric); sendbuf unchanged. Note: recvcount should be <b>1</b> (per process); 4 is an error.<br>
+<span class="tag pp">2025 Q4f · 5 marks</span> <code>sendcount = rank+1</code> in MPI_Gather → wrong: all must send the <b>same</b> count = root's recvcount (root expects 1 from each → truncation / wrong data). Fix: <code>MPI_Gatherv</code> with recvcounts {1,2,3,4}, displs {0,1,3,6} (root gets 0 1 1 2 2 2 3 3 3 3), or the same count 4 everywhere.</div>
+
+<div class="two">
+<div>
+<h3>Which call do I need?</h3>
+<table>
+<tr><th>Need</th><th>Use</th></tr>
+<tr><td>one combined value, at one process</td><td><b>Reduce</b></td></tr>
+<tr><td>one combined value, at all</td><td><b>Allreduce</b> (not Reduce+Bcast)</td></tr>
+<tr><td>every individual value, at one / all</td><td><b>Gather / Allgather</b></td></tr>
+<tr><td>same data to all</td><td><b>Bcast</b></td></tr>
+<tr><td>different piece to each</td><td><b>Scatter</b> (unequal → Scatterv)</td></tr>
+<tr><td>"where does my part start?"</td><td><b>Exscan</b> of the counts</td></tr>
+</table>
+</div>
+<div>
+<h3>Replace point-to-point loops</h3>
+<pre>// root sends block i to rank i ... → one call:
+MPI_Scatter(data, n, MPI_INT,
+            local, n, MPI_INT, 0, comm);
+for (i = 0; i &lt; n; i++) sum += local[i];
+// workers send sums, root loops Recv → one call:
+MPI_Reduce(&amp;sum, &amp;total, 1, MPI_INT,
+           MPI_SUM, 0, comm);</pre>
+<p class="muted">Root also takes part (it gets piece 0). Non-roots may pass NULL as the Scatter sendbuf.</p>
+</div>
+</div>
+
+<div class="box trap"><h4>Collective traps that cost marks</h4>
+<ul>
+<li>Count = <b>total</b> instead of <b>per process</b> (N instead of N/p; recvcount 16 instead of 4).</li>
+<li>Reduce/Gather result exists <b>only at the root</b>; other processes' recvbuf is not changed. If all need it → Allreduce/Allgather.</li>
+<li>Plain Scatter/Gather need the <b>same count</b> for every process; unequal pieces → Scatterv/Gatherv.</li>
+<li>Exscan at P0 is <b>undefined</b>: set it yourself (e.g. 0). Barrier and Comm_split are collectives too.</li>
+</ul></div>
+
+<h2>7 · Also in the lectures (short)</h2>
+<ul>
+<li><b>MPI_Comm_split(comm, color, key, &amp;newcomm)</b>: same <b>color</b> → same new communicator; <b>key</b> orders the new ranks (smaller key → smaller rank; ties keep old order). It is a collective. Row comm: color = rank / cols; column comm: color = rank % cols.</li>
+<li><b>MPI_MAXLOC / MPI_MINLOC</b>: reduce (value, index) pairs → max value and its index; ties → <b>smallest index</b>. Pair types: <code>MPI_2INT</code>, <code>MPI_DOUBLE_INT</code>, <code>MPI_FLOAT_INT</code>…; count = 1 per pair.</li>
+<li><b>MPI_Barrier(comm)</b>: nobody continues until all arrive; no data. Also a collective (all must call).</li>
+<li><b>Hybrid (L18)</b>: <code>MPI_Init_thread(&amp;argc,&amp;argv,required,&amp;provided)</code>. Levels: <b>SINGLE</b> (one thread) → <b>FUNNELED</b> (only master thread calls MPI) → <b>SERIALIZED</b> (any thread, one at a time) → <b>MULTIPLE</b> (any thread, any time). Safest rule: no MPI calls inside OpenMP parallel regions. Compile <code>mpicc -fopenmp</code>.</li>
+</ul>
+
+<h2>8 · Other past-paper patterns</h2>
+<ul>
+<li><span class="tag pp">2022 B-Q4 · 8 marks</span> Ring <code>MPI_Sendrecv</code> (send a = rank to next, receive b from previous), p = 4: "I'm 0: Received:3 from 3 and Sent:0 to 1", 1 gets 0, 2 gets 1, 3 gets 2. No deadlock; lines in any order. Remember <code>(rank−1+p)%p</code> (the +p avoids −1).</li>
+<li><span class="tag pp">2023 Q8 · 8+2 marks</span> Two Sendrecv rounds with neighbours (values 2<sup>rank+1</sup>), then <code>MPI_Gather</code> of diffs to rank 0. Make a table per rank; the loop prints from i = 1 (d_val[0] not printed). <b>dmax = largest difference between neighbouring processes</b> (128), not between any two.</li>
+<li><span class="tag pp">2024 Q5 · 3+5 marks</span> Ping-pong, 2 processes: count is incremented <b>before</b> send and printf → first line "0 sent and incremented ping_pong_count 1 to 1"; 10 lines, stops at 5.</li>
+<li><span class="tag pp">Islamabad 2025 Q5</span> Rows sent to ranks; each tests itself, rank 0 needs to know who is "guilty" → collect flags with <b>MPI_Allgather</b>; don't send to yourself.</li>
+</ul>
+
+<div class="recap"><h4>Last-minute recap</h4>
+<ul>
+<li>Ranks 0…size−1, per communicator. <code>MPI_Comm_rank / MPI_Comm_size</code> (exact names).</li>
+<li>Arguments: triple → (dest/source, tag) → comm → status/request. Collectives: no tag, + root; All… = no root; counts per process.</li>
+<li>Match = source + tag + comm. Wildcards only in receive; sender's rank in <code>status.MPI_SOURCE</code>. Tag mismatch = silent hang.</li>
+<li>Slide 22: buffered only if the whole message fits, else blocking send; receive always blocking. MPI_Send is <b>blocking</b>. Non-blocking = Isend/Irecv + Wait. Ssend waits for the receive.</li>
+<li>Deadlock = circular wait. Send-first is unsafe; assume no buffering. Fix: parity order, Sendrecv, Isend/Irecv + Waitall. Write the code!</li>
+<li>Collectives: all call, same order, matched by order; root = role; never inside if(rank==0). Reductions are element-wise across processes.</li>
+<li>Alltoall: send<sub>i</sub>[j] → recv<sub>j</sub>[i] (transpose). Scan inclusive; Exscan exclusive, P0 undefined. Gatherv displs = running total.</li>
+</ul></div>
+
+</body>
+</html>

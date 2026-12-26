@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>13 · Sequential consistency and linearizability · Revision notes</title>
+<style>
+@page{size:A4;margin:12mm 12mm 13mm;@bottom-center{content:"PDC revision notes · SC and linearizability · page " counter(page);font:7.5pt "Helvetica Neue",Arial,sans-serif;color:#8a939c}}
+:root{--ink:#1c232b;--muted:#5a6570;--line:#d8dee5;--soft:#f4f6f9;--acc:#1f4e8c;--accbg:#edf3fb;--ok:#1a6e44;--okbg:#eaf6ef;--warn:#a3361f;--warnbg:#fcefeb;--gold:#8a5a00;--goldbg:#fff6e0;--sans:"Helvetica Neue",Helvetica,Arial,sans-serif;--mono:Menlo,"SF Mono",Consolas,monospace}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html{background:#fff}
+body{margin:0;color:var(--ink);font:9.4pt/1.42 Charter,"Iowan Old Style",Georgia,serif}
+h1,h2,h3,h4{font-family:var(--sans);line-height:1.2;break-after:avoid;margin:0}
+h1{font-size:18pt;letter-spacing:-.2px}
+.sub{font:9pt var(--sans);color:var(--muted);margin:3px 0 8px}
+h2{font-size:12pt;color:var(--acc);border-bottom:1.5px solid var(--acc);padding-bottom:2px;margin:12px 0 6px}
+h3{font-size:10pt;margin:8px 0 3px}
+p{margin:3px 0 5px}
+ul,ol{margin:2px 0 6px;padding-left:17px}li{margin:1px 0}
+code{font-family:var(--mono);font-size:.86em;background:var(--soft);padding:0 3px;border-radius:3px}
+pre{font:7.9pt/1.4 var(--mono);background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:6px 9px;margin:4px 0 7px;white-space:pre-wrap;break-inside:avoid}
+pre code{background:none;padding:0;font-size:1em}
+table{border-collapse:collapse;width:100%;margin:4px 0 8px;font-size:8.6pt;break-inside:avoid}
+th,td{border:1px solid var(--line);padding:3px 6px;text-align:left;vertical-align:top}
+th{background:var(--soft);font:700 8pt var(--sans);color:var(--muted)}
+td.c,th.c{text-align:center}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.box{border-radius:5px;padding:6px 10px;margin:6px 0;break-inside:avoid}
+.box h4{font-size:8.8pt;margin:0 0 3px;text-transform:uppercase;letter-spacing:.4px}
+.key{background:var(--accbg);border-left:4px solid var(--acc)}.key h4{color:var(--acc)}
+.formula{background:var(--goldbg);border-left:4px solid var(--gold)}.formula h4{color:var(--gold)}
+.trap{background:var(--warnbg);border-left:4px solid var(--warn)}.trap h4{color:var(--warn)}
+.exam{background:var(--okbg);border-left:4px solid var(--ok)}.exam h4{color:var(--ok)}
+.tag{display:inline-block;font:700 7.4pt var(--sans);padding:1px 6px;border-radius:3px;color:#fff;background:var(--acc);vertical-align:1px}
+.tag.pp{background:var(--ok)}
+.muted{color:var(--muted)}
+figure{margin:5px 0 7px;break-inside:avoid}figure svg{width:100%;height:auto;display:block}figcaption{font:7.8pt var(--sans);color:var(--muted);margin-top:2px}svg text{font-family:var(--sans)}
+.recap{border:1.5px solid var(--ink);border-radius:6px;padding:6px 11px;margin:10px 0 0;break-inside:avoid}.recap h4{font-size:9.5pt;margin-bottom:3px}
+@media screen{html{background:#e9edf1}body{max-width:860px;margin:24px auto;padding:30px 38px 50px;background:#fff;font-size:10.5pt;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,.08)}}
+@media screen and (max-width:700px){body{margin:0;padding:16px 13px;border-radius:0;box-shadow:none}.two{grid-template-columns:1fr}}
+/* page-specific */
+.op{font-family:var(--mono);font-size:.9em;white-space:nowrap}
+td.y{color:var(--ok);font-weight:700}td.n{color:var(--warn);font-weight:700}
+.tight td,.tight th{padding:2px 5px}
+.pr{font-family:"Apple Symbols","STIX Two Math","Cambria Math",var(--sans);color:#8b0000;font-weight:700;font-size:1.08em}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}
+.panel{break-inside:avoid}.panel p{font-size:8.5pt;margin:1px 0 3px;line-height:1.35}
+</style>
+</head>
+<body>
+<h1>13 · Sequential consistency and linearizability</h1>
+<div class="sub">Revision notes · PDC (CS3006) · based on the SC vs Linearizability slides and the Consistency Models handout (Lamport 1979; Herlihy &amp; Wing 1990) · definitions, the cycle method, worked histories, real systems</div>
+
+<h2>1 · Vocabulary: histories and legal sequences</h2>
+<p>A <b>consistency model</b> is a <b>contract</b>: it says which outcomes (which combinations of returned values) a shared memory or replicated service may produce. It does <b>not</b> say how the system is built. Both models rest on one idea: <b>a history is allowed if we can explain it as if all operations ran one at a time, in one single order, on one copy of the data.</b> They differ only in which orders count as a valid explanation.</p>
+<div class="two">
+<div>
+<ul>
+<li><b>Operation</b>: has an <b>invocation</b> (request sent) and a <b>response</b> (answer received). Drawn as a box from invocation to response.</li>
+<li><span class="op">w(x)1</span> = write 1 into x; <span class="op">r(x)1</span> = read x, got 1. Every variable <b>starts at 0</b>; every write stores a <b>distinct non-zero</b> value, so each read tells you exactly which write it saw (0 = none).</li>
+<li><b>History</b>: the record of all invocations and responses in one run.</li>
+<li><b>Program order</b>: a process issues one operation, waits for the reply, then issues the next, so one process's operations are ordered.</li>
+<li><b>Real-time order</b>: a precedes b if <b>a's response comes before b's invocation</b>. Otherwise they <b>overlap</b> (are concurrent).</li>
+</ul>
+</div>
+<div>
+<div class="box key" style="margin-top:0"><h4>Legal sequence (same in both models)</h4>A sequence with no overlap is <b>legal</b> if replaying it in that order on a single copy gives exactly the returned results. Register: every read returns the <b>most recent write before it</b> in the sequence, or 0 if none. Legality looks at the sequence only, not at processes or time. <b>Legal is necessary, not sufficient.</b></div>
+<table class="tight">
+<tr><th>Sequence</th><th class="c">Legal?</th><th>Why</th></tr>
+<tr><td class="op">w(x)1, r(x)1, w(x)2, r(x)2</td><td class="c y">yes</td><td>each read sees the latest write</td></tr>
+<tr><td class="op">r(x)0, w(x)1, r(x)1</td><td class="c y">yes</td><td>first read is before any write</td></tr>
+<tr><td class="op">w(x)1, w(x)2, r(x)1</td><td class="c n">no</td><td>skips the latest write (2)</td></tr>
+<tr><td class="op">r(x)1, w(x)1</td><td class="c n">no</td><td>reads a value not yet written</td></tr>
+<tr><td class="op">enq(a), enq(b), deq()→b</td><td class="c n">no</td><td>FIFO: deq must return a</td></tr>
+</table>
+</div>
+</div>
+
+<h2>2 · The two definitions, side by side</h2>
+<div class="two">
+<div class="box formula" style="margin-top:0"><h4>Sequential consistency (SC) · Lamport 1979</h4>A history is SC if <b>there exists one total order</b> of all operations that (1) is <b>legal</b> and (2) respects the <b>program order of every process</b>. <b>Nothing about real time</b> across processes.<br><i>Intuition:</i> processes take turns at one shared memory; the scheduler may interleave them freely and even let one <b>fall behind</b>, but never reorders one process's operations, and <b>everyone sees the same single order</b>.</div>
+<div class="box formula" style="margin-top:0"><h4>Linearizability · Herlihy &amp; Wing 1990</h4>A history is linearizable if <b>there exists one total order</b> that (1) is <b>legal</b> and (2) respects <b>real-time order</b>: if a's response is before b's invocation, a comes first.<br><b>Linearization point</b>: one instant <b>inside</b> each box where the operation “takes effect”. If points can be placed so that reading them left to right gives a legal sequence → linearizable. Overlap = freedom to place points earlier or later.</div>
+</div>
+<p><b>Linearizable ⇒ SC</b> (never the reverse). Proof: one process's operations never overlap, so real-time order already <b>contains</b> program order; a linearization is therefore also a valid SC order. <b>Linearizability = SC + real-time order across processes.</b> Linearizable ⊂ SC ⊂ all histories.</p>
+<div class="two">
+<table class="tight">
+<tr><th>Feature</th><th class="c">SC</th><th class="c">Linearizable</th></tr>
+<tr><td>one common order agreed by all</td><td class="c">yes</td><td class="c">yes</td></tr>
+<tr><td>respects each process's program order</td><td class="c">yes</td><td class="c">yes</td></tr>
+<tr><td>respects real-time order across processes</td><td class="c n">no</td><td class="c y">yes</td></tr>
+<tr><td>strength</td><td class="c">weaker</td><td class="c">stronger</td></tr>
+<tr><td>composable (local)</td><td class="c n">no</td><td class="c y">yes</td></tr>
+</table>
+<table class="tight">
+<tr><th>Initially x = 0; P1 writes 10, P2 reads</th><th class="c">SC</th><th class="c">Lin</th></tr>
+<tr><td>write completes, then read returns 10</td><td class="c y">yes</td><td class="c y">yes</td></tr>
+<tr><td>write completes, then read returns <b>0</b></td><td class="c y">yes</td><td class="c n">no</td></tr>
+<tr><td>write overlaps read, read returns 0</td><td class="c y">yes</td><td class="c y">yes</td></tr>
+<tr><td>write overlaps read, read returns 10</td><td class="c y">yes</td><td class="c y">yes</td></tr>
+</table>
+</div>
+
+<h2>3 · The checking method: the cycle method</h2>
+<div class="box formula"><h4>Facts of the form a <b class="pr">≺</b> b (read: “a must come before b”)</h4>
+<b>(1) Reads</b> (both models): if <span class="op">r(x)v</span> returned v ≠ 0, then <span class="op">w(x)v <b class="pr">≺</b> r(x)v</span> and <b>no other write to x sits between them</b>. If it returned <b>0</b>, it comes <b>before every write</b> to x.<br>
+<b>(2) Program order</b> (both models): within one process, earlier <b class="pr">≺</b> later.<br>
+<b>(3) Real-time order</b> (<b>linearizability only</b>): an operation that <b>finished</b> <b class="pr">≺</b> any operation that <b>started after</b> it. Overlapping operations give no fact.<br>
+A <b>cycle</b> a <b class="pr">≺</b> b <b class="pr">≺</b> … <b class="pr">≺</b> a means no total order can satisfy the facts → <b>not allowed</b>. To show a history <b>is</b> allowed, simply <b>write down one valid order</b> (or linearization points).</div>
+<p><b>Exam procedure.</b> <b>Step 1:</b> list facts from reads + program order. Cycle → <b>not SC, not linearizable</b>. No cycle → give a legal order that keeps program order → <b>SC</b>. <b>Step 2:</b> add the real-time facts. Cycle → <b>SC but not linearizable</b>. No cycle → give linearization points → <b>both</b>. <b>Shortcut:</b> look for a read that returns an <b>old value after something that finished earlier already saw or wrote a newer one</b>.</p>
+
+<h2>4 · Worked histories</h2>
+<p class="muted" style="font-size:8.4pt;margin-bottom:2px">Each line is one process; time runs left to right. Orange = write, blue = read; a box runs from invocation to response. Dark-red ticks = chosen linearization points.</p>
+<div class="grid2">
+<div class="panel"><svg viewBox="0 0 340 104" xmlns="http://www.w3.org/2000/svg">
+<text x="4" y="14" font-size="11" font-weight="700" fill="#1c232b">(a) Stale read</text>
+<text x="336" y="14" font-size="10.5" font-weight="700" text-anchor="end" fill="#a3361f">SC yes · Lin NO</text>
+<line x1="30" y1="36" x2="332" y2="36" stroke="#c3cad2" stroke-width="1"/>
+<text x="4" y="40" font-size="10.5" font-weight="700" fill="#5a6570">P1</text>
+<line x1="30" y1="63" x2="332" y2="63" stroke="#c3cad2" stroke-width="1"/>
+<text x="4" y="67" font-size="10.5" font-weight="700" fill="#5a6570">P2</text>
+<rect x="63.4" y="28" width="58.8" height="16" rx="3" fill="#fde3c8" stroke="#c26a1a" stroke-width="1.2"/>
+<text x="92.8" y="39.5" font-size="10.0" text-anchor="middle" fill="#1c232b" font-family="Menlo,monospace">w(x)1</text>
+<rect x="181.0" y="55" width="58.8" height="16" rx="3" fill="#dbe7f6" stroke="#1f4e8c" stroke-width="1.2"/>
+<text x="210.4" y="66.5" font-size="10.0" text-anchor="middle" fill="#1c232b" font-family="Menlo,monospace">r(x)0</text>
+<line x1="34.0" y1="82" x2="328.0" y2="82" stroke="#8a939c" stroke-width="1"/>
+<line x1="34.0" y1="82" x2="34.0" y2="85" stroke="#8a939c"/>
+<text x="34.0" y="95" font-size="8.5" text-anchor="middle" fill="#8a939c">0</text>
+<line x1="63.4" y1="82" x2="63.4" y2="85" stroke="#8a939c"/>
+<text x="63.4" y="95" font-size="8.5" text-anchor="middle" fill="#8a939c">1</text>
+<line x1="92.8" y1="82" x2="92.8" y2="85" stroke="#8a939c"/>
+<text x="92.8" y="95" font-size="8.5" text-anchor="middle" fill="#8a939c">2</text>
+<line x1="122.2" y1="82" x2="122.2" y2="85" stroke="#8a939c"/>
+<text x="122.2" y="95" font-size="8.5" text-anchor="middle" fill="#8a939c">3</text>
+<line x1="151.6" y1="82" x2="151.6" y2="85" stroke="#8a939c"/>
+<text x="151.6" y="95" font-size="8.5" text-anchor="middle" fill="#8a939c">4</text>
+<line x1="181.0" y1="82" x2="181.0" y2="85" stroke="#8a939c"/>
+<text x="181.0" y="95" font-size="8.5" text-anchor="middle" fill="#8a939c">5</text>
+<line x1="210.4" y1="82" x2="210.4" y2="85" stroke="#8a939c"/>
+<text x="210.4" y="95" font-size="8.5" text-anchor="middle" fill="#8a939c">6</text>
+<line x1="239.8" y1="82" x2="239.8" y2="85" stroke="#8a939c"/>
+<text x="239.8" y="95" font-size="8.5" text-anchor="middle" fill="#8a939c">7</text>
+<line x1="269.2" y1="82" x2="269.2" y2="85" stroke="#8a939c"/>
+<text x="269.2" y="95" font-size="8.5" text-anchor="middle" fill="#8a939c">8</text>
+<line x1="298.6" y1="82" x2="298.6" y2="85" stroke="#8a939c"/>
+<text x="298.6" y="95" font-size="8.5" text-anchor="middle" fill="#8a939c">9</text>
+<line x1="328.0" y1="82" x2="328.0" y2="85" stroke="#8a939c"/>
+<text x="328.0" y="95" font-size="8.5" text-anchor="middle" fill="#8a939c">10</text>
+<text x="332" y="104" font-size="8" text-anchor="end" fill="#8a939c">time →</text>
+</svg><p><b>Facts:</b> reads 0 → <span class="op">r(x)0 <b class="pr">≺</b> w(x)1</span>. Real time: write ends at 3, read starts at 5 → <span class="op">w(x)1 <b class="pr">≺</b> r(x)0</span>. <b>Cycle only with real time.</b> SC order: <span class="op">r(x)0, w(x)1</span> (different processes, so program order says nothing). <b>SC allows stale reads</b> (P2 reads a replica that has not got the write yet).</p></div>
+<div class="panel"><svg viewBox="0 0 340 131" xmlns="http://www.w3.org/2000/svg">
+<text x="4" y="14" font-size="11" font-weight="700" fill="#1c232b">(b) Overlap gives freedom</text>
+<text x="336" y="14" font-size="10.5" font-weight="700" text-anchor="end" fill="#1a6e44">SC yes · Lin yes</text>
+<line x1="30" y1="36" x2="332" y2="36" stroke="#c3cad2" stroke-width="1"/>
+<text x="4" y="40" font-size="10.5" font-weight="700" fill="#5a6570">P1</text>
+<line x1="30" y1="63" x2="332" y2="63" stroke="#c3cad2" stroke-width="1"/>
+<text x="4" y="67" font-size="10.5" font-weight="700" fill="#5a6570">P2</text>
+<line x1="30" y1="90" x2="332" y2="90" stroke="#c3cad2" stroke-width="1"/>
+<text x="4" y="94" font-size="10.5" font-weight="700" fill="#5a6570">P3</text>
+<rect x="63.4" y="28" width="235.2" height="16" rx="3" fill="#fde3c8" stroke="#c26a1a" stroke-width="1.2"/>
+<text x="181.0" y="39.5" font-size="10.0" text-anchor="middle" fill="#1c232b" font-family="Menlo,monospace">w(x)1</text>
+<rect x="92.8" y="55" width="58.8" height="16" rx="3" fill="#dbe7f6" stroke="#1f4e8c" stroke-width="1.2"/>
+<text x="122.2" y="66.5" font-size="10.0" text-anchor="middle" fill="#1c232b" font-family="Menlo,monospace">r(x)0</text>
+<rect x="181.0" y="82" width="58.8" height="16" rx="3" fill="#dbe7f6" stroke="#1f4e8c" stroke-width="1.2"/>
+<text x="210.4" y="93.5" font-size="10.0" text-anchor="middle" fill="#1c232b" font-family="Menlo,monospace">r(x)1</text>
+<line x1="122.2" y1="51" x2="122.2" y2="55" stroke="#8b0000" stroke-width="2.6"/>
+<line x1="122.2" y1="71" x2="122.2" y2="75" stroke="#8b0000" stroke-width="2.6"/>
+<line x1="166.3" y1="24" x2="166.3" y2="28" stroke="#8b0000" stroke-width="2.6"/>
+<line x1="166.3" y1="44" x2="166.3" y2="48" stroke="#8b0000" stroke-width="2.6"/>
+<line x1="210.4" y1="78" x2="210.4" y2="82" stroke="#8b0000" stroke-width="2.6"/>
+<line x1="210.4" y1="98" x2="210.4" y2="102" stroke="#8b0000" stroke-width="2.6"/>
+<line x1="34.0" y1="109" x2="328.0" y2="109" stroke="#8a939c" stroke-width="1"/>
+<line x1="34.0" y1="109" x2="34.0" y2="112" stroke="#8a939c"/>
+<text x="34.0" y="122" font-size="8.5" text-anchor="middle" fill="#8a939c">0</text>
+<line x1="63.4" y1="109" x2="63.4" y2="112" stroke="#8a939c"/>
+<text x="63.4" y="122" font-size="8.5" text-anchor="middle" fill="#8a939c">1</text>
+<line x1="92.8" y1="109" x2="92.8" y2="112" stroke="#8a939c"/>
+<text x="92.8" y="122" font-size="8.5" text-anchor="middle" fill="#8a939c">2</text>
+<line x1="122.2" y1="109" x2="122.2" y2="112" stroke="#8a939c"/>
+<text x="122.2" y="122" font-size="8.5" text-anchor="middle" fill="#8a939c">3</text>
+<line x1="151.6" y1="109" x2="151.6" y2="112" stroke="#8a939c"/>
+<text x="151.6" y="122" font-size="8.5" text-anchor="middle" fill="#8a939c">4</text>
+<line x1="181.0" y1="109" x2="181.0" y2="112" stroke="#8a939c"/>
+<text x="181.0" y="122" font-size="8.5" text-anchor="middle" fill="#8a939c">5</text>
+<line x1="210.4" y1="109" x2="210.4" y2="112" stroke="#8a939c"/>
+<text x="210.4" y="122" font-size="8.5" text-anchor="middle" fill="#8a939c">6</text>
+<line x1="239.8" y1="109" x2="239.8" y2="112" stroke="#8a939c"/>
+<text x="239.8" y="122" font-size="8.5" text-anchor="middle" fill="#8a939c">7</text>
+<line x1="269.2" y1="109" x2="269.2" y2="112" stroke="#8a939c"/>
+<text x="269.2" y="122" font-size="8.5" text-anchor="middle" fill="#8a939c">8</text>
+<line x1="298.6" y1="109" x2="298.6" y2="112" stroke="#8a939c"/>
+<text x="298.6" y="122" font-size="8.5" text-anchor="middle" fill="#8a939c">9</text>
+<line x1="328.0" y1="109" x2="328.0" y2="112" stroke="#8a939c"/>
+<text x="328.0" y="122" font-size="8.5" text-anchor="middle" fill="#8a939c">10</text>
+<text x="332" y="131" font-size="8" text-anchor="end" fill="#8a939c">time →</text>
+</svg><p><b>Facts:</b> <span class="op">r(x)0 <b class="pr">≺</b> w(x)1 <b class="pr">≺</b> r(x)1</span>; real time: <span class="op">r(x)0</span> (ends 4) <b class="pr">≺</b> <span class="op">r(x)1</span> (starts 5). The write (1–9) overlaps both reads. Points at 3, 4.5, 6 give <span class="op">r(x)0, w(x)1, r(x)1</span>: legal and inside every box → <b>linearizable</b>, so SC too. <b>A read overlapping a write may return the old or the new value.</b></p></div>
+<div class="panel"><svg viewBox="0 0 340 131" xmlns="http://www.w3.org/2000/svg">
+<text x="4" y="14" font-size="11" font-weight="700" fill="#1c232b">(c) New value, then old value</text>
+<text x="336" y="14" font-size="10.5" font-weight="700" text-anchor="end" fill="#a3361f">SC yes · Lin NO</text>
+<line x1="30" y1="36" x2="332" y2="36" stroke="#c3cad2" stroke-width="1"/>
+<text x="4" y="40" font-size="10.5" font-weight="700" fill="#5a6570">P1</text>
+<line x1="30" y1="63" x2="332" y2="63" stroke="#c3cad2" stroke-width="1"/>
+<text x="4" y="67" font-size="10.5" font-weight="700" fill="#5a6570">P2</text>
+<line x1="30" y1="90" x2="332" y2="90" stroke="#c3cad2" stroke-width="1"/>
+<text x="4" y="94" font-size="10.5" font-weight="700" fill="#5a6570">P3</text>
+<rect x="63.4" y="28" width="264.6" height="16" rx="3" fill="#fde3c8" stroke="#c26a1a" stroke-width="1.2"/>
+<text x="195.7" y="39.5" font-size="10.0" text-anchor="middle" fill="#1c232b" font-family="Menlo,monospace">w(x)1</text>
+<rect x="92.8" y="55" width="58.8" height="16" rx="3" fill="#dbe7f6" stroke="#1f4e8c" stroke-width="1.2"/>
+<text x="122.2" y="66.5" font-size="10.0" text-anchor="middle" fill="#1c232b" font-family="Menlo,monospace">r(x)1</text>
+<rect x="210.4" y="82" width="58.8" height="16" rx="3" fill="#dbe7f6" stroke="#1f4e8c" stroke-width="1.2"/>
+<text x="239.8" y="93.5" font-size="10.0" text-anchor="middle" fill="#1c232b" font-family="Menlo,monospace">r(x)0</text>
+<line x1="34.0" y1="109" x2="328.0" y2="109" stroke="#8a939c" stroke-width="1"/>
+<line x1="34.0" y1="109" x2="34.0" y2="112" stroke="#8a939c"/>
+<text x="34.0" y="122" font-size="8.5" text-anchor="middle" fill="#8a939c">0</text>
+<line x1="63.4" y1="109" x2="63.4" y2="112" stroke="#8a939c"/>
+<text x="63.4" y="122" font-size="8.5" text-anchor="middle" fill="#8a939c">1</text>
+<line x1="92.8" y1="109" x2="92.8" y2="112" stroke="#8a939c"/>
+<text x="92.8" y="122" font-size="8.5" text-anchor="middle" fill="#8a939c">2</text>
+<line x1="122.2" y1="109" x2="122.2" y2="112" stroke="#8a939c"/>
+<text x="122.2" y="122" font-size="8.5" text-anchor="middle" fill="#8a939c">3</text>
+<line x1="151.6" y1="109" x2="151.6" y2="112" stroke="#8a939c"/>
+<text x="151.6" y="122" font-size="8.5" text-anchor="middle" fill="#8a939c">4</text>
+<line x1="181.0" y1="109" x2="181.0" y2="112" stroke="#8a939c"/>
+<text x="181.0" y="122" font-size="8.5" text-anchor="middle" fill="#8a939c">5</text>
+<line x1="210.4" y1="109" x2="210.4" y2="112" stroke="#8a939c"/>
+<text x="210.4" y="122" font-size="8.5" text-anchor="middle" fill="#8a939c">6</text>
+<line x1="239.8" y1="109" x2="239.8" y2="112" stroke="#8a939c"/>
+<text x="239.8" y="122" font-size="8.5" text-anchor="middle" fill="#8a939c">7</text>
+<line x1="269.2" y1="109" x2="269.2" y2="112" stroke="#8a939c"/>
+<text x="269.2" y="122" font-size="8.5" text-anchor="middle" fill="#8a939c">8</text>
+<line x1="298.6" y1="109" x2="298.6" y2="112" stroke="#8a939c"/>
+<text x="298.6" y="122" font-size="8.5" text-anchor="middle" fill="#8a939c">9</text>
+<line x1="328.0" y1="109" x2="328.0" y2="112" stroke="#8a939c"/>
+<text x="328.0" y="122" font-size="8.5" text-anchor="middle" fill="#8a939c">10</text>
+<text x="332" y="131" font-size="8" text-anchor="end" fill="#8a939c">time →</text>
+</svg><p><b>The classic trap.</b> Each read alone overlaps the write, but: <span class="op">w(x)1 <b class="pr">≺</b> r(x)1</span> (read 1); <span class="op">r(x)1 <b class="pr">≺</b> r(x)0</span> (ends 4, starts 6: real time); <span class="op">r(x)0 <b class="pr">≺</b> w(x)1</span> (read 0). <b>Cycle</b> → not linearizable. Drop the real-time fact → <span class="op">r(x)0, w(x)1, r(x)1</span> → SC. <b>Once anyone has seen the new value, no later operation may see the old one.</b></p></div>
+<div class="panel"><svg viewBox="0 0 340 104" xmlns="http://www.w3.org/2000/svg">
+<text x="4" y="14" font-size="11" font-weight="700" fill="#1c232b">(d) Going backwards</text>
+<text x="336" y="14" font-size="10.5" font-weight="700" text-anchor="end" fill="#a3361f">SC NO · Lin NO</text>
+<line x1="30" y1="36" x2="332" y2="36" stroke="#c3cad2" stroke-width="1"/>
+<text x="4" y="40" font-size="10.5" font-weight="700" fill="#5a6570">P1</text>
+<line x1="30" y1="63" x2="332" y2="63" stroke="#c3cad2" stroke-width="1"/>
+<text x="4" y="67" font-size="10.5" font-weight="700" fill="#5a6570">P2</text>
+<rect x="63.4" y="28" width="29.4" height="16" rx="3" fill="#fde3c8" stroke="#c26a1a" stroke-width="1.2"/>
+<text x="78.1" y="39.5" font-size="8.5" text-anchor="middle" fill="#1c232b" font-family="Menlo,monospace">w(x)1</text>
+<rect x="122.2" y="28" width="29.4" height="16" rx="3" fill="#fde3c8" stroke="#c26a1a" stroke-width="1.2"/>
+<text x="136.9" y="39.5" font-size="8.5" text-anchor="middle" fill="#1c232b" font-family="Menlo,monospace">w(x)2</text>
+<rect x="181.0" y="55" width="29.4" height="16" rx="3" fill="#dbe7f6" stroke="#1f4e8c" stroke-width="1.2"/>
+<text x="195.7" y="66.5" font-size="8.5" text-anchor="middle" fill="#1c232b" font-family="Menlo,monospace">r(x)2</text>
+<rect x="239.8" y="55" width="29.4" height="16" rx="3" fill="#dbe7f6" stroke="#1f4e8c" stroke-width="1.2"/>
+<text x="254.5" y="66.5" font-size="8.5" text-anchor="middle" fill="#1c232b" font-family="Menlo,monospace">r(x)1</text>
+<line x1="34.0" y1="82" x2="328.0" y2="82" stroke="#8a939c" stroke-width="1"/>
+<line x1="34.0" y1="82" x2="34.0" y2="85" stroke="#8a939c"/>
+<text x="34.0" y="95" font-size="8.5" text-anchor="middle" fill="#8a939c">0</text>
+<line x1="63.4" y1="82" x2="63.4" y2="85" stroke="#8a939c"/>
+<text x="63.4" y="95" font-size="8.5" text-anchor="middle" fill="#8a939c">1</text>
+<line x1="92.8" y1="82" x2="92.8" y2="85" stroke="#8a939c"/>
+<text x="92.8" y="95" font-size="8.5" text-anchor="middle" fill="#8a939c">2</text>
+<line x1="122.2" y1="82" x2="122.2" y2="85" stroke="#8a939c"/>
+<text x="122.2" y="95" font-size="8.5" text-anchor="middle" fill="#8a939c">3</text>
+<line x1="151.6" y1="82" x2="151.6" y2="85" stroke="#8a939c"/>
+<text x="151.6" y="95" font-size="8.5" text-anchor="middle" fill="#8a939c">4</text>
+<line x1="181.0" y1="82" x2="181.0" y2="85" stroke="#8a939c"/>
+<text x="181.0" y="95" font-size="8.5" text-anchor="middle" fill="#8a939c">5</text>
+<line x1="210.4" y1="82" x2="210.4" y2="85" stroke="#8a939c"/>
+<text x="210.4" y="95" font-size="8.5" text-anchor="middle" fill="#8a939c">6</text>
+<line x1="239.8" y1="82" x2="239.8" y2="85" stroke="#8a939c"/>
+<text x="239.8" y="95" font-size="8.5" text-anchor="middle" fill="#8a939c">7</text>
+<line x1="269.2" y1="82" x2="269.2" y2="85" stroke="#8a939c"/>
+<text x="269.2" y="95" font-size="8.5" text-anchor="middle" fill="#8a939c">8</text>
+<line x1="298.6" y1="82" x2="298.6" y2="85" stroke="#8a939c"/>
+<text x="298.6" y="95" font-size="8.5" text-anchor="middle" fill="#8a939c">9</text>
+<line x1="328.0" y1="82" x2="328.0" y2="85" stroke="#8a939c"/>
+<text x="328.0" y="95" font-size="8.5" text-anchor="middle" fill="#8a939c">10</text>
+<text x="332" y="104" font-size="8" text-anchor="end" fill="#8a939c">time →</text>
+</svg><p><b>Facts:</b> program order <span class="op">w(x)1 <b class="pr">≺</b> w(x)2</span> and <span class="op">r(x)2 <b class="pr">≺</b> r(x)1</span>; reads: <span class="op">w(x)2 <b class="pr">≺</b> r(x)2</span>; r(x)1 must sit after w(x)1 and before w(x)2 → <span class="op">r(x)1 <b class="pr">≺</b> w(x)2</span>. Cycle <span class="op">w(x)2 <b class="pr">≺</b> r(x)2 <b class="pr">≺</b> r(x)1 <b class="pr">≺</b> w(x)2</span> with <b>no real-time fact</b> → <b>not even SC</b>. A process may lag, never move backwards.</p></div>
+</div>
+
+<h3>Step-by-step: two writers, one reader (a harder one)</h3>
+<div class="two">
+<div><svg viewBox="0 0 340 131" xmlns="http://www.w3.org/2000/svg">
+<text x="4" y="14" font-size="11" font-weight="700" fill="#1c232b">(e) Two writers, one reader</text>
+<text x="336" y="14" font-size="10.5" font-weight="700" text-anchor="end" fill="#a3361f">SC yes · Lin NO</text>
+<line x1="30" y1="36" x2="332" y2="36" stroke="#c3cad2" stroke-width="1"/>
+<text x="4" y="40" font-size="10.5" font-weight="700" fill="#5a6570">P1</text>
+<line x1="30" y1="63" x2="332" y2="63" stroke="#c3cad2" stroke-width="1"/>
+<text x="4" y="67" font-size="10.5" font-weight="700" fill="#5a6570">P2</text>
+<line x1="30" y1="90" x2="332" y2="90" stroke="#c3cad2" stroke-width="1"/>
+<text x="4" y="94" font-size="10.5" font-weight="700" fill="#5a6570">P3</text>
+<rect x="63.4" y="28" width="58.8" height="16" rx="3" fill="#fde3c8" stroke="#c26a1a" stroke-width="1.2"/>
+<text x="92.8" y="39.5" font-size="10.0" text-anchor="middle" fill="#1c232b" font-family="Menlo,monospace">w(x)1</text>
+<rect x="92.8" y="55" width="117.6" height="16" rx="3" fill="#fde3c8" stroke="#c26a1a" stroke-width="1.2"/>
+<text x="151.6" y="66.5" font-size="10.0" text-anchor="middle" fill="#1c232b" font-family="Menlo,monospace">w(x)2</text>
+<rect x="151.6" y="82" width="29.4" height="16" rx="3" fill="#dbe7f6" stroke="#1f4e8c" stroke-width="1.2"/>
+<text x="166.3" y="93.5" font-size="8.5" text-anchor="middle" fill="#1c232b" font-family="Menlo,monospace">r(x)2</text>
+<rect x="239.8" y="82" width="29.4" height="16" rx="3" fill="#dbe7f6" stroke="#1f4e8c" stroke-width="1.2"/>
+<text x="254.5" y="93.5" font-size="8.5" text-anchor="middle" fill="#1c232b" font-family="Menlo,monospace">r(x)1</text>
+<line x1="34.0" y1="109" x2="328.0" y2="109" stroke="#8a939c" stroke-width="1"/>
+<line x1="34.0" y1="109" x2="34.0" y2="112" stroke="#8a939c"/>
+<text x="34.0" y="122" font-size="8.5" text-anchor="middle" fill="#8a939c">0</text>
+<line x1="63.4" y1="109" x2="63.4" y2="112" stroke="#8a939c"/>
+<text x="63.4" y="122" font-size="8.5" text-anchor="middle" fill="#8a939c">1</text>
+<line x1="92.8" y1="109" x2="92.8" y2="112" stroke="#8a939c"/>
+<text x="92.8" y="122" font-size="8.5" text-anchor="middle" fill="#8a939c">2</text>
+<line x1="122.2" y1="109" x2="122.2" y2="112" stroke="#8a939c"/>
+<text x="122.2" y="122" font-size="8.5" text-anchor="middle" fill="#8a939c">3</text>
+<line x1="151.6" y1="109" x2="151.6" y2="112" stroke="#8a939c"/>
+<text x="151.6" y="122" font-size="8.5" text-anchor="middle" fill="#8a939c">4</text>
+<line x1="181.0" y1="109" x2="181.0" y2="112" stroke="#8a939c"/>
+<text x="181.0" y="122" font-size="8.5" text-anchor="middle" fill="#8a939c">5</text>
+<line x1="210.4" y1="109" x2="210.4" y2="112" stroke="#8a939c"/>
+<text x="210.4" y="122" font-size="8.5" text-anchor="middle" fill="#8a939c">6</text>
+<line x1="239.8" y1="109" x2="239.8" y2="112" stroke="#8a939c"/>
+<text x="239.8" y="122" font-size="8.5" text-anchor="middle" fill="#8a939c">7</text>
+<line x1="269.2" y1="109" x2="269.2" y2="112" stroke="#8a939c"/>
+<text x="269.2" y="122" font-size="8.5" text-anchor="middle" fill="#8a939c">8</text>
+<line x1="298.6" y1="109" x2="298.6" y2="112" stroke="#8a939c"/>
+<text x="298.6" y="122" font-size="8.5" text-anchor="middle" fill="#8a939c">9</text>
+<line x1="328.0" y1="109" x2="328.0" y2="112" stroke="#8a939c"/>
+<text x="328.0" y="122" font-size="8.5" text-anchor="middle" fill="#8a939c">10</text>
+<text x="332" y="131" font-size="8" text-anchor="end" fill="#8a939c">time →</text>
+</svg>
+<p style="font-size:8.5pt"><b>Answer: SC yes, linearizable no.</b> Overlapping writes may take effect in either order, and SC may even reverse real time, but real time here fixes both writes before different reads.</p></div>
+<table class="tight" style="margin-top:0">
+<tr><th>Step</th><th>Facts and reasoning</th></tr>
+<tr><td>1 · reads</td><td><span class="op">w(x)2 <b class="pr">≺</b> r(x)2</span>, with w(x)1 <b>not between</b> them. <span class="op">w(x)1 <b class="pr">≺</b> r(x)1</span>, with w(x)2 <b>not between</b> them.</td></tr>
+<tr><td>1 · program</td><td>P3: <span class="op">r(x)2 <b class="pr">≺</b> r(x)1</span>. (P1, P2 have one op each.)</td></tr>
+<tr><td>1 · SC?</td><td>Try <span class="op">w(x)2, r(x)2, w(x)1, r(x)1</span>: legal, keeps P3's order → <b class="y" style="color:var(--ok)">SC: YES</b>.</td></tr>
+<tr><td>2 · real time</td><td>w(x)1 ends 3 &lt; r(x)2 starts 4 → <span class="op">w(x)1 <b class="pr">≺</b> r(x)2</span>. w(x)2 ends 6 &lt; r(x)1 starts 7 → <span class="op">w(x)2 <b class="pr">≺</b> r(x)1</span>. (w1/w2 and w2/r2 overlap: no fact.)</td></tr>
+<tr><td>2 · combine</td><td>w(x)1 is before r(x)2 but may not sit between w(x)2 and r(x)2 → <span class="op">w(x)1 <b class="pr">≺</b> w(x)2</span>. w(x)2 is before r(x)1 but may not sit between w(x)1 and r(x)1 → <span class="op">w(x)2 <b class="pr">≺</b> w(x)1</span>.</td></tr>
+<tr><td>2 · verdict</td><td>Cycle <span class="op">w(x)1 <b class="pr">≺</b> w(x)2 <b class="pr">≺</b> w(x)1</span> → <b style="color:var(--warn)">linearizable: NO</b>.</td></tr>
+</table>
+</div>
+
+<h3>Pattern table: recognise the shape, then justify with an order or a cycle</h3>
+<table class="tight">
+<tr><th>Pattern</th><th class="c">SC</th><th class="c">Lin</th><th>Reason / remember it as</th></tr>
+<tr><td>read after a finished write sees the new value</td><td class="c y">yes</td><td class="c y">yes</td><td>the normal case</td></tr>
+<tr><td><b>stale read</b>: write finished, a later read returns 0</td><td class="c y">yes</td><td class="c n">no</td><td>SC may pretend the read came first</td></tr>
+<tr><td>read overlapping a write returns old or new</td><td class="c y">yes</td><td class="c y">yes</td><td>overlap gives freedom</td></tr>
+<tr><td><b>new then old</b>: one read sees new, a read that starts later sees old</td><td class="c y">yes</td><td class="c n">no</td><td>no going back once observed (by anyone)</td></tr>
+<tr><td><b>lagging reader</b>: P1 w1 then w2 (done); P2 later reads 1 then 2</td><td class="c y">yes</td><td class="c n">no</td><td>SC lets a process fall behind; real time puts w2 before r1</td></tr>
+<tr><td><b>going backwards</b>: same writer's w1, w2; a reader sees 2 then 1</td><td class="c n">no</td><td class="c n">no</td><td>never backwards within a process</td></tr>
+<tr><td><b>observers disagree</b>: P3 sees 1 then 2, P4 sees 2 then 1</td><td class="c n">no</td><td class="c n">no</td><td>one agreed order of writes for everyone, even concurrent writes</td></tr>
+<tr><td><b>store buffering</b>: P1 <span class="op">w(x)1; r(y)0</span> ‖ P2 <span class="op">w(y)1; r(x)0</span></td><td class="c n">no</td><td class="c n">no</td><td>cycle <span class="op">w(x)1<b class="pr">≺</b>r(y)0<b class="pr">≺</b>w(y)1<b class="pr">≺</b>r(x)0<b class="pr">≺</b>w(x)1</span>; x86 (TSO) allows it; fix: <b>memory fence</b> / OpenMP flush</td></tr>
+</table>
+
+<h2>5 · Beyond one register</h2>
+<ul>
+<li><b>Any object with a sequential specification</b> (queue, stack, counter, lock): same definitions, only “legal” changes. Queue: P1 <span class="op">enq(a)</span> finishes, then P2 <span class="op">enq(b)</span> finishes, then P3 <span class="op">deq()→b</span>: real time forces enq(a) <b class="pr">≺</b> enq(b) <b class="pr">≺</b> deq, so deq must return a → <b>not linearizable</b>; SC (three processes) allows <span class="op">enq(b), enq(a), deq()→b</span> → <b>SC</b>. If the two enqueues <b>overlap</b>, enq(b) may take effect first → linearizable.</li>
+<li><b>Locality (composability)</b>: a history is linearizable <b>if and only if</b> every object's sub-history is linearizable. <b>SC does not compose</b>: split store buffering by variable; each part (<span class="op">w(x)1</span> ‖ <span class="op">r(x)0</span>) is SC alone, but the whole is not. So a sharded store built from linearizable shards is linearizable; from SC shards it may not be SC.</li>
+<li><b>Pending operation</b> (writer crashed, no response): it may be counted as taking effect <b>any time after its invocation</b>, or <b>left out</b>. P2 reads 0 then 1 → OK (place the write between); 0 then 0 → OK (leave it out); <b>1 then 0 → not linearizable</b> (a write cannot appear and then disappear).</li>
+</ul>
+
+<h2>6 · Links to real systems</h2>
+<div class="two">
+<div>
+<p><b>Lamport clocks → SC, not linearizable.</b> Order every operation by (Lamport timestamp, process id). Replicas execute in that order under three assumptions: <b>A1</b> broadcast every operation to all; <b>A2</b> reliable <b>FIFO</b> channels; <b>A3 wait until stable</b> (execute the queue head only after hearing a message with an equal or larger timestamp from every process). Then all replicas run one order that keeps program order → <b>SC</b>. Not linearizable: clocks see <b>causality, not real time</b>. <i>Example:</i> PA's clock is 10, PB's is 0, no messages between them. PA writes x=1 (ts 11) and finishes; later PB writes x=2 (ts 1) and finishes; PC reads <b>1</b> (last-writer-wins by timestamp). Real time demands 2 → not linearizable; the timestamp order <span class="op">w(x)2, w(x)1, r(x)1</span> is legal → SC. Drop A3 (execute on arrival) or A2 → replicas disagree → <b>not even SC</b>.</p>
+<p><b>GFS → weaker than both (as seen by readers).</b> Per chunk the <b>primary</b> picks one serial order of mutations, applied by all replicas. But clients cache chunk locations and may read a <b>stale replica</b> (stale read: SC, not linearizable) or read a write in flight on the primary and then a lagging secondary (new then old: not linearizable). A <b>failed write</b> (region inconsistent), a write <b>spanning two chunks</b> (consistent but undefined) and <b>duplicate record appends</b> break <b>even SC</b>. A deliberate trade for simplicity and throughput.</p>
+</div>
+<div>
+<p><b>Raft → linearizable, if reads and retries are handled.</b> The committed log is one order, the same on every server, and consistent with real time (a write acknowledged before another is sent gets an earlier index). A Raft service is linearizable when: <b>(1)</b> writes are acknowledged <b>only after commit</b>; <b>(2)</b> reads go <b>through the log</b> or through a leader that has <b>confirmed with a majority</b> (heartbeat round) that it is still leader (plus its no-op committed); <b>(3)</b> retries carry <b>client serial numbers</b>.</p>
+<table class="tight">
+<tr><th>Raft scenario</th><th class="c">SC</th><th class="c">Lin</th></tr>
+<tr><td>C1's write commits; C2 then reads 0 from a <b>follower</b> that missed it</td><td class="c y">yes</td><td class="c n">no</td></tr>
+<tr><td>partitioned <b>old leader</b> answers C2 from its own state (0) after C1's write committed via the new leader</td><td class="c y">yes</td><td class="c n">no</td></tr>
+<tr><td><b>same client</b> writes via leader, then reads 0 from a lagging follower</td><td class="c n">no</td><td class="c n">no</td></tr>
+<tr><td>retry without serial number: <span class="op">inc()</span> applied twice, returns 2</td><td class="c n">no</td><td class="c n">no</td></tr>
+</table>
+<table class="tight">
+<tr><th>System</th><th>Model</th></tr>
+<tr><td>Lamport-timestamp order (A1–A3)</td><td>SC</td></tr>
+<tr><td>GFS, as seen by readers</td><td>weaker than SC</td></tr>
+<tr><td>Raft: reads via log/confirmed leader, dedup retries</td><td>linearizable</td></tr>
+<tr><td>Raft with follower reads</td><td>weaker than linearizable</td></tr>
+<tr><td>x86 shared memory</td><td>weaker than SC (TSO)</td></tr>
+</table>
+</div>
+</div>
+
+<div class="box trap"><h4>Traps (common misconceptions)</h4><ul>
+<li><b>SC is not wall-clock order.</b> SC keeps only each process's own order; a read that starts after a write finished may still return the old value.</li>
+<li><b>“Overlap means anything goes” is false.</b> Each overlapping read may return old or new, but <b>all choices must fit one order</b> (the classic trap). And overlap never overrides <b>program order</b> within one process.</li>
+<li><b>Direction:</b> linearizable ⇒ SC. “SC but not linearizable” is possible; “linearizable but not SC” (MCQ option C) is <b>impossible</b>.</li>
+<li>Before saying “going backwards is never allowed”, check <b>who issued each write</b>: if two different processes wrote them concurrently, SC may order them either way (only one agreed order for all).</li>
+<li>Real-time fact needs <b>a's response before b's invocation</b>. If boxes overlap, there is no fact.</li>
+<li><b>Legal ≠ allowed</b>: <span class="op">r(x)0, w(x)1</span> is legal, yet the stale read is rejected by linearizability (not for illegality, but because it reverses real time).</li>
+<li>A smaller Lamport timestamp does <b>not</b> mean earlier in real time (only for causally related events). x86 is <b>not</b> SC. Raft does <b>not</b> make every read linearizable automatically.</li>
+<li>CAP's “C” means <b>linearizability</b>.</li>
+</ul></div>
+
+<div class="box exam"><h4>How it is likely to be asked (no past paper has asked it yet; this is new material)</h4>
+<p><span class="tag">MCQ (lecture quiz)</span> “x = 0. P1: Write(x,5) completes. Then P2: Read(x) returns 0.” → <b>(B) SC yes, linearizable no.</b> SC can order the read first (different processes); linearizability cannot, because the write finished before the read started.</p>
+<p><span class="tag">Define · 2 sentences</span> “Both require one legal total order of all operations that respects each process's program order. Linearizability additionally requires that if an operation completes before another begins in real time, it comes earlier in that order; SC does not, so SC allows stale reads.”</p>
+<p><span class="tag">Classify a timeline</span> Answer each model separately. <b>Yes</b> → write the order (and linearization points for linearizable). <b>No</b> → list the <b class="pr">≺</b> facts and show the cycle, saying which facts are real-time ones.</p>
+<p><span class="tag">Why / systems</span> “Why is linearizability preferred for a sharded store?” → locality: linearizable shards give a linearizable whole; SC shards do not. “Is Lamport-clock ordering linearizable?” → no; give the PA (clock 10) / PB (clock 0) last-writer-wins scenario. “A Raft store reads from followers: what breaks, fix?” → stale read (not linearizable; same-client case not even SC); read via the log or via a leader that confirmed with a majority. “Both threads read 0 on x86?” → impossible under SC, allowed by TSO store buffers; fix with a fence.</p>
+<p><span class="tag">T/F</span> Every SC history is linearizable: <b>F</b>. Per-object linearizable ⇒ whole linearizable: <b>T</b>. Per-object SC ⇒ whole SC: <b>F</b>. If a → b then L(a) &lt; L(b): <b>T</b>; the converse: <b>F</b>. In GFS a successful write is seen by every later read: <b>F</b>.</p>
+</div>
+
+<div class="recap"><h4>Last-minute recap</h4><ul>
+<li><b>SC</b> = one legal total order + <b>program order</b>. <b>Linearizable</b> = one legal total order + <b>real-time order</b> (which contains program order). Linearizable ⇒ SC, never the reverse.</li>
+<li>Legal: every read returns the latest preceding write (or 0). Linearization point: an instant inside each box.</li>
+<li>Cycle method: facts from reads, program order (both), real time (lin only). Cycle → not allowed; otherwise exhibit an order.</li>
+<li>SC allows: stale reads, lagging readers, new-then-old across processes. SC forbids: going backwards in one process, observers disagreeing, store buffering.</li>
+<li>Linearizability is <b>local</b> (composable); SC is not. Pending ops: may take effect after invocation or never, but not appear then disappear.</li>
+<li>Lamport order (A1–A3): SC not lin. GFS readers: weaker than SC. Raft: linearizable with ack-after-commit, reads via log/confirmed leader, serial numbers.</li>
+</ul></div>
+</body>
+</html>

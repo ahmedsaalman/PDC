@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>12 · Raft consensus · Revision notes</title>
+<style>
+@page{size:A4;margin:12mm 12mm 13mm;@bottom-center{content:"PDC revision notes · Raft consensus · page " counter(page);font:7.5pt "Helvetica Neue",Arial,sans-serif;color:#8a939c}}
+:root{--ink:#1c232b;--muted:#5a6570;--line:#d8dee5;--soft:#f4f6f9;--acc:#1f4e8c;--accbg:#edf3fb;--ok:#1a6e44;--okbg:#eaf6ef;--warn:#a3361f;--warnbg:#fcefeb;--gold:#8a5a00;--goldbg:#fff6e0;--sans:"Helvetica Neue",Helvetica,Arial,sans-serif;--mono:Menlo,"SF Mono",Consolas,monospace}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html{background:#fff}
+body{margin:0;color:var(--ink);font:9.4pt/1.42 Charter,"Iowan Old Style",Georgia,serif}
+h1,h2,h3,h4{font-family:var(--sans);line-height:1.2;break-after:avoid;margin:0}
+h1{font-size:18pt;letter-spacing:-.2px}
+.sub{font:9pt var(--sans);color:var(--muted);margin:3px 0 8px}
+h2{font-size:12pt;color:var(--acc);border-bottom:1.5px solid var(--acc);padding-bottom:2px;margin:12px 0 6px}
+h3{font-size:10pt;margin:8px 0 3px}
+p{margin:3px 0 5px}
+ul,ol{margin:2px 0 6px;padding-left:17px}li{margin:1px 0}
+code{font-family:var(--mono);font-size:.86em;background:var(--soft);padding:0 3px;border-radius:3px}
+pre{font:7.9pt/1.4 var(--mono);background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:6px 9px;margin:4px 0 7px;white-space:pre-wrap;break-inside:avoid}
+pre code{background:none;padding:0;font-size:1em}
+table{border-collapse:collapse;width:100%;margin:4px 0 8px;font-size:8.6pt;break-inside:avoid}
+th,td{border:1px solid var(--line);padding:3px 6px;text-align:left;vertical-align:top}
+th{background:var(--soft);font:700 8pt var(--sans);color:var(--muted)}
+td.c,th.c{text-align:center}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.box{border-radius:5px;padding:6px 10px;margin:6px 0;break-inside:avoid}
+.box h4{font-size:8.8pt;margin:0 0 3px;text-transform:uppercase;letter-spacing:.4px}
+.key{background:var(--accbg);border-left:4px solid var(--acc)}.key h4{color:var(--acc)}
+.formula{background:var(--goldbg);border-left:4px solid var(--gold)}.formula h4{color:var(--gold)}
+.trap{background:var(--warnbg);border-left:4px solid var(--warn)}.trap h4{color:var(--warn)}
+.exam{background:var(--okbg);border-left:4px solid var(--ok)}.exam h4{color:var(--ok)}
+.tag{display:inline-block;font:700 7.4pt var(--sans);padding:1px 6px;border-radius:3px;color:#fff;background:var(--acc);vertical-align:1px}
+.tag.pp{background:var(--ok)}
+.muted{color:var(--muted)}
+figure{margin:5px 0 7px;break-inside:avoid}figure svg{width:100%;height:auto;display:block}figcaption{font:7.8pt var(--sans);color:var(--muted);margin-top:2px}svg text{font-family:var(--sans)}
+.recap{border:1.5px solid var(--ink);border-radius:6px;padding:6px 11px;margin:10px 0 0;break-inside:avoid}.recap h4{font-size:9.5pt;margin-bottom:3px}
+@media screen{html{background:#e9edf1}body{max-width:860px;margin:24px auto;padding:30px 38px 50px;background:#fff;font-size:10.5pt;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,.08)}}
+@media screen and (max-width:700px){body{margin:0;padding:16px 13px;border-radius:0;box-shadow:none}.two{grid-template-columns:1fr}}
+/* page-specific */
+.lg{font-family:var(--mono);font-size:.92em;white-space:nowrap}
+td.y{color:var(--ok);font-weight:700}td.n{color:var(--warn);font-weight:700}
+.tight td,.tight th{padding:2px 5px}
+</style>
+</head>
+<body>
+<h1>12 · Raft consensus</h1>
+<div class="sub">Revision notes · PDC (CS3006) · based on “Raft, Rewritten for 2026”, “Raft Elections Explained” and the Raft slides · mechanisms, worked scenarios, traps</div>
+
+<h2>1 · The problem and the one fact behind everything</h2>
+<p>A <b>replicated state machine</b>: several servers run the same <b>deterministic</b> program. If they apply the <b>same commands in the same order</b>, they reach the same state. So surviving crashes reduces to one question: <b>how do the servers agree on the order?</b> That agreement is <b>consensus</b>. Each server has three parts: the <b>consensus module</b> (talks to other servers, decides what goes in the log), the <b>log</b> (commands numbered 1, 2, 3, …) and the <b>state machine</b> (executes log entries in order, only once they are safe).</p>
+<p><b>Failure model:</b> servers <b>fail by stopping</b> (crash-stop) and may restart from disk; the network may delay, drop, duplicate or reorder messages and may <b>partition</b>; clocks drift. Servers <b>never lie</b> → <b>non-Byzantine</b>. Raft promises: <b>safety always</b>; <b>available while a majority</b> is up and connected; <b>timing affects only speed</b>, never correctness; a command needs <b>one round of RPCs to a majority</b>.</p>
+<div class="two">
+<div class="box key"><h4>Majorities overlap (the witness)</h4>Any two majorities of the <b>same</b> n servers share at least one server. With 5 servers: 3 + 3 = 6 &gt; 5. The shared server is the <b>witness</b>: it saw the first decision and carries it into the second. Elections, commitment, safety and membership changes are all uses of this one fact. Raft's design: elect <b>one strong leader</b>, give it full control of the log; data flows <b>only from the leader out</b>. Three sub-problems: <b>leader election, log replication, safety</b>.</div>
+<div class="box formula"><h4>Majority math</h4>
+<b>majority = ⌊N/2⌋ + 1</b> of the <b>whole configured cluster</b> (not of the live servers).<br>
+<b>2f + 1 servers tolerate f crashes</b>; f = ⌊(N−1)/2⌋.
+<table class="tight" style="margin:3px 0 0"><tr><th>N</th><th>3</th><th>4</th><th>5</th><th>7</th></tr><tr><td>majority</td><td>2</td><td>3</td><td>3</td><td>4</td></tr><tr><td>tolerates</td><td>1</td><td>1</td><td>2</td><td>3</td></tr></table>
+A 4th server adds cost but <b>no extra tolerance</b> → clusters are <b>odd</b>; 5 is typical.</div>
+</div>
+
+<h2>2 · Roles, terms and the two RPCs</h2>
+<figure>
+<svg viewBox="0 0 720 192" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ar12" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c232b"/></marker></defs>
+<g font-size="12">
+<rect x="90" y="62" width="140" height="40" rx="8" fill="#edf3fb" stroke="#1f4e8c" stroke-width="1.6"/>
+<text x="160" y="87" text-anchor="middle" font-weight="700" fill="#1f4e8c">Follower</text>
+<rect x="300" y="62" width="140" height="40" rx="8" fill="#fff6e0" stroke="#8a5a00" stroke-width="1.6"/>
+<text x="370" y="87" text-anchor="middle" font-weight="700" fill="#8a5a00">Candidate</text>
+<rect x="530" y="62" width="140" height="40" rx="8" fill="#eaf6ef" stroke="#1a6e44" stroke-width="1.6"/>
+<text x="600" y="87" text-anchor="middle" font-weight="700" fill="#1a6e44">Leader</text>
+</g>
+<g stroke="#1c232b" stroke-width="1.4" fill="none">
+<path d="M30,82 L88,82" marker-end="url(#ar12)"/>
+<path d="M230,74 L298,74" marker-end="url(#ar12)"/>
+<path d="M300,92 L232,92" marker-end="url(#ar12)"/>
+<path d="M440,82 L528,82" marker-end="url(#ar12)"/>
+<path d="M352,62 C335,8 405,8 388,60" marker-end="url(#ar12)"/>
+<path d="M600,102 C600,188 160,188 160,104" marker-end="url(#ar12)"/>
+</g>
+<g font-size="10" fill="#1c232b" stroke="#fff" stroke-width="3" paint-order="stroke">
+<text x="34" y="74">starts up</text>
+<text x="264" y="48" text-anchor="middle">times out:</text>
+<text x="264" y="60" text-anchor="middle">term+1, votes self</text>
+<text x="266" y="112" text-anchor="middle">finds a leader of</text>
+<text x="266" y="124" text-anchor="middle">term ≥ its own</text>
+<text x="266" y="136" text-anchor="middle">or a higher term</text>
+<text x="485" y="62" text-anchor="middle">votes from</text>
+<text x="485" y="74" text-anchor="middle">a majority</text>
+<text x="370" y="12" text-anchor="middle">times out again (split vote): new election, term+1</text>
+<text x="600" y="50" text-anchor="middle">sends heartbeats at once</text>
+<text x="380" y="180" text-anchor="middle">sees a higher term in any message: steps down</text>
+</g>
+</svg>
+<figcaption>Server roles. A server moves toward leadership only by timing out and winning a vote; any higher term sends it straight back to follower. Every server starts as a follower.</figcaption>
+</figure>
+<p><b>Terms</b> are Raft's <b>logical clock</b>: numbered periods 1, 2, 3, …; each starts with an election; <b>at most one leader per term</b>; a term can end with <b>no leader</b> (split vote). Every server stores <code>currentTerm</code> and puts it in every message. Two rules: <b>see a higher term → adopt it and become follower</b> (leader/candidate steps down at once); <b>receive a lower term → reject</b> the message (stale sender). Servers may see a term change at different moments, or skip terms; that is fine, terms only need to increase.</p>
+<table>
+<tr><th>RPC</th><th>Sent by</th><th>Arguments → reply</th><th>Purpose</th></tr>
+<tr><td><b>RequestVote</b></td><td>candidate</td><td><code>term, candidateId, lastLogIndex, lastLogTerm</code> → <code>term, voteGranted</code></td><td>ask for a vote</td></tr>
+<tr><td><b>AppendEntries</b></td><td>leader</td><td><code>term, leaderId, prevLogIndex, prevLogTerm, entries[], leaderCommit</code> → <code>term, success</code></td><td>copy entries; <b>empty = heartbeat</b> (“I am still leader”)</td></tr>
+</table>
+<p class="muted" style="font-size:8.6pt">Third RPC (snapshots only): InstallSnapshot. <b>On disk before replying</b>: <code>currentTerm</code>, <code>votedFor</code>, <code>log[]</code>. In memory (rebuilt): <code>commitIndex</code>, <code>lastApplied</code>; leader only: <code>nextIndex[]</code> (starts at last index + 1), <code>matchIndex[]</code> (starts at 0).</p>
+
+<h2>3 · Leader election</h2>
+<p>The leader sends <b>heartbeats</b> (empty AppendEntries, about every 50 ms). Each follower has an <b>election timer</b>, reset by every valid leader message. If it runs out (random <b>150–300 ms</b>), the follower: <b>(1)</b> increments <code>currentTerm</code>, <b>(2)</b> becomes candidate and <b>votes for itself</b>, <b>(3)</b> resets its timer (fresh random value), <b>(4)</b> sends RequestVote to all others in parallel.</p>
+<p><b>Three endings:</b> <b>it wins</b> (votes from a <b>majority of the whole cluster</b>, 3 of 5 counting itself → leader, heartbeats at once); <b>someone else wins</b> (it gets AppendEntries from a leader whose term is <b>≥ its own</b> → follower; a smaller term is rejected); <b>nobody wins</b> (<b>split vote</b> → timer runs out again → new election, term + 1).</p>
+<div class="box formula"><h4>The voter's three questions (in order)</h4>
+<b>Q1. Is the candidate's term ≥ mine?</b> Older → <b>NO</b>. Newer → I first move up to that term (and <b>step down</b> if I was leader/candidate, even if my answer is no); I now have a fresh vote.<br>
+<b>Q2. Is my vote for this term free?</b> Already voted for someone else → <b>NO</b> (one vote per term, first come first served; a candidate has voted for itself). Already voted for this same candidate → same answer again (YES).<br>
+<b>Q3. Election restriction: is the candidate's log at least as up-to-date as mine?</b> Compare <b>only the last entries</b>: <b>different last terms → higher last term wins</b> (length ignored); <b>same last term → longer (or equal) log wins</b>. Candidate wins or ties → <b>YES</b> (two empty logs tie → YES in the first election).<br>
+<code>votedFor</code> and <code>currentTerm</code> are saved <b>on disk before replying</b>, so a restart cannot cause a second vote in one term.</div>
+<table class="tight">
+<tr><th>Candidate (term · log terms)</th><th>Voter (term · state · log)</th><th class="c">Vote</th><th>Deciding reason</th></tr>
+<tr><td>7 · <span class="lg">1 1 4</span></td><td>7 · voted for S4 in term 7 · <span class="lg">1 1 4</span></td><td class="c n">NO</td><td>Q2: vote already used; equal logs don't matter</td></tr>
+<tr><td>8 · <span class="lg">1 2 2</span></td><td>6 · <b>leader</b> of term 6 · <span class="lg">1 2 2 6</span></td><td class="c n">NO</td><td>Q3: last term 2 &lt; 6. Voter still moves to term 8 and <b>steps down</b></td></tr>
+<tr><td>5 · <span class="lg">1 1 3</span></td><td>6 · not voted · <span class="lg">1 1 3</span></td><td class="c n">NO</td><td>Q1: stale candidate (5 &lt; 6); reply carries term 6, candidate steps down</td></tr>
+<tr><td>9 · <span class="lg">1 3 3</span></td><td>7 · not voted · <span class="lg">1 1 1 1 2</span></td><td class="c y">YES</td><td>Q3: last term 3 &gt; 2; the voter's longer log does not help</td></tr>
+<tr><td>6 · <span class="lg">1 1 3</span></td><td>5 · not voted · <span class="lg">1 1 3 3</span></td><td class="c n">NO</td><td>Q3: same last term 3, candidate shorter (3 &lt; 4)</td></tr>
+</table>
+<p><b>Election Safety</b> (at most one leader per term): two winners in one term would each hold a majority; the majorities overlap; the shared server would have voted twice. Impossible.</p>
+<p><b>Why random timeouts?</b> With equal timeouts all followers become candidates together, split the vote and repeat forever. Random 150–300 ms (fresh each election) → usually one server times out well first, wins and sends heartbeats before the others' timers fire. <i>Example:</i> S1 (leader of term 4) crashes at t = 0; timers S2 170, S3 240, S4 260, S5 290 ms. At 170 ms S2 starts term 5; by ~180 ms S3, S4 vote → 3 of 5 → leader; its heartbeat (~185 ms) resets the other timers, so no second election. <b>Timing requirement:</b> <b>broadcastTime ≪ electionTimeout ≪ MTBF</b> (0.5–20 ms ≪ 150–300 ms ≪ months). Measured: 150–150 ms (no randomness) took over 10 s of split votes; 150–155 ms gave a median of 287 ms.</p>
+
+<h2>4 · Log replication</h2>
+<p>An entry = <b>(index, term, command)</b>; the term is the term of the leader that <b>created</b> it and never changes. <b>Normal case:</b> (1) client sends a command to the leader (followers <b>redirect</b> clients); (2) leader appends it to its log; (3) sends AppendEntries to all in parallel; followers write to disk and reply; (4) once a <b>majority (leader included)</b> stores it, it is <b>committed</b>: the leader applies it and answers the client (it does not wait for slow followers); (5) leader sends <code>commitIndex</code> as <code>leaderCommit</code> in every later AppendEntries/heartbeat; followers set <code>commitIndex = min(leaderCommit, index of last new entry)</code> and apply in order. Committing entry N also commits all entries before N.</p>
+<figure>
+<svg viewBox="0 0 720 196" xmlns="http://www.w3.org/2000/svg">
+<g font-size="10" fill="#5a6570" text-anchor="middle">
+<text x="142" y="16">1</text><text x="186" y="16">2</text><text x="230" y="16">3</text><text x="274" y="16">4</text><text x="318" y="16">5</text><text x="362" y="16">6</text><text x="406" y="16">7</text><text x="450" y="16">8</text>
+<text x="60" y="16" text-anchor="start">index</text>
+</g>
+<g font-size="11" fill="#1c232b">
+<text x="10" y="42">S1 leader, t3</text><text x="10" y="72">S2</text><text x="10" y="102">S3</text><text x="10" y="132">S4 (slow)</text><text x="10" y="162">S5 (slower)</text>
+</g>
+<g stroke="#8a939c" stroke-width="1" font-size="12" text-anchor="middle">
+<!-- S1 -->
+<rect x="122" y="26" width="40" height="24" fill="#dbe7f6"/><rect x="166" y="26" width="40" height="24" fill="#dbe7f6"/><rect x="210" y="26" width="40" height="24" fill="#dbe7f6"/><rect x="254" y="26" width="40" height="24" fill="#fde3c8"/><rect x="298" y="26" width="40" height="24" fill="#fde3c8"/><rect x="342" y="26" width="40" height="24" fill="#d6efdd"/><rect x="386" y="26" width="40" height="24" fill="#d6efdd"/><rect x="430" y="26" width="40" height="24" fill="#d6efdd"/>
+<!-- S2 -->
+<rect x="122" y="56" width="40" height="24" fill="#dbe7f6"/><rect x="166" y="56" width="40" height="24" fill="#dbe7f6"/><rect x="210" y="56" width="40" height="24" fill="#dbe7f6"/><rect x="254" y="56" width="40" height="24" fill="#fde3c8"/><rect x="298" y="56" width="40" height="24" fill="#fde3c8"/><rect x="342" y="56" width="40" height="24" fill="#d6efdd"/><rect x="386" y="56" width="40" height="24" fill="#d6efdd"/><rect x="430" y="56" width="40" height="24" fill="#d6efdd"/>
+<!-- S3 -->
+<rect x="122" y="86" width="40" height="24" fill="#dbe7f6"/><rect x="166" y="86" width="40" height="24" fill="#dbe7f6"/><rect x="210" y="86" width="40" height="24" fill="#dbe7f6"/><rect x="254" y="86" width="40" height="24" fill="#fde3c8"/><rect x="298" y="86" width="40" height="24" fill="#fde3c8"/><rect x="342" y="86" width="40" height="24" fill="#d6efdd"/><rect x="386" y="86" width="40" height="24" fill="#d6efdd"/>
+<!-- S4 -->
+<rect x="122" y="116" width="40" height="24" fill="#dbe7f6"/><rect x="166" y="116" width="40" height="24" fill="#dbe7f6"/><rect x="210" y="116" width="40" height="24" fill="#dbe7f6"/><rect x="254" y="116" width="40" height="24" fill="#fde3c8"/><rect x="298" y="116" width="40" height="24" fill="#fde3c8"/>
+<!-- S5 -->
+<rect x="122" y="146" width="40" height="24" fill="#dbe7f6"/><rect x="166" y="146" width="40" height="24" fill="#dbe7f6"/><rect x="210" y="146" width="40" height="24" fill="#dbe7f6"/>
+</g>
+<g font-size="12" fill="#1c232b" text-anchor="middle">
+<text x="142" y="43">1</text><text x="186" y="43">1</text><text x="230" y="43">1</text><text x="274" y="43">2</text><text x="318" y="43">2</text><text x="362" y="43">3</text><text x="406" y="43">3</text><text x="450" y="43">3</text>
+<text x="142" y="73">1</text><text x="186" y="73">1</text><text x="230" y="73">1</text><text x="274" y="73">2</text><text x="318" y="73">2</text><text x="362" y="73">3</text><text x="406" y="73">3</text><text x="450" y="73">3</text>
+<text x="142" y="103">1</text><text x="186" y="103">1</text><text x="230" y="103">1</text><text x="274" y="103">2</text><text x="318" y="103">2</text><text x="362" y="103">3</text><text x="406" y="103">3</text>
+<text x="142" y="133">1</text><text x="186" y="133">1</text><text x="230" y="133">1</text><text x="274" y="133">2</text><text x="318" y="133">2</text>
+<text x="142" y="163">1</text><text x="186" y="163">1</text><text x="230" y="163">1</text>
+</g>
+<rect x="384" y="23" width="44" height="90" fill="none" stroke="#1a6e44" stroke-width="2" rx="3"/>
+<line x1="428" y1="20" x2="428" y2="178" stroke="#a3361f" stroke-width="2" stroke-dasharray="5 3"/>
+<g font-size="10" stroke="#fff" stroke-width="3" paint-order="stroke">
+<text x="428" y="190" text-anchor="middle" fill="#a3361f" font-weight="700">commitIndex = 7</text>
+<text x="482" y="36" fill="#1c232b">entry 8: only on S1, S2 (2 of 5) → waits</text>
+<text x="482" y="86" fill="#1a6e44">entry 7 (term 3 = leader's term) on S1, S2, S3</text>
+<text x="482" y="99" fill="#1a6e44">= 3 of 5 → committed, and 1–6 with it</text>
+<text x="482" y="140" fill="#1c232b">S4, S5 behind: leader keeps retrying;</text>
+<text x="482" y="153" fill="#1c232b">they hold nobody back</text>
+</g>
+</svg>
+<figcaption>Five logs in normal operation (lecture figure). Each box shows the <b>term</b> of the entry; colour = term. Leader S1 is in term 3.</figcaption>
+</figure>
+<div class="box key"><h4>Consistency check → Log Matching Property</h4>
+Every AppendEntries carries <code>prevLogIndex</code>, <code>prevLogTerm</code> = index and term of the entry <b>just before</b> the new ones (<code>prevLogIndex = nextIndex − 1</code>, term taken from the <b>leader's</b> log). The follower accepts only if its log has an entry at prevLogIndex <b>with that term</b>; otherwise replies <b>false</b>. On success: if an existing entry <b>conflicts</b> (same index, different term) it deletes it <b>and everything after it</b>, then appends the new entries. Result, <b>Log Matching</b>: if two logs have an entry with the <b>same index and term</b>, then (1) they hold the same command (a leader creates at most one entry per index per term; entries never move) and (2) the logs are <b>identical up to that point</b> (induction on the check).</div>
+<p><b>Repairing a follower: “the leader's log wins”.</b> A new leader sets every <code>nextIndex</code> = its last index + 1. On each rejection it <b>decrements nextIndex</b> and retries. At the first match the follower drops its conflicting tail and copies the leader's entries. The leader <b>never deletes or overwrites its own entries</b> (<b>Leader Append-Only</b>), so no special recovery step is needed. <i>Worked (lecture Fig. 7):</i></p>
+<table class="tight">
+<tr><th colspan="5">Leader <span class="lg">1 1 1 4 4 5 5 6 6 6</span> (10 entries) · Follower <span class="lg">1 1 1 4 4 4 4</span> (7 entries; entries 6–7 from an uncommitted term-4 leader)</th></tr>
+<tr><th>Probe</th><th>prevLogIndex</th><th>prevLogTerm (leader)</th><th>Follower has</th><th>Reply</th></tr>
+<tr><td>1–3</td><td>10, 9, 8</td><td>6, 6, 6</td><td>no entry there</td><td class="n">false</td></tr>
+<tr><td>4–5</td><td>7, 6</td><td>5, 5</td><td>term 4</td><td class="n">false</td></tr>
+<tr><td>6</td><td>5</td><td>4</td><td>term 4 ✓</td><td class="y">true → deletes 6–7, stores leader's 6–10; nextIndex = 11, matchIndex = 10</td></tr>
+</table>
+<p class="muted" style="font-size:8.6pt">Optional speed-up (fast backup): the follower replies with the conflicting term and the first index it holds for that term, so the leader skips one whole term per round trip instead of one entry.</p>
+
+<h2>5 · Safety: why a committed entry is never lost</h2>
+<p><b>The danger:</b> S5 is cut off while entries 4–5 commit on S1, S2, S3. S5 reconnects, times out, and (with only §3–4) could win and, since the leader's log wins, <b>overwrite committed entries</b>. Two extra rules fix this.</p>
+<div class="two">
+<div class="box formula"><h4>Rule 1 · Election restriction</h4>Vote only for a candidate whose log is <b>at least as up-to-date</b> (last term, then length). A committed entry is on a majority; a winner needs a majority of votes; the two overlap → some voter holds the entry and refuses any candidate without it. So <b>every new leader already holds every committed entry</b>; entries never flow back to a leader.</div>
+<div class="box formula"><h4>Rule 2 · Current-term commit rule</h4>A leader commits <b>by counting replicas only entries from its own current term</b>. Older entries become committed <b>indirectly</b>, when a later current-term entry commits (Log Matching carries them). In code: <code>if a majority has matchIndex ≥ N and log[N].term == currentTerm: commitIndex = N</code>. That is why a new leader commits a blank <b>no-op</b> at the start of its term.</div>
+</div>
+<p><b>Why Rule 2 is needed (the “Figure 8” trap, the subtlest point).</b> Logs show entry terms; L = leader.</p>
+<table class="tight">
+<tr><th></th><th>(a) term 2</th><th>(b) term 3</th><th>(c) term 4</th><th>(d) term 5: bad</th><th>(e) term 4: good</th></tr>
+<tr><td>S1</td><td class="lg">1 2 L</td><td class="lg">1 2 (down)</td><td class="lg">1 2 4 L</td><td class="lg">1 2 4 (down)</td><td class="lg">1 2 4 L</td></tr>
+<tr><td>S2</td><td class="lg">1 2</td><td class="lg">1 2</td><td class="lg">1 2</td><td class="lg">1 3</td><td class="lg">1 2 4</td></tr>
+<tr><td>S3</td><td class="lg">1</td><td class="lg">1</td><td class="lg">1 2</td><td class="lg">1 3</td><td class="lg">1 2 4</td></tr>
+<tr><td>S4</td><td class="lg">1</td><td class="lg">1</td><td class="lg">1</td><td class="lg">1 3</td><td class="lg">1</td></tr>
+<tr><td>S5</td><td class="lg">1</td><td class="lg">1 3 L</td><td class="lg">1 3 (down)</td><td class="lg">1 3 L</td><td class="lg">1 3</td></tr>
+</table>
+<p>(a) S1 leads term 2, copies entry 2 (t2) to S2 only. (b) S1 crashes; S5 wins term 3 (votes S3, S4, S5: all end in term 1), writes entry 2 (t3) on itself only. (c) S5 crashes; S1 restarts, wins term 4, copies its old entry 2 (t2) to S3 → <b>on a majority, but NOT committed</b>; adds entry 3 (t4) on itself. (d) If S1 crashes now, S5 can win term 5: its last term 3 beats S2's and S3's last term 2 → S2, S3, S4 legally vote for it, and S5 <b>overwrites index 2 everywhere</b>. (e) If instead S1 first copies its term-4 entry to S2, S3, three servers end in term 4, S5 (last term 3) can never win: index 3 is committed, index 2 with it.</p>
+<table class="tight">
+<tr><th style="width:24%">Guarantee</th><th>Statement</th><th>Enforced by</th></tr>
+<tr><td><b>Election Safety</b></td><td>at most one leader per term</td><td>one vote per term (on disk) + overlap</td></tr>
+<tr><td><b>Leader Append-Only</b></td><td>a leader never deletes/overwrites its own entries</td><td>leaders only append</td></tr>
+<tr><td><b>Log Matching</b></td><td>same index + term ⇒ identical logs up to there</td><td>consistency check</td></tr>
+<tr><td><b>Leader Completeness</b></td><td>a committed entry is in every later leader's log</td><td>Rule 1 + Rule 2</td></tr>
+<tr><td><b>State Machine Safety</b></td><td>no two servers apply different entries at one index</td><td>the four above (the goal)</td></tr>
+</table>
+<p><b>Leader Completeness proof idea (contradiction):</b> take the first later leader L that lacks committed entry e. e is on a majority and L was elected by a majority → a <b>witness</b> V holds e and voted for L. So L's log is at least as up-to-date as V's: same last term → L is at least as long → Log Matching gives L e; higher last term → that entry came from an earlier leader that had e → L has e. Contradiction. ∎</p>
+
+<h2>6 · Failure scenarios worked by hand</h2>
+<h3>A · Who can win the next term? (logs as entry terms; everyone in term 7, no leader; committed = indexes 1–3)</h3>
+<table class="tight">
+<tr><th>Cand.</th><th>Log</th><th>(last term, len)</th><th>Votes from (yes if the candidate is at least as up-to-date as the voter)</th><th class="c">Votes</th><th>Wins?</th></tr>
+<tr><td>S1</td><td class="lg">1 1 5 6 6 6</td><td>(6, 6)</td><td>S1, S3, S4, S5 (S2 refuses: 7 &gt; 6)</td><td class="c">4</td><td class="y">can</td></tr>
+<tr><td>S2</td><td class="lg">1 1 5 6 7 7 7</td><td>(7, 7)</td><td>everyone</td><td class="c">5</td><td class="y">can</td></tr>
+<tr><td>S3</td><td class="lg">1 1 5 5</td><td>(5, 4)</td><td>S3, S4, S5</td><td class="c">3</td><td class="y">can</td></tr>
+<tr><td>S4</td><td class="lg">1 1 2 4</td><td>(4, 4)</td><td>S4, S5</td><td class="c">2</td><td class="n">no</td></tr>
+<tr><td>S5</td><td class="lg">1 1 2 2 3 3 3</td><td>(3, 7)</td><td>only itself: <b>longest log but oldest last term</b></td><td class="c">1</td><td class="n">no</td></tr>
+</table>
+<p>If S3 wins (log <span class="lg">1 1 5 5</span>): S1 and S2 lose indexes 4+ (conflict at 4), S4 and S5 lose 3+ (index 3 is t2 ≠ t5); all copy S3's entries, then S3 adds its term-8 no-op. Indexes 1–3 survive whoever wins (they sit on S1, S2, S3; any majority of voters includes one of them). Erasing 4+ breaks no promise: they were never committed. Note S2 is the <b>most up-to-date</b> although its term-7 entries are <b>not committed</b>.</p>
+<div class="two">
+<div>
+<h3>B · Network partition (5 servers, S1 leader of term 2)</h3>
+<p>Split: <b>{S1, S2} | {S3, S4, S5}</b>. Majority side: no heartbeats → S3 times out, starts term 3, gets 3 votes, leads. Client B's <code>x=9</code> reaches S3–S5 (3 of 5, current term) → <b>commits</b>. Minority side: S1 still thinks it leads term 2; client A's <code>x=7</code> reaches only S1, S2 (2 of 5) → <b>never commits</b>; client A times out and retries. <b>Heal:</b> S1 sees term 3 &gt; 2 → <b>steps down</b>; S3's consistency check finds the conflict and S1, S2 <b>overwrite x=7</b>. Not split brain: two leaders but in <b>different terms</b>, and only the majority side can commit. Danger: stale <b>reads</b> from S1 (fix in §7).</p>
+</div>
+<div>
+<h3>C · Other cases</h3>
+<ul>
+<li><b>Leader crash:</b> timers fire → election in term + 1; committed entries survive (Rule 1); uncommitted ones may be lost (client never got “success”, retries). Unavailable ≈ one election timeout.</li>
+<li><b>Follower crash / lost messages:</b> leader retries forever; RPCs are <b>idempotent</b> (repeated entries match, nothing changes) → correct, only slower.</li>
+<li><b>5 servers, 3 down:</b> 2 &lt; 3 → cannot elect or commit. <b>Safe but unavailable.</b></li>
+<li><b>votedFor kept only in memory:</b> S3 votes for S1 in term 5, crashes, restarts, votes for S5 in term 5 → S1 {S1,S2,S3} and S5 {S3,S4,S5} both win → two leaders in one term.</li>
+<li><b>Cut-off minority keeps timing out:</b> its term inflates; on heal it forces a needless step-down. Fix: <b>Pre-Vote</b> (ask “would you vote for me?” without raising the term).</li>
+</ul>
+</div>
+</div>
+
+<h2>7 · The practical edges (short answers)</h2>
+<table class="tight" style="break-inside:auto">
+<tr><th>Topic</th><th>What to write</th></tr>
+<tr><td><b>Clients &amp; exactly-once</b></td><td>Client contacts any server; followers redirect to the leader. Goal: <b>linearizability</b>. A retry after a leader crash could run <code>x←x+1</code> twice → each command carries a <b>unique client serial number</b>; the state machine stores the last serial number + reply per client and returns the stored reply for a duplicate.</td></tr>
+<tr><td><b>Fresh (linearizable) reads</b></td><td>Reads are not logged, so a deposed leader could answer stale data. (1) A new leader commits a <b>no-op</b> to learn what is committed; (2) before answering a read it <b>exchanges heartbeats with a majority</b> (if a majority still accepts it, no newer leader exists). Cheaper: <b>lease</b> reads, which rely on bounded clock drift. Follower reads may be stale.</td></tr>
+<tr><td><b>Membership change</b></td><td>Direct switch Cold → Cnew is unsafe: {S1,S2} (majority of old 3) and {S3,S4,S5} (majority of new 5) share nobody → two leaders in one term. <b>Joint consensus</b> Cold,new: every decision needs a majority of Cold <b>and</b> a majority of Cnew; configurations are log entries, used as soon as stored. Simpler today: <b>one server at a time</b> (3→4→5 always overlap; 3→5 directly does not). New servers first catch up as <b>non-voting</b> members.</td></tr>
+<tr><td><b>Snapshots</b></td><td>Each server snapshots its own <b>committed</b> state + <code>lastIncludedIndex</code>, <code>lastIncludedTerm</code> (keep the consistency check working) + latest config, then discards that log prefix. A far-behind follower gets <b>InstallSnapshot</b>.</td></tr>
+</table>
+
+<div class="box trap"><h4>Traps (where marks are lost)</h4><ul>
+<li>“Committed = on a majority” is only true for <b>current-term</b> entries. An old-term entry on a majority can still be overwritten (Figure 8). Write “majority <b>and</b> current term”.</li>
+<li>The <b>longest log does not win</b>. Compare <b>last term first</b>; length only breaks ties (<span class="lg">1 1 1 1 1</span> is less up-to-date than <span class="lg">1 2</span>).</li>
+<li>A leader that sees a higher term in a RequestVote <b>steps down even if it votes NO</b>.</li>
+<li>Majority is counted out of the <b>whole cluster</b>, not the live servers. 4 servers tolerate only 1 failure.</li>
+<li><code>prevLogTerm</code> is the <b>leader's</b> term at prevLogIndex. A follower deletes only <b>conflicting</b> entries (and all after them), never matching ones.</li>
+<li>The leader never changes its own log; entries flow only leader → followers. Discarded follower entries were <b>never committed</b>.</li>
+<li>Timing affects only <b>liveness</b> (how fast a leader appears), never safety. Raft is <b>not Byzantine</b>-tolerant. Two servers may both <i>believe</i> they lead, but in different terms.</li>
+<li>Don't mix <b>f + 1 rounds</b> (synchronous crash consensus, a 2023 MCQ) with <b>2f + 1 servers</b> (Raft).</li>
+</ul></div>
+
+<div class="box exam"><h4>How it is likely to be asked (new topic: expect scenarios)</h4>
+<p><span class="tag">Draw / explain</span> “Draw the role diagram and label every transition.” → the figure in §2 (6 arrows: start→F, F→C timeout, C→C split vote, C→L majority, C→F leader/higher term, L→F higher term).</p>
+<p><span class="tag">Given logs</span> “Which servers can win term T?” → for each candidate, count voters whose (last term, length) is not greater than its own; need ⌊N/2⌋+1 including itself (table §6A). “What does the winner overwrite?” → first index where the follower's term differs; delete from there.</p>
+<p><span class="tag">Commit point</span> “Which entries are committed, what is commitIndex?” → highest N stored on a majority <b>with log[N].term = currentTerm</b>; everything ≤ N is committed.</p>
+<p><span class="tag">Trace</span> “Trace AppendEntries to follower X” → table of nextIndex, prevLogIndex, prevLogTerm, reply (§4); end with nextIndex = last + 1, matchIndex = last.</p>
+<p><span class="tag">Why</span> “Why random timeouts?” → avoid repeated split votes. “Why can an out-of-date server never win?” → majorities overlap; a witness holding the committed entry refuses. “When does an old leader lose its uncommitted entries?” → when it rejoins, sees a higher term, steps down, and the new leader overwrites the conflicting entries. “May the leader of term 4 commit a term-2 entry on a majority?” → No: only indirectly, via a term-4 entry.</p>
+<p><span class="tag">MCQ / T-F</span> 7 servers tolerate <b>3</b>. Heartbeat = <b>empty AppendEntries</b>. Not on disk: <b>commitIndex</b>. Election timeout <b>150–300 ms</b>. Steady-state commit = <b>one round trip</b> to a majority.</p>
+</div>
+
+<div class="recap"><h4>Last-minute recap</h4><ul>
+<li>Consensus = agree on one log order; replicated deterministic state machines. Crash-stop, non-Byzantine. <b>2f+1 servers → f failures</b>; majority ⌊N/2⌋+1; majorities overlap (witness).</li>
+<li>Roles F/C/L; <b>terms</b> = logical clock; higher term → step down; lower term → reject. At most one leader per term.</li>
+<li>Election: random timeout (150–300 ms) → term+1, vote self, RequestVote. Vote: term ≥ mine, vote free, log at least as up-to-date (<b>last term, then length</b>). Majority wins; split vote → retry.</li>
+<li>Replication: AppendEntries with <b>prevLogIndex/prevLogTerm</b>; reject → leader decrements nextIndex; follower deletes conflicting tail. Commit = majority <b>+ current term</b>; older entries commit indirectly; no-op at term start.</li>
+<li>Five guarantees: Election Safety, Leader Append-Only, Log Matching, Leader Completeness, State Machine Safety.</li>
+<li>Partition: only the majority side commits; stale leader steps down on heal, its uncommitted entries are overwritten. Linearizable service = ack after commit + reads via log/confirmed leader + serial numbers.</li>
+</ul></div>
+</body>
+</html>
